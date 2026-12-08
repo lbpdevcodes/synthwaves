@@ -16,10 +16,10 @@ module Subsonic
       @id = id
     end
 
-    # Its getPlaylists entry: the counts come from the database, so All Tracks never loads the library.
+    # Its getPlaylists entry: the count and length come from one database query, so All Tracks never loads the library.
     def entry
-      {id:, name: NAMES.fetch(id), songCount: tracks.count, duration: tracks.sum(:duration).to_i,
-       owner: user.email_address, public: false}
+      song_count, duration = tracks.unscope(:order).pick(Arel.sql("COUNT(*)"), Arel.sql("SUM(tracks.duration)"))
+      {id:, name: NAMES.fetch(id), songCount: song_count, duration: duration.to_i, owner: user.email_address, public: false}
     end
 
     # Its playable tracks, in the order of the user's Shuffle of it, or in its own order. Favorites shares its
@@ -46,12 +46,16 @@ module Subsonic
       end
     end
 
-    # The newest few episodes of each show, newest first.
+    # The newest few playable episodes of each show, newest first, picked in one query however many shows there are.
     def recent_podcast_episodes
-      newest = user.artists.podcast.pluck(:id).flat_map do |artist_id|
-        user.tracks.streamable.where(artist_id:).order(created_at: :desc).limit(PODCAST_EPISODES_PER_SHOW).pluck(:id)
-      end
+      newest = Track.from(ranked_podcast_episodes, :tracks).where("place <= ?", PODCAST_EPISODES_PER_SHOW).select(:id)
       user.tracks.streamable.where(id: newest).order(created_at: :desc)
+    end
+
+    # Each playable episode's place in its show, newest first. Episodes added in the same instant go newest id first.
+    def ranked_podcast_episodes
+      user.tracks.podcast.streamable
+        .select(:id, "ROW_NUMBER() OVER (PARTITION BY tracks.artist_id ORDER BY tracks.created_at DESC, tracks.id DESC) AS place")
     end
   end
 end

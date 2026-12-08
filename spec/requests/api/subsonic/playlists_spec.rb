@@ -123,6 +123,53 @@ RSpec.describe "Subsonic Playlists API", type: :request do
         JSON.parse(response.body)["subsonic-response"]["playlists"]["playlist"].find { it["id"] == playlist.id.to_s }
       end
     end
+
+    describe "a built-in playlist's song count and duration" do
+      it "counts only each podcast's five newest episodes" do
+        show = create(:artist, :podcast, user: user)
+        5.times { |i| create(:track, user: user, artist: show, duration: 100.0, created_at: i.days.ago) }
+        2.times { |i| create(:track, user: user, artist: show, duration: 1000.0, created_at: (10 + i).days.ago) }
+
+        expect(built_in("podcasts")).to include("songCount" => 5, "duration" => 500)
+      end
+
+      it "gives a podcast episode with no audio no place among the five" do
+        show = create(:artist, :podcast, user: user)
+        create(:track, :youtube, user: user, artist: show, duration: 1000.0, created_at: 1.hour.ago)
+        6.times { |i| create(:track, user: user, artist: show, duration: 100.0, created_at: (i + 1).days.ago) }
+
+        expect(built_in("podcasts")).to include("songCount" => 5, "duration" => 500)
+      end
+
+      it "adds up the lengths before dropping the fraction" do
+        show = create(:artist, :podcast, user: user)
+        [180.6, 120.6].each do |duration|
+          create(:favorite, user: user, favorable: create(:track, user: user, duration: duration))
+          create(:track, user: user, artist: show, duration: duration)
+        end
+
+        expect(%w[all podcasts favorites].map { built_in(it)["duration"] }).to eq([301, 301, 301])
+      end
+
+      it "reads 0 songs and 0 seconds when the library is empty" do
+        expect(%w[all podcasts favorites].map { built_in(it).values_at("songCount", "duration") }).to eq([[0, 0]] * 3)
+      end
+
+      it "reads Podcasts in the same number of queries however many shows there are" do
+        add_podcast_show = -> { create(:track, user: user, artist: create(:artist, :podcast, user: user)) }
+        add_podcast_show.call
+        one_show = queries_during { get "/api/rest/getPlaylists.view", params: auth_params }
+        3.times { add_podcast_show.call }
+        four_shows = queries_during { get "/api/rest/getPlaylists.view", params: auth_params }
+
+        expect(four_shows).to eq(one_show)
+      end
+
+      def built_in(id)
+        get "/api/rest/getPlaylists.view", params: auth_params
+        JSON.parse(response.body)["subsonic-response"]["playlists"]["playlist"].find { it["id"] == id }
+      end
+    end
   end
 
   describe "GET /api/rest/getPlaylist.view" do

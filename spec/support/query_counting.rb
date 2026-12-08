@@ -10,5 +10,5 @@ module QueryCounting
 end
 
 RSpec.configure do |config|
-  config.include QueryCounting, type: :request
+  config.include QueryCounting
 end
