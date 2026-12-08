@@ -431,13 +431,6 @@ RSpec.describe "Playlists", type: :request do
       create(:favorite, user: user, favorable: track)
       playlist.add_track(track)
     end
-
-    def queries_during(&request)
-      queries = 0
-      counter = ->(*, payload) { queries += 1 unless payload[:cached] || payload[:name] == "SCHEMA" }
-      ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &request)
-      queries
-    end
   end
 end
 

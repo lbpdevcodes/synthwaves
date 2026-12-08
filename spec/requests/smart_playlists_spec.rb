@@ -204,11 +204,4 @@ RSpec.describe "SmartPlaylists", type: :request do
   def row_numbers
     Nokogiri::HTML(response.body).css("[data-song-row-target='trackNumber']").map { |n| n.text.to_i }
   end
-
-  def queries_during(&request)
-    queries = 0
-    counter = ->(*, payload) { queries += 1 unless payload[:cached] || payload[:name] == "SCHEMA" }
-    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &request)
-    queries
-  end
 end

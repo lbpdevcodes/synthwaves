@@ -357,11 +357,4 @@ RSpec.describe "Subsonic Video API", type: :request do
       expect(video.css("genres").map(&:text)).to eq(["action", "crime"])
     end
   end
-
-  def queries_during(&request)
-    queries = 0
-    counter = ->(*, payload) { queries += 1 unless payload[:cached] || payload[:name] == "SCHEMA" }
-    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &request)
-    queries
-  end
 end
