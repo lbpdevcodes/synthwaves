@@ -19,6 +19,7 @@ SUBSONIC_ENDPOINTS = {
   "getPlaylist" => "playlists#get_playlist",
   "createPlaylist" => "playlists#create_playlist",
   "deletePlaylist" => "playlists#delete_playlist",
+  "shufflePlaylist" => "playlists#shuffle_playlist",
   "star" => "interaction#star",
   "unstar" => "interaction#unstar",
   "getStarred2" => "interaction#get_starred2",

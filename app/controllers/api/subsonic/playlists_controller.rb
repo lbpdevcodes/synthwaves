@@ -77,6 +77,19 @@ class API::Subsonic::PlaylistsController < API::Subsonic::BaseController
     render_subsonic_error(70, "Playlist not found")
   end
 
+  # A synthwaves extension: saves the playlist in a new random order and
+  # answers like getPlaylist, with the entries in that order.
+  def shuffle_playlist
+    return render_missing_param(:id) if params[:id].blank?
+    return render_subsonic_error(70, "Cannot modify a virtual playlist") if params[:id].in?(VIRTUAL_PLAYLIST_IDS)
+
+    playlist = current_user.playlists.find(params[:id])
+    playlist.shuffle!
+    render_playlist(playlist)
+  rescue ActiveRecord::RecordNotFound
+    render_subsonic_error(70, "Playlist not found")
+  end
+
   private
 
   # A stored playlist with its playable entries, in saved order.
