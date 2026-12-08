@@ -54,10 +54,11 @@ class API::Subsonic::PlaylistsController < API::Subsonic::BaseController
   end
 
   # A synthwaves extension: saves the playlist in a new random order and
-  # answers like getPlaylist, with the entries in that order.
+  # answers like getPlaylist, with the entries in that order. A virtual
+  # playlist (all, podcasts, favorites) keeps its order until the next Shuffle.
   def shuffle_playlist
     return render_missing_param(:id) if params[:id].blank?
-    return render_subsonic_error(70, "Cannot modify a virtual playlist") if params[:id].in?(VIRTUAL_PLAYLIST_IDS)
+    return shuffle_virtual_playlist(Subsonic::VirtualPlaylist.new(current_user, params[:id])) if params[:id].in?(VIRTUAL_PLAYLIST_IDS)
 
     playlist = current_user.playlists.find(params[:id])
     playlist.shuffle!
@@ -74,6 +75,11 @@ class API::Subsonic::PlaylistsController < API::Subsonic::BaseController
     render_subsonic(playlist: playlist_to_entry(playlist).merge(
       entry: entries.filter_map { |pt| track_to_child(pt.track) if pt.track.audio_file.attached? }
     ))
+  end
+
+  def shuffle_virtual_playlist(virtual)
+    virtual.shuffle!
+    render_virtual_playlist(virtual)
   end
 
   def render_virtual_playlist(virtual)

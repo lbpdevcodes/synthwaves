@@ -22,9 +22,16 @@ module Subsonic
        owner: user.email_address, public: false}
     end
 
-    # Its playable tracks, in its order.
+    # Its playable tracks, in the order of the user's Shuffle of it, or in its own order. Favorites shares its
+    # Shuffle with the web's Favorites smart playlist.
     def songs
-      tracks.includes(:album, :artist).to_a
+      songs = tracks.includes(:album, :artist).to_a
+      songs.index_by(&:id).values_at(*user.smart_playlist_shuffles.arrange(songs.map(&:id), list: id))
+    end
+
+    # Saves it in a new random order, which lasts until the next Shuffle.
+    def shuffle!(random: Random)
+      user.smart_playlist_shuffles.find_or_initialize_by(list: id).reshuffle!(tracks.pluck(:id), random:)
     end
 
     private

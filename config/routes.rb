@@ -69,7 +69,9 @@ Rails.application.routes.draw do
   get :stats, to: "stats#show"
   get "stats/videos", to: "video_stats#show", as: :video_stats
   get :library, to: "library#show"
-  resources :smart_playlists, only: [:index, :show], path: "smart-playlists"
+  resources :smart_playlists, only: [:index, :show], path: "smart-playlists" do
+    post :shuffle, on: :member
+  end
   get "turbo-native/path-configuration", to: "turbo_native#path_configuration"
   draw :subsonic
 
