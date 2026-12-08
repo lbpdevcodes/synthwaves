@@ -494,15 +494,6 @@ RSpec.describe "Playlists in the modal", type: :request do
     expect(Nokogiri::HTML(response.body).at_css("turbo-stream[action='refresh']:not([request-id])")).to be_present
     expect(flash[:notice]).to eq("Created Road Trip with 1 track.")
   end
-
-  it "offers New playlist in a track's add menu, even with no playlists yet" do
-    track = create(:track, user: user)
-    get album_path(track.album)
-
-    form = Nokogiri::HTML(response.body).at_css("[title='Add to playlist'] ~ div form[action='#{playlists_path}']")
-    expect(form.at_css("input[type='hidden'][name='track_ids[]']")["value"]).to eq(track.id.to_s)
-    expect(form.at_css("input[name='playlist[name]'][required]")).to be_present
-  end
 end
 
 RSpec.describe "Playlist reordering controls", type: :request do

@@ -1,15 +1,28 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["menu", "input", "item", "emptyMessage"]
+  static targets = ["menu", "frame", "input", "item", "emptyMessage"]
 
   toggle(event) {
     event.stopPropagation()
     this.menuTarget.classList.toggle("hidden")
 
     if (!this.menuTarget.classList.contains("hidden")) {
+      this.load()
       this.resetFilter()
     }
+  }
+
+  // The playlists arrive when the menu first opens, not with the page. A page refresh morphs src away, so the
+  // next open fetches them again and shows any playlist made since.
+  load() {
+    if (this.hasFrameTarget && !this.frameTarget.src) {
+      this.frameTarget.src = this.frameTarget.dataset.src
+    }
+  }
+
+  inputTargetConnected(input) {
+    if (!this.menuTarget.classList.contains("hidden")) input.focus()
   }
 
   close(event) {

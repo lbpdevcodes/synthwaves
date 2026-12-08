@@ -238,6 +238,18 @@ An uploaded video's subtitles are `VideoSubtitle` rows (`label`, `language`, `ki
 
 `TrackRow::Component` renders a track in list views with configurable options: `link_title`, `link_subtitle`, `show_album`, `hide_artist_if`, `show_duration`, `number`.
 
+A list of tracks costs the same queries for 1 row as for 50 (card SYN-92):
+
+- **Preload.** `TrackRow::Component::PRELOAD` names what a row and its `TrackActions` read: artist, album, cover and audio. A list preloads it, as the playlist and smart playlist pages do.
+- **Favorites.** The favorite button reads `current_user_favorite`, one lookup of the user's favorites per request.
+- **The add-to-playlist menu loads when it opens.**
+  - The row carries only the button and an empty `turbo-frame`. On open, `playlist_menu_controller.js` sets the frame's `src` from its `data-src`.
+  - `GET /tracks/:track_id/playlist_menu` (`PlaylistMenusController`) answers with the playlists and the New playlist form.
+  - Its forms submit to the whole page (`target="_top"`).
+  - A refresh morphs `src` away, so the next open fetches the list again.
+  - Before this change every row carried one form per playlist: the web Favorites page was 1.9 MB and took 4.4 s in production.
+- **Paging.** Smart playlists page at 50, numbered on from the page before. Only Favorites ever needs a second page.
+
 ### YouTube Playlist Imports
 
 `YoutubePlaylistImportService` fetches a playlist (YouTube Data API, or yt-dlp when the user has no API key) and hands each video to a filing:
@@ -276,6 +288,7 @@ When adding a new job, assign it to the appropriate queue via `queue_as` in the 
 - `POST /albums/:id/create_playlist` - Create playlist from album
 - `POST /playlists/:id/shuffle`, `POST /api/v1/playlists/:id/shuffle`, Subsonic `shufflePlaylist?id=` - Save a playlist in a new random order (`Playlist#shuffle!`)
 - `GET /tracks/:id/stream` - Audio streaming endpoint
+- `GET /tracks/:track_id/playlist_menu` - A track row's add-to-playlist menu, fetched when it opens
 - `GET /search`, `GET /search/dropdown` - Search
 - `GET /stats` - Music stats: library figures, and listening stats by Week / Month / Year / All Time (`range`)
 - `GET /stats/videos` - Video library stats (`VideoLibraryStats`): ready videos by type, top-level collections, runtime, size, and charts by genre, decade and resolution (`VideoResolution`). A Music | Video switch (`stats/_switch`) sits at the top of both pages. Nothing records video watching yet, so there are no watching stats (card SYN-73)

@@ -23,6 +23,7 @@ Rails.application.routes.draw do
       get :lyrics
       post :enrich
     end
+    resource :playlist_menu, only: :show
   end
   resources :downloads, only: [:index, :create, :show, :destroy] do
     member { get :file }
