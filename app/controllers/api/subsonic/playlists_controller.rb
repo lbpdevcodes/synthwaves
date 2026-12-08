@@ -3,7 +3,8 @@ class API::Subsonic::PlaylistsController < API::Subsonic::BaseController
 
   def get_playlists
     virtual = Subsonic::VirtualPlaylist.all(current_user).map(&:entry)
-    render_subsonic(playlists: {playlist: virtual + current_user.playlists.map { |p| playlist_to_entry(p) }})
+    stored = Subsonic::PlaylistSerializer.to_entries(current_user.playlists, owner: current_user.email_address)
+    render_subsonic(playlists: {playlist: virtual + stored})
   end
 
   def get_playlist

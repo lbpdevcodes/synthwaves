@@ -1,14 +1,16 @@
 module Subsonic
   class PlaylistSerializer
-    def self.to_entry(playlist, owner:)
-      {
-        id: playlist.id.to_s,
-        name: playlist.name,
-        songCount: playlist.tracks.merge(Track.streamable).size,
-        duration: playlist.tracks.merge(Track.streamable).sum(:duration).to_i,
-        owner: owner,
-        public: false
-      }
+    # Entries for a list of stored playlists, with every playlist's song count and duration read in one query.
+    def self.to_entries(playlists, owner:)
+      totals = PlaylistTotals.new(playlists)
+      playlists.map { |playlist| entry(playlist, owner, *totals.for(playlist)) }
     end
+
+    def self.to_entry(playlist, owner:) = to_entries([playlist], owner:).first
+
+    def self.entry(playlist, owner, song_count, duration)
+      {id: playlist.id.to_s, name: playlist.name, songCount: song_count, duration:, owner:, public: false}
+    end
+    private_class_method :entry
   end
 end
