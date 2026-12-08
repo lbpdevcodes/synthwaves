@@ -12,7 +12,7 @@ RSpec.describe Alert::Component, type: :component do
   it "renders alert variant with correct classes" do
     html = render_inline(described_class.new(text: "Error!", variant: :alert))
     alert = html.at_css("[role='alert']")
-    expect(alert["class"]).to include("text-red-700", "bg-red-50")
+    expect(alert["class"]).to include("text-danger", "bg-danger-soft")
   end
 
   it "renders success variant with correct classes" do

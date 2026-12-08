@@ -31,12 +31,12 @@ export default class extends Controller {
     document.removeEventListener("touchstart", this._inputHandler)
   }
 
-  // Read from this element, which wears sky-hero, so the colors are the ones
-  // scoped to the sky (interactive is ink there; ocean is too faint on it).
+  // Read from this element, which wears hero-backdrop, so the colors are the
+  // ones scoped to the hero (interactive is the scheme's --hero-interactive).
   _readPaletteColors() {
     const s = getComputedStyle(this.element)
-    this._colorPrimary = s.getPropertyValue("--color-interactive").trim() || "#0f2341"
-    this._colorAccent = s.getPropertyValue("--color-primary-strong").trim() || "#c8336a"
+    this._colorPrimary = s.getPropertyValue("--color-interactive").trim()
+    this._colorAccent = s.getPropertyValue("--color-primary-strong").trim()
   }
 
   _resetTimer() {
@@ -125,12 +125,14 @@ export default class extends Controller {
     else if (mode === "bounce") this._drawBounce(ctx, w, h)
   }
 
-  // Fade the last frame toward transparent, so trails dissolve into the sky
-  // behind the canvas instead of piling up into black.
+  // Fade the last frame toward transparent, so trails dissolve into the
+  // backdrop behind the canvas instead of piling up. destination-out erases
+  // by the fill's alpha alone; its color never shows.
   _fade(ctx, w, h, alpha) {
     ctx.save()
     ctx.globalCompositeOperation = "destination-out"
-    ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`
+    ctx.globalAlpha = alpha
+    ctx.fillStyle = "black"
     ctx.fillRect(0, 0, w, h)
     ctx.restore()
   }

@@ -5,8 +5,8 @@
   <% else %>
     <%= form_with url: folder_videos_path(@folder), class: "space-y-4", data: { controller: "list-filter" } do |f| %>
       <% if @error %>
-        <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-          <p class="text-sm text-red-700"><%= @error %></p>
+        <div class="bg-danger-soft border border-danger-line rounded-lg p-4">
+          <p class="text-sm text-danger"><%= @error %></p>
         </div>
       <% end %>
 
@@ -31,7 +31,7 @@
       <p class="hidden text-sm text-muted" data-list-filter-target="empty">No videos match.</p>
 
       <div class="flex items-center gap-3">
-        <%= f.submit "Add videos", class: "px-4 py-2 bg-primary text-ink rounded-lg cursor-pointer" %>
+        <%= f.submit "Add videos", class: "px-4 py-2 bg-primary text-on-primary rounded-lg cursor-pointer" %>
         <% if turbo_frame_request? %>
           <button type="button" data-action="modal#close" class="px-4 py-2 text-muted hover:text-ink rounded-lg">Cancel</button>
         <% else %>

@@ -8,8 +8,8 @@
   <div class="bg-surface rounded-lg border border-line p-6">
     <%= form_with model: @station, class: "space-y-4" do |f| %>
       <% if @station.errors.any? %>
-        <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-          <ul class="text-sm text-red-700 list-disc list-inside">
+        <div class="bg-danger-soft border border-danger-line rounded-lg p-4">
+          <ul class="text-sm text-danger list-disc list-inside">
             <% @station.errors.full_messages.each do |msg| %>
               <li><%= msg %></li>
             <% end %>
@@ -65,7 +65,7 @@
       </div>
 
       <div class="flex justify-end">
-        <%= f.submit "Save Changes", class: "px-4 py-2 text-sm font-medium text-ink bg-primary rounded-lg hover:bg-primary/80 transition-colors cursor-pointer" %>
+        <%= f.submit "Save Changes", class: "px-4 py-2 text-sm font-medium text-on-primary bg-primary rounded-lg hover:bg-primary/80 transition-colors cursor-pointer" %>
       </div>
     <% end %>
   </div>

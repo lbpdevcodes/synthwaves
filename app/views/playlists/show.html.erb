@@ -34,7 +34,7 @@
         <%= render Button::Component.new(label: "Rename", behavior: :navigation, link_url: edit_playlist_path(@playlist), style: :menu_item, turbo_frame: "modal") %>
         <%= render Button::Component.new(label: "Copy track list", style: :menu_item, data: { clipboard_target: "button", action: "clipboard#copy" }) %>
         <%= button_to "Download", downloads_path(downloadable_type: "Playlist", downloadable_id: @playlist.id), class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
-        <%= button_to "Delete", playlist_path(@playlist), method: :delete, data: { turbo_confirm: playlist_delete_confirmation(@playlist) }, class: "block w-full text-left px-4 py-2 text-sm text-red-700 hover:bg-raised" %>
+        <%= button_to "Delete", playlist_path(@playlist), method: :delete, data: { turbo_confirm: playlist_delete_confirmation(@playlist) }, class: "block w-full text-left px-4 py-2 text-sm text-danger hover:bg-raised" %>
       <% end %>
     </div>
   </div>
@@ -59,7 +59,7 @@
               <%= render TrackActions::Component.new(track: pt.track, favorited: @favorited_track_ids.include?(pt.track.id)) %>
               <%= button_to playlist_track_path(@playlist, pt),
                     method: :delete,
-                    class: "text-muted hover:text-red-700 coarse:p-2.5",
+                    class: "text-muted hover:text-danger coarse:p-2.5",
                     title: "Remove from playlist" do %>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
               <% end %>

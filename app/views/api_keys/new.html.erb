@@ -7,9 +7,9 @@
   <div class="bg-surface shadow rounded-lg p-6 border border-line">
     <%= form_with model: @api_key, local: true, class: "space-y-6" do |form| %>
       <% if @api_key.errors.any? %>
-        <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-          <h2 class="text-red-700 font-medium"><%= pluralize(@api_key.errors.count, "error") %> prohibited this API key from being saved:</h2>
-          <ul class="mt-2 list-disc list-inside text-sm text-red-700">
+        <div class="bg-danger-soft border border-danger-line rounded-lg p-4">
+          <h2 class="text-danger font-medium"><%= pluralize(@api_key.errors.count, "error") %> prohibited this API key from being saved:</h2>
+          <ul class="mt-2 list-disc list-inside text-sm text-danger">
             <% @api_key.errors.full_messages.each do |message| %>
               <li><%= message %></li>
             <% end %>
@@ -31,7 +31,7 @@
 
       <div class="flex justify-end gap-3">
         <%= render Button::Component.new(label: "Cancel", behavior: :navigation, link_url: api_keys_path, style: :ghost) %>
-        <%= form.submit "Create API Key", class: "rounded-md px-4 py-2 bg-primary text-ink font-medium cursor-pointer" %>
+        <%= form.submit "Create API Key", class: "rounded-md px-4 py-2 bg-primary text-on-primary font-medium cursor-pointer" %>
       </div>
     <% end %>
   </div>

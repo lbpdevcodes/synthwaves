@@ -4,7 +4,7 @@
      class="fixed right-0 bottom-30 md:bottom-16 w-full sm:w-80 left-0 sm:left-auto max-h-[60vh] bg-surface border border-line rounded-tl-lg rounded-bl-lg shadow-xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
     <div class="flex items-center justify-between px-4 py-3 border-b border-line">
       <h3 class="text-sm font-semibold text-ink">Queue</h3>
-      <button type="button" data-action="queue-panel#clear" class="text-xs text-red-700 hover:text-red-700">Clear</button>
+      <button type="button" data-action="queue-panel#clear" class="text-xs text-danger hover:text-danger">Clear</button>
     </div>
     <div data-queue-panel-target="list" class="overflow-y-auto flex-1"></div>
   </div>
@@ -32,7 +32,7 @@
 <!-- Fullscreen Now Playing overlay -->
 <div id="fullscreen-now-playing" data-turbo-permanent data-controller="fullscreen-now-playing">
   <div data-fullscreen-now-playing-target="overlay"
-     class="hidden opacity-0 fixed inset-0 z-[60] transition-opacity duration-300 sky-hero overflow-y-auto">
+     class="hidden opacity-0 fixed inset-0 z-[60] transition-opacity duration-300 hero-backdrop overflow-y-auto">
     <button data-action="fullscreen-now-playing#close" aria-label="Close now playing" class="absolute top-4 right-4 text-ink hover:opacity-70 p-2 z-10">
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
@@ -77,7 +77,7 @@
           <button data-action="fullscreen-now-playing#previous" class="text-muted hover:text-ink transition-colors coarse:p-4">
             <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 20 20"><path d="M8.445 14.832A1 1 0 0010 14v-2.798l5.445 3.63A1 1 0 0017 14V6a1 1 0 00-1.555-.832L10 8.798V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z"/></svg>
           </button>
-          <button data-action="fullscreen-now-playing#togglePlayback" class="w-14 h-14 coarse:w-20 coarse:h-20 rounded-full bg-primary text-ink flex items-center justify-center transition-shadow">
+          <button data-action="fullscreen-now-playing#togglePlayback" class="w-14 h-14 coarse:w-20 coarse:h-20 rounded-full bg-primary text-on-primary flex items-center justify-center transition-shadow">
             <svg data-fullscreen-now-playing-target="playIcon" class="w-7 h-7" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
             <svg data-fullscreen-now-playing-target="pauseIcon" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
           </button>
@@ -94,7 +94,7 @@
   </div>
 </div>
 <!-- Keyboard shortcuts help modal -->
-<div data-keyboard-shortcuts-target="helpModal" class="hidden fixed inset-0 z-[9998] flex items-center justify-center bg-ink/40">
+<div data-keyboard-shortcuts-target="helpModal" class="hidden fixed inset-0 z-[9998] flex items-center justify-center bg-scrim/40">
   <div class="bg-surface border border-line rounded-lg shadow-xl max-w-lg w-full mx-4 p-6">
     <div class="flex items-center justify-between mb-4">
       <h2 class="text-lg font-bold font-display text-ink">Keyboard Shortcuts</h2>
@@ -142,8 +142,8 @@
           <div class="text-sm font-medium text-ink truncate" data-player-target="title">Not playing</div>
           <div class="text-xs text-muted truncate" data-player-target="artist"></div>
         </div>
-        <span data-player-target="liveIndicator" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700">
-          <span class="w-1.5 h-1.5 rounded-full bg-red-700 animate-pulse"></span>
+        <span data-player-target="liveIndicator" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-danger-soft text-danger">
+          <span class="w-1.5 h-1.5 rounded-full bg-danger animate-pulse"></span>
           LIVE
         </span>
       </div>
@@ -160,7 +160,7 @@
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M8.445 14.832A1 1 0 0010 14v-2.798l5.445 3.63A1 1 0 0017 14V6a1 1 0 00-1.555-.832L10 8.798V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z"/></svg>
         </button>
         <!-- Play/Pause -->
-        <button data-action="player#toggle" class="w-12 h-12 sm:w-10 sm:h-10 rounded-full bg-primary text-ink flex items-center justify-center transition-shadow">
+        <button data-action="player#toggle" class="w-12 h-12 sm:w-10 sm:h-10 rounded-full bg-primary text-on-primary flex items-center justify-center transition-shadow">
           <svg data-player-target="playIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
           <svg data-player-target="pauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
         </button>
@@ -295,7 +295,7 @@
             <button data-action="sleep-timer#start" data-minutes="90" class="block w-full text-left px-4 py-1.5 text-sm text-muted hover:text-ink hover:bg-raised">90 minutes</button>
             <button data-action="sleep-timer#start" data-minutes="120" class="block w-full text-left px-4 py-1.5 text-sm text-muted hover:text-ink hover:bg-raised">120 minutes</button>
             <hr class="border-line my-1">
-            <button data-action="sleep-timer#cancel" class="block w-full text-left px-4 py-1.5 text-sm text-red-700 hover:bg-raised">Cancel timer</button>
+            <button data-action="sleep-timer#cancel" class="block w-full text-left px-4 py-1.5 text-sm text-danger hover:bg-raised">Cancel timer</button>
           </div>
         </div>
         <!-- Visualizer toggle -->

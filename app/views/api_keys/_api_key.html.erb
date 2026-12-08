@@ -3,7 +3,7 @@
     <div class="flex items-center gap-3">
       <h3 class="text-sm font-medium text-ink truncate"><%= api_key.name %></h3>
       <% if api_key.expired? %>
-        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-50 text-red-700">
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-danger-soft text-danger">
           Expired
         </span>
       <% else %>
@@ -28,6 +28,6 @@
     </div>
   </div>
   <div class="ml-4">
-    <%= button_to "Revoke", api_key_path(api_key), method: :delete, data: { turbo_confirm: "Are you sure you want to revoke this API key? This cannot be undone." }, class: "text-sm text-red-700 hover:text-red-700" %>
+    <%= button_to "Revoke", api_key_path(api_key), method: :delete, data: { turbo_confirm: "Are you sure you want to revoke this API key? This cannot be undone." }, class: "text-sm text-danger hover:text-danger" %>
   </div>
 </div>

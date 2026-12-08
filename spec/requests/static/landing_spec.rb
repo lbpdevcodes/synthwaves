@@ -51,10 +51,10 @@ RSpec.describe "Static::Landing", type: :request do
         expect(postcard.at("figcaption").text.strip).to eq("Greetings from your own server")
       end
 
-      it "closes the sky hero with four stripes of the palette, hidden from screen readers" do
+      it "closes the hero with four decoration stripes, hidden from screen readers" do
         stripes = Nokogiri::HTML(response.body).at("[data-hero-stripes]")
         expect(stripes["aria-hidden"]).to eq("true")
-        expect(stripes.css("div").map { |stripe| stripe["class"][/bg-\w+/] }).to eq(%w[bg-flamingo bg-lavender bg-sky bg-ocean])
+        expect(stripes.css("div").map { |stripe| stripe["class"][/bg-[\w-]+/] }).to eq(%w[bg-decor-1 bg-decor-2 bg-decor-3 bg-decor-4])
       end
 
       it "no longer advertises app stores or the tech stack" do
@@ -91,9 +91,9 @@ RSpec.describe "Static::Landing", type: :request do
         expect(link["href"]).to eq(new_registration_path)
       end
 
-      it "makes Sign up the primary button, a pink fill with an ink label" do
+      it "makes Sign up the primary button, a primary fill with its own label" do
         link = Nokogiri::HTML(response.body).css("header a").find { |a| a.text.strip == "Sign up" }
-        expect(link["class"].split).to include("bg-primary", "text-ink")
+        expect(link["class"].split).to include("bg-primary", "text-on-primary")
       end
 
       it "doesn't offer to host your own" do

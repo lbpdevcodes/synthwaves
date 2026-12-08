@@ -6,7 +6,7 @@ module Badge
       accent: "bg-raised text-ink ring-1 ring-inset ring-interactive/40",
       success: "bg-success/10 text-success",
       warning: "bg-warning/10 text-warning",
-      danger: "bg-red-50 text-red-700",
+      danger: "bg-danger-soft text-danger",
       genre: "bg-raised text-ink ring-1 ring-inset ring-interactive/40",
       mood: "bg-raised text-ink ring-1 ring-inset ring-primary/40"
     }.freeze

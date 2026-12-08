@@ -71,7 +71,7 @@ RSpec.describe Button::Component, type: :component do
   describe "style variants" do
     it "applies primary classes by default" do
       html = render_button(label: "Click")
-      expect(html.at_css("button")["class"]).to include("bg-primary", "text-ink")
+      expect(html.at_css("button")["class"]).to include("bg-primary", "text-on-primary")
     end
 
     it "applies secondary classes" do
@@ -79,9 +79,9 @@ RSpec.describe Button::Component, type: :component do
       expect(html.at_css("button")["class"]).to include("bg-raised", "text-ink")
     end
 
-    it "applies danger classes, a dark red that reads on white" do
+    it "applies danger classes: danger copy and border on a surface" do
       html = render_button(label: "Click", style: :danger)
-      expect(html.at_css("button")["class"]).to include("bg-surface", "text-red-700", "border-red-200")
+      expect(html.at_css("button")["class"]).to include("bg-surface", "text-danger", "border-danger-line")
     end
 
     it "applies ghost classes" do

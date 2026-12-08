@@ -26,6 +26,6 @@
   <% end %>
   <% if (folder = current_folder) %>
     <%= button_to "Remove from #{folder.name}", helpers.video_folder_path(video), method: :delete,
-          form: { data: { turbo_frame: "_top" } }, class: "block w-full text-left px-4 py-2 text-sm text-red-700 hover:bg-raised border-t border-line truncate" %>
+          form: { data: { turbo_frame: "_top" } }, class: "block w-full text-left px-4 py-2 text-sm text-danger hover:bg-raised border-t border-line truncate" %>
   <% end %>
 <% end %>

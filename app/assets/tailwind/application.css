@@ -1,43 +1,8 @@
 @import "tailwindcss";
+@import "./scheme.css";
 
-/* One palette, Vice City in daylight, and each color has one job (CLAUDE.md,
-   Design System). Neutrals are named for their job, the five palette colors
-   are fills and never copy, and Tailwind's own neutrals stay unused
-   (spec/design_system/palette_spec.rb). */
-@theme {
-  /* Neutrals */
-  --color-ink: #0f2341;           /* headings, body copy, labels on light fills */
-  --color-muted: #4a5a78;         /* secondary copy */
-  --color-faint: #5e6b87;         /* placeholders, disabled */
-  --color-surface: #ffffff;       /* navbar, cards, player, inputs, modals */
-  --color-canvas: #fff7f9;        /* the landing page; under the app's wash */
-  --color-raised: #eef4fb;        /* wells, secondary buttons, chips, row hover */
-  --color-raised-strong: #e1ebf6; /* hover on raised */
-  --color-line: #dce6f2;          /* borders, dividers */
-  --color-line-strong: #7d8caa;   /* input and control outlines, 3:1 on white */
-
-  /* The palette: fills only. Labels on them are ink, except on ocean (white). */
-  --color-sky: #00a8ff;
-  --color-ocean: #0266c8;
-  --color-flamingo: #f195ac;
-  --color-blush: #f4afc2;
-  --color-lavender: #b28bc0;
-
-  /* Roles */
-  --color-primary: #f195ac;        /* the main action, play buttons, now playing,
-                                      a selected chip. Its label is ink. */
-  --color-primary-hover: #ea7a97;  /* hover on primary; ink still reads 5.8:1 */
-  --color-primary-strong: #c8336a; /* where you are, as a mark or as text: tab
-                                      underlines, checkbox fills, stat figures */
-  --color-interactive: #0266c8;    /* links, hover, focus, progress. As a fill,
-                                      its label is white. */
-  --color-success: #147a55;        /* it worked */
-  --color-warning: #a8551a;        /* pending, needs a look */
-  /* Errors and destructive actions use Tailwind's red-700. */
-
-  --font-display: "Big Shoulders Display", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
-}
+/* Structure only: layout, touch support, list views, transitions. Every color,
+   backdrop, shadow and font lives in scheme.css (CLAUDE.md, Design System). */
 
 /* Touch-first variant: matches phones, tablets, and car head units whose
    primary input is a finger, regardless of viewport width. */
@@ -46,9 +11,9 @@
 /* Classes defined with @utility take variants (hover:, md:), which plain
    classes in @layer utilities don't. */
 
-/* The app's page: a pale wash from sky to blush, held still behind the
-   content. A fixed layer, since iOS ignores background-attachment: fixed. */
-@utility sky-wash {
+/* The app's page: the scheme's backdrop, held still behind the content. A
+   fixed layer, since iOS ignores background-attachment: fixed. */
+@utility app-backdrop {
   isolation: isolate;
 
   &::before {
@@ -57,22 +22,25 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(180deg, #e8f6ff 0%, #f6f1fa 50%, #fdeff4 100%);
+    background: var(--backdrop-app);
   }
 }
 
-/* The daytime sky: the landing hero, fullscreen now playing, the screensaver.
-   Ink reads at least 6:1 anywhere on it. */
-@utility sky-hero {
-  background: linear-gradient(180deg, #00a8ff 0%, #5cc4ff 36%, #b9ddf7 66%, #f4afc2 100%);
-  /* Ocean reads 2.2:1 on the sky's top, under the 3:1 a focus ring or a
-     progress bar needs, so under the sky the interactive role is ink. */
-  --color-interactive: var(--color-ink);
+/* The landing hero, fullscreen now playing, the screensaver. Focus rings and
+   progress take the scheme's --hero-interactive here. */
+@utility hero-backdrop {
+  background: var(--backdrop-hero);
+  --color-interactive: var(--hero-interactive);
 }
 
-/* An ocean-tinted lift under album art and the landing postcard */
+/* A lift under album art and the landing postcard */
 @utility art-lift {
-  box-shadow: 0 24px 48px -12px color-mix(in srgb, var(--color-ocean) 30%, transparent);
+  box-shadow: var(--art-lift);
+}
+
+/* A lift under the landing receipt, cast by its torn outline */
+@utility receipt-lift {
+  filter: drop-shadow(var(--receipt-lift));
 }
 
 @layer utilities {
@@ -85,17 +53,17 @@
     background-color: var(--color-surface);
     color: var(--color-ink);
     -webkit-mask-image:
-      linear-gradient(#000 0 0),
-      conic-gradient(from 135deg at top, #000 90deg, #0000 0),
-      conic-gradient(from -45deg at bottom, #000 90deg, #0000 0);
+      linear-gradient(black 0 0),
+      conic-gradient(from 135deg at top, black 90deg, transparent 0),
+      conic-gradient(from -45deg at bottom, black 90deg, transparent 0);
     -webkit-mask-position: center, top, bottom;
     -webkit-mask-size: 100% 100%, calc(2 * var(--zig)) var(--zig), calc(2 * var(--zig)) var(--zig);
     -webkit-mask-repeat: no-repeat, repeat-x, repeat-x;
     -webkit-mask-composite: source-over, destination-out, destination-out;
     mask-image:
-      linear-gradient(#000 0 0),
-      conic-gradient(from 135deg at top, #000 90deg, #0000 0),
-      conic-gradient(from -45deg at bottom, #000 90deg, #0000 0);
+      linear-gradient(black 0 0),
+      conic-gradient(from 135deg at top, black 90deg, transparent 0),
+      conic-gradient(from -45deg at bottom, black 90deg, transparent 0);
     mask-position: center, top, bottom;
     mask-size: 100% 100%, calc(2 * var(--zig)) var(--zig), calc(2 * var(--zig)) var(--zig);
     mask-repeat: no-repeat, repeat-x, repeat-x;
@@ -202,12 +170,12 @@ dialog.modal.modal-closing {
 }
 
 dialog.modal::backdrop {
-  background: rgba(0, 0, 0, 0);
+  background: transparent;
   transition: background 150ms ease-out, overlay 150ms ease-out allow-discrete, display 150ms ease-out allow-discrete;
 }
 
 dialog.modal[open]::backdrop {
-  background: color-mix(in srgb, var(--color-ink) 40%, transparent);
+  background: color-mix(in srgb, var(--color-scrim) 40%, transparent);
 }
 
 @starting-style {
@@ -216,7 +184,7 @@ dialog.modal[open]::backdrop {
     transform: scale(0.95);
   }
   dialog.modal[open]::backdrop {
-    background: rgba(0, 0, 0, 0);
+    background: transparent;
   }
 }
 

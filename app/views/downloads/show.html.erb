@@ -21,7 +21,7 @@
         <p class="text-success mb-4">Your download is ready!</p>
         <%= render Button::Component.new(label: "Download File", behavior: :navigation, link_url: file_download_path(@download)) %>
       <% elsif @download.failed? %>
-        <p class="text-red-700">Download failed.</p>
+        <p class="text-danger">Download failed.</p>
         <% if @download.error_message.present? %>
           <p class="text-sm text-muted mt-2"><%= @download.error_message %></p>
         <% end %>

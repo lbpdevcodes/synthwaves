@@ -30,9 +30,9 @@ module Button
     }.freeze
 
     STYLE_CLASSES = {
-      primary: "bg-primary text-ink hover:bg-primary-hover",
+      primary: "bg-primary text-on-primary hover:bg-primary-hover",
       secondary: "bg-raised text-ink hover:bg-raised-strong",
-      danger: "bg-surface text-red-700 border border-red-200 hover:bg-red-50",
+      danger: "bg-surface text-danger border border-danger-line hover:bg-danger-soft",
       ghost: "border-2 border-ink text-ink hover:bg-surface/40",
       link: "text-interactive hover:underline",
       menu_item: "block w-full text-left text-ink hover:bg-raised hover:text-interactive",

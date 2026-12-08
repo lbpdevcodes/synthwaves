@@ -11,7 +11,7 @@
         </div>
       <% end %>
       <button type="button"
-              class="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors"
+              class="absolute inset-0 flex items-center justify-center bg-media/0 group-hover:bg-media/30 transition-colors"
               data-controller="song-row"
               data-song-row-track-id-value="0"
               data-song-row-title-value="<%= station.name %>"
@@ -19,15 +19,15 @@
               data-song-row-youtube-video-id-value="<%= station.youtube_video_id %>"
               data-song-row-is-live-value="true"
               data-action="song-row#play">
-        <div class="w-12 h-12 rounded-full bg-primary text-ink flex items-center justify-center opacity-0 group-hover:opacity-100 coarse:opacity-100 transition-opacity">
+        <div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center opacity-0 group-hover:opacity-100 coarse:opacity-100 transition-opacity">
           <svg class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
         </div>
       </button>
     </div>
     <div class="p-2">
       <div class="font-medium text-sm text-ink truncate"><%= station.name %></div>
-      <span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700">
-        <span class="w-1.5 h-1.5 rounded-full bg-red-700 animate-pulse"></span>
+      <span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-full text-xs font-medium bg-danger-soft text-danger">
+        <span class="w-1.5 h-1.5 rounded-full bg-danger animate-pulse"></span>
         LIVE
       </span>
     </div>

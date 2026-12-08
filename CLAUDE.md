@@ -102,31 +102,61 @@ Four authentication layers:
 
 ## Design System
 
-The whole app wears one bright palette, Vice City in daylight: sky blue, flamingo pink and ocean blue, with no dark sections. There are no themes to switch. The tokens live in `@theme` in `app/assets/tailwind/application.css`. There is no `gray-*` in `app/`. Each neutral has a named job instead:
+The app wears one color scheme, with no themes to switch. **Every color, backdrop, shadow and font value lives in `app/assets/tailwind/scheme.css`**, and nothing else in `app/` names a color. Templates name roles (`bg-surface text-ink`), so a new scheme is an edit to that one file.
 
-| Token | Hex | Job |
-| --- | --- | --- |
-| `ink` | `#0f2341` | headings, body copy, and the label on any light fill |
-| `muted` / `faint` | `#4a5a78` / `#5e6b87` | secondary copy / placeholders and disabled text |
-| `surface` | `#ffffff` | navbar, cards, player, inputs, modals |
-| `canvas` | `#fff7f9` | landing sections; the solid color under the app's wash |
-| `raised` / `raised-strong` | `#eef4fb` / `#e1ebf6` | wells, secondary buttons, chips, row hover / hover on raised |
-| `line` / `line-strong` | `#dce6f2` / `#7d8caa` | borders and dividers / input and control outlines (3:1) |
-| `primary` / `primary-hover` | `#f195ac` / `#ea7a97` | the main action as a fill: primary buttons, play buttons, the now-playing tint. Its label is `ink`. |
-| `primary-strong` | `#c8336a` | where you are, as a mark or text: the selected tab, checkbox and range fills, the favorite star, stat figures, chart bars |
-| `interactive` | `#0266c8` | what you can act on: links, hover, focus rings, progress. As a fill its label is white. |
-| `success` / `warning` | `#147a55` / `#a8551a` | success and warning messages only |
-| `red-700` (Tailwind's) | | errors and danger only; a danger fill is `bg-red-700 text-white` |
-| `sky` `flamingo` `blush` `lavender` `ocean` | `#00a8ff` `#f195ac` `#f4afc2` `#b28bc0` `#0266c8` | decoration fills only: the hero sky, the stripes, icon tiles. Their label is `ink`, except on `ocean` (white). Only `ocean` is ever text, and only on white. |
+`scheme.css` has three tiers:
 
-- Copy is `ink`, `muted` or `faint`, never an accent, and never split into several colors.
-- White text sits only on the dark fills (`interactive`/`ocean`, `success`, `warning`, `primary-strong`, `red-700`) and on media (video, black scrims). Ink reads about 3:1 on those fills. Everything else takes `ink`.
-- Focus rings are `interactive`, or `ink` where a ring sits inset on a pink fill (ocean reads 2.6:1 on flamingo). Never white.
-- Three `@utility` backgrounds: `sky-wash` (the app body's fixed sky-to-blush wash), `sky-hero` (the landing hero, fullscreen now playing and the screensaver) and `art-lift` (an ocean-tinted shadow under album art and the landing postcard). Under `sky-hero`, `--color-interactive` is ink, because ocean reads 2.2:1 on the sky and a focus ring needs 3:1. Muted copy fails on the sky too, so text there is `ink` or sits on a white card.
-- The video stage stays black, as video players do.
-- `spec/design_system/palette_spec.rb` holds the rules over `app/`: no `gray-*`, no night devices (`glow-*`, `text-sunset`, `scanlines` and the rest), no retired names (`neon-*`, `slate-*`, `data-theme`), no raw Tailwind hues (`bg-sky-500`), no palette name as text, no white label on a light fill, no ink label on a dark one, and no white ring or outline.
-- `BrandHelper` gives the layouts and the PWA manifest the font stylesheet (`brand_font_url`: Big Shoulders Display for display, Inter for text) and the browser chrome color (`brand_meta_color`, `#E8F6FF`, the top of the wash).
-- The iOS and Mac apps still read `theme` from the API, so `User::API_THEME` answers `"synthwave"` everywhere. The `users.theme` column stays, ignored by Active Record, until the apps stop asking. Their native chrome is still dark (card SYN-94).
+- **Palette** (`--palette-*` in `:root`): the scheme's own colors, named for how they look. These aren't `--color-*` tokens, so no utility like `bg-sky` exists. Only roles reach a template.
+- **Roles** (`@theme static`): named for their job. `--color-*: initial` drops Tailwind's own palette (gray, red, white, black…), so the roles are the only color utilities. `static` emits every token, so scripts can read one no utility uses.
+- **Backdrops and lifts** (`:root`): `--backdrop-app`, `--backdrop-hero`, `--hero-interactive`, `--art-lift`, `--receipt-lift`, `--brand-chrome`. The `app-backdrop`, `hero-backdrop`, `art-lift` and `receipt-lift` utilities in `application.css` read them. `application.css` holds structure only.
+
+| Role | Job |
+| --- | --- |
+| `ink` / `muted` / `faint` | headings and body copy / secondary copy / placeholders and disabled text |
+| `surface` / `canvas` | navbar, cards, player, inputs, modals / landing sections, the solid color under the app's backdrop |
+| `raised` / `raised-strong` | wells, secondary buttons, chips, row hover / hover on raised |
+| `line` / `line-strong` | borders and dividers / input and control outlines |
+| `primary` / `primary-hover` | the main action as a fill: primary buttons, play buttons, the now-playing tint |
+| `primary-strong` | where you are, as a mark or text: the selected tab, checkbox and range fills, the favorite star, stat figures, chart bars |
+| `interactive` | what you can act on: links, hover, focus rings, progress |
+| `success` / `warning` | success and warning messages only |
+| `danger` / `danger-hover` / `danger-soft` / `danger-line` | errors and destructive actions: text or fill / a danger fill's hover / an error's ground / an error's border |
+| `media` | the video stage and scrims over art |
+| `scrim` | the veil under a modal (at 40%) |
+| `decor-1` … `decor-5` | decoration fills only: the landing stripes and icon tiles |
+| `headline` | a display line's accent text: the landing postcard caption |
+| `on-<fill>` | the label on that fill, for each of `primary`, `primary-strong`, `interactive`, `success`, `warning`, `danger`, `media` and `decor-N` |
+
+The rules:
+
+- **A fill's label is its `on-` role:** `bg-primary text-on-primary`, `bg-danger text-on-danger`. A template never decides whether a fill is light or dark.
+- **Copy is `ink`, `muted` or `faint`.** `primary` and `decor-N` are fills, never text; a mark or text in the primary hue is `primary-strong`.
+- **Focus rings are `interactive`.** A ring inset on a primary fill is `on-primary` (the TV filter's selected segment).
+- **Under `hero-backdrop`,** `--color-interactive` is the scheme's `--hero-interactive`, for a hero where the usual interactive color reads under 3:1. Copy on the hero is `ink`, or sits on a `surface` card, as fullscreen now playing's does.
+- **Alpha tints** stay Tailwind opacity modifiers on roles (`bg-success/10`, `border-interactive/40`).
+- **`BrandHelper`** repeats two things the page head can't read from CSS: the font stylesheet (`FONT_URL`, for `--font-display` and `--font-body`) and `META_COLOR`, the scheme's `--brand-chrome`. The layouts and the PWA manifest read them.
+
+`spec/design_system/` holds the scheme to these rules:
+
+- `contrast_spec` measures every role pair from `scheme.css`: copy 4.5:1 on surface, canvas and raised (ink and muted on raised-strong too), outlines, focus and faint icons 3:1, every on-label on its fill, ink and `--hero-interactive` on every hero stop. A failure names the pair and its ratio. `color_spec` pins the WCAG and oklch arithmetic.
+- `palette_spec` checks `app/` and the scaffold templates in `lib/templates` (not the admin engine's views, which load madmin's own stylesheet) for:
+  - no Tailwind color, white or black
+  - no color value (hex, `rgb()`, `oklch()`…) outside `scheme.css` and `brand_helper.rb`
+  - each fill wearing its own on- label
+  - no copy in a fill-only role
+  - no retired names (`neon-*`, `data-theme`, `sky-wash`…)
+- `scheme_consumers_spec` checks the code outside the stylesheets: every custom property a script reads exists, the plain stylesheets' `--color-*` reads exist, and `BrandHelper` agrees with the scheme.
+
+### Changing the scheme
+
+1. Edit `app/assets/tailwind/scheme.css`: palette values, role assignments, backdrops, fonts.
+2. Run `bundle exec rspec spec/design_system`. Fix any pair `contrast_spec` names, by changing a value or pointing the role at another palette color.
+3. If `--brand-chrome` or a font family changed, update `app/helpers/brand_helper.rb`. `scheme_consumers_spec` fails until they agree.
+4. Rebuild (`bin/rails tailwindcss:build`) and look at the landing page, a list, a form with an error, the player and fullscreen now playing.
+
+App icons (`public/icon*.png`, `app/assets/images/icon.svg`) are brand art, outside the scheme.
+
+The iOS and Mac apps still read `theme` from the API, so `User::API_THEME` answers `"synthwave"` everywhere. The `users.theme` column stays, ignored by Active Record, until the apps stop asking. Their native chrome is still dark (card SYN-94).
 
 ## Key Patterns
 

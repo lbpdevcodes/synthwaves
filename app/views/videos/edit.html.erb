@@ -3,8 +3,8 @@
 
   <%= form_with model: @video, class: "space-y-4" do |f| %>
     <% if @video.errors.any? %>
-      <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-        <ul class="text-sm text-red-700">
+      <div class="bg-danger-soft border border-danger-line rounded-lg p-4">
+        <ul class="text-sm text-danger">
           <% @video.errors.full_messages.each do |msg| %>
             <li><%= msg %></li>
           <% end %>
@@ -73,7 +73,7 @@
     </div>
 
     <div>
-      <%= f.submit "Save", class: "px-4 py-2 bg-primary text-ink rounded-lg cursor-pointer" %>
+      <%= f.submit "Save", class: "px-4 py-2 bg-primary text-on-primary rounded-lg cursor-pointer" %>
       <%= render Button::Component.new(label: "Cancel", behavior: :navigation, link_url: video_path(@video), style: :ghost) %>
     </div>
   <% end %>
@@ -91,7 +91,7 @@
             </span>
             <%= button_to "Delete", video_subtitle_path(@video, subtitle), method: :delete,
                   data: { turbo_confirm: "Remove the #{subtitle.label} subtitles?" },
-                  class: "text-red-700 hover:text-red-700 cursor-pointer" %>
+                  class: "text-danger hover:text-danger cursor-pointer" %>
           </li>
         <% end %>
       </ul>
@@ -108,7 +108,7 @@
         <%= f.label :label, "Label (optional)", class: "block text-sm font-medium text-muted mb-1" %>
         <%= f.text_field :label, placeholder: "Read from the file name, e.g. English (SDH)", class: "w-full rounded-lg bg-surface border-line text-ink focus:outline-interactive px-3 py-2 text-sm border" %>
       </div>
-      <%= f.submit "Add subtitles", class: "px-4 py-2 bg-interactive text-white rounded-lg cursor-pointer" %>
+      <%= f.submit "Add subtitles", class: "px-4 py-2 bg-interactive text-on-interactive rounded-lg cursor-pointer" %>
     <% end %>
   </section>
 </div>
