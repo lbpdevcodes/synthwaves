@@ -33,7 +33,7 @@ module Button
     STYLE_CLASSES = {
       primary: "bg-primary text-gray-900 hover:glow-primary",
       secondary: "bg-gray-700 text-white hover:bg-gray-600",
-      danger: "bg-gray-700 text-red-400 hover:bg-gray-600",
+      danger: "bg-gray-700 text-red-300 hover:bg-gray-600",
       ghost: "border border-gray-600 text-gray-400 hover:border-interactive hover:text-interactive",
       link: "text-interactive hover:underline",
       gradient: "bg-sunset-gradient text-gray-900 hover:glow-primary",

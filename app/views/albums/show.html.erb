@@ -56,7 +56,7 @@
             <%= button_to "Download Audio", download_audio_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-interactive" %>
           <% end %>
           <%= render Button::Component.new(label: "Edit", behavior: :navigation, link_url: edit_album_path(@album), style: :menu_item, turbo_frame: "modal") %>
-          <%= button_to "Delete", album_path(@album), method: :delete, class: "block w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-gray-700", data: { turbo_confirm: album_delete_confirmation(@album) } %>
+          <%= button_to "Delete", album_path(@album), method: :delete, class: "block w-full text-left px-4 py-2 text-sm text-red-300 hover:bg-gray-700", data: { turbo_confirm: album_delete_confirmation(@album) } %>
         <% end %>
       </div>
     </div>

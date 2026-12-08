@@ -47,7 +47,7 @@
           <%= render Button::Component.new(label: "New collection", behavior: :navigation, link_url: new_folder_path(parent_id: @folder.id), style: :menu_item, turbo_frame: "modal") %>
           <%= button_to "Delete", folder_path(@folder), method: :delete,
                 form: { data: { turbo_frame: "_top", turbo_confirm: folder_delete_confirmation(@folder) } },
-                class: "block w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-gray-700" %>
+                class: "block w-full text-left px-4 py-2 text-sm text-red-300 hover:bg-gray-700" %>
         <% end %>
       </div>
     </div>

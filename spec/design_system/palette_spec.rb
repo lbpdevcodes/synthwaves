@@ -38,6 +38,12 @@ RSpec.describe "Design system palette" do
     end
   end
 
+  it "puts no red-400 label on a gray-700 or gray-600 fill, where it reads under 4.5:1" do
+    expect_no_offenders do |_path, line|
+      line.scan(/"[^"]*"|'[^']*'/).any? { |classes| classes.match?(/(?<![:\w-])text-red-400(?![\w-])/) && classes.match?(/\bbg-gray-[67]00\b/) }
+    end
+  end
+
   it "keeps the sunset gradient text to the logo and the landing headline" do
     expect_no_offenders { |path, line| line.match?(/\btext-sunset(?![\w-])/) && !sunset_text_homes.include?(path) }
   end

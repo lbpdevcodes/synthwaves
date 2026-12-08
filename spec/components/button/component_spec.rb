@@ -79,9 +79,9 @@ RSpec.describe Button::Component, type: :component do
       expect(html.at_css("button")["class"]).to include("bg-gray-700", "text-white")
     end
 
-    it "applies danger classes" do
+    it "applies danger classes, a red light enough to read on gray-700" do
       html = render_button(label: "Click", style: :danger)
-      expect(html.at_css("button")["class"]).to include("bg-gray-700", "text-red-400")
+      expect(html.at_css("button")["class"]).to include("bg-gray-700", "text-red-300")
     end
 
     it "applies ghost classes" do
