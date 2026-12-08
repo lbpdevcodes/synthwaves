@@ -212,8 +212,8 @@ RSpec.describe "Playlists", type: :request do
       button = Nokogiri::HTML(response.body).at_css("form[action='#{shuffle_playlist_path(playlist)}'] button")
 
       expect(button.text.strip).to eq("Shuffle")
-      expect(button["class"]).to include("bg-gray-700")
-      expect(button["class"]).not_to include("bg-neon-pink")
+      expect(button["class"].split).to include("bg-raised")
+      expect(button["class"].split).not_to include("bg-primary")
     end
 
     it "applies touch layout hooks" do

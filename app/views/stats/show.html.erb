@@ -1,11 +1,11 @@
 <div class="w-full">
-  <h1 class="text-2xl sm:text-3xl font-bold font-display text-white mb-6">Stats</h1>
+  <h1 class="text-2xl sm:text-3xl font-bold font-display text-ink mb-6">Stats</h1>
   <%= render "stats/switch", current: :music %>
 
   <%# ── Library Stats (static, not time-range filtered) ── %>
   <% if @library_stats %>
     <div class="mb-10">
-      <h2 class="text-lg font-semibold text-white mb-3">Your Library</h2>
+      <h2 class="text-lg font-semibold text-ink mb-3">Your Library</h2>
       <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
         <%= render StatTile::Component.new(value: number_with_delimiter(@library_stats[:track_count]), label: "Tracks") %>
         <%= render StatTile::Component.new(value: number_with_delimiter(@library_stats[:album_count]), label: "Albums") %>
@@ -21,12 +21,12 @@
 
   <%# ── Listening Stats (time-range filtered) ── %>
   <div class="flex items-center justify-between mb-6">
-    <h2 class="text-lg font-semibold text-white">Listening Stats</h2>
+    <h2 class="text-lg font-semibold text-ink">Listening Stats</h2>
     <!-- Time range selector -->
     <div class="flex gap-2">
       <% %i[week month year all_time].each do |range| %>
         <%= link_to stats_path(range: range),
-            class: "px-3 py-1.5 rounded-full text-sm font-medium transition-colors #{@time_range == range ? 'bg-primary text-gray-900' : 'bg-gray-700 text-gray-400 hover:text-white'}",
+            class: "px-3 py-1.5 rounded-full text-sm font-medium transition-colors #{@time_range == range ? 'bg-primary text-ink' : 'bg-raised text-muted hover:text-ink'}",
             data: { turbo_frame: "stats-content" } do %>
           <%= range.to_s.titleize %>
         <% end %>
@@ -46,39 +46,39 @@
     <div class="grid md:grid-cols-2 gap-8 mb-8">
       <!-- Top Tracks -->
       <div>
-        <h2 class="text-lg font-semibold text-white mb-3">Top Tracks</h2>
-        <div class="bg-gray-800 rounded-lg border border-gray-700 divide-y divide-gray-700">
+        <h2 class="text-lg font-semibold text-ink mb-3">Top Tracks</h2>
+        <div class="bg-surface rounded-lg border border-line divide-y divide-line">
           <% @stats[:top_tracks].each_with_index do |entry, i| %>
             <div class="flex items-center gap-3 px-4 py-3">
-              <span class="text-gray-400 text-sm w-5 text-right"><%= i + 1 %></span>
+              <span class="text-muted text-sm w-5 text-right"><%= i + 1 %></span>
               <div class="min-w-0 flex-1">
-                <div class="text-sm text-white truncate"><%= entry.title %></div>
-                <div class="text-xs text-gray-400 truncate"><%= entry.artist_name %></div>
+                <div class="text-sm text-ink truncate"><%= entry.title %></div>
+                <div class="text-xs text-muted truncate"><%= entry.artist_name %></div>
               </div>
-              <span class="text-xs text-gray-400 tabular-nums"><%= entry.play_count %> plays</span>
+              <span class="text-xs text-muted tabular-nums"><%= entry.play_count %> plays</span>
             </div>
           <% end %>
           <% if @stats[:top_tracks].empty? %>
-            <div class="px-4 py-6 text-center text-gray-400 text-sm">No plays yet</div>
+            <div class="px-4 py-6 text-center text-muted text-sm">No plays yet</div>
           <% end %>
         </div>
       </div>
 
       <!-- Top Artists -->
       <div>
-        <h2 class="text-lg font-semibold text-white mb-3">Top Artists</h2>
-        <div class="bg-gray-800 rounded-lg border border-gray-700 divide-y divide-gray-700">
+        <h2 class="text-lg font-semibold text-ink mb-3">Top Artists</h2>
+        <div class="bg-surface rounded-lg border border-line divide-y divide-line">
           <% @stats[:top_artists].each_with_index do |entry, i| %>
             <div class="flex items-center gap-3 px-4 py-3">
-              <span class="text-gray-400 text-sm w-5 text-right"><%= i + 1 %></span>
+              <span class="text-muted text-sm w-5 text-right"><%= i + 1 %></span>
               <div class="min-w-0 flex-1">
-                <div class="text-sm text-white truncate"><%= entry.name %></div>
+                <div class="text-sm text-ink truncate"><%= entry.name %></div>
               </div>
-              <span class="text-xs text-gray-400 tabular-nums"><%= entry.play_count %> plays</span>
+              <span class="text-xs text-muted tabular-nums"><%= entry.play_count %> plays</span>
             </div>
           <% end %>
           <% if @stats[:top_artists].empty? %>
-            <div class="px-4 py-6 text-center text-gray-400 text-sm">No plays yet</div>
+            <div class="px-4 py-6 text-center text-muted text-sm">No plays yet</div>
           <% end %>
         </div>
       </div>
@@ -91,37 +91,37 @@
     <div class="grid md:grid-cols-2 gap-8">
       <!-- Hourly -->
       <div>
-        <h2 class="text-lg font-semibold text-white mb-3">By Hour</h2>
-        <div class="bg-gray-800 rounded-lg border border-gray-700 p-4">
+        <h2 class="text-lg font-semibold text-ink mb-3">By Hour</h2>
+        <div class="bg-surface rounded-lg border border-line p-4">
           <div class="flex items-end gap-[2px] h-24">
             <% max_hourly = @stats[:hourly_distribution].max.to_f %>
             <% @stats[:hourly_distribution].each_with_index do |count, hour| %>
-              <div class="flex-1 bg-interactive/60 rounded-t transition-all"
+              <div class="flex-1 bg-interactive rounded-t transition-all"
                    style="height: <%= max_hourly > 0 ? (count / max_hourly * 100).round : 0 %>%"
                    title="<%= hour %>:00 — <%= count %> plays"></div>
             <% end %>
           </div>
           <div class="flex justify-between mt-1">
-            <span class="text-[10px] text-gray-400">12am</span>
-            <span class="text-[10px] text-gray-400">6am</span>
-            <span class="text-[10px] text-gray-400">12pm</span>
-            <span class="text-[10px] text-gray-400">6pm</span>
-            <span class="text-[10px] text-gray-400">12am</span>
+            <span class="text-[10px] text-muted">12am</span>
+            <span class="text-[10px] text-muted">6am</span>
+            <span class="text-[10px] text-muted">12pm</span>
+            <span class="text-[10px] text-muted">6pm</span>
+            <span class="text-[10px] text-muted">12am</span>
           </div>
         </div>
       </div>
 
       <!-- Daily -->
       <div>
-        <h2 class="text-lg font-semibold text-white mb-3">By Day</h2>
-        <div class="bg-gray-800 rounded-lg border border-gray-700 p-4">
+        <h2 class="text-lg font-semibold text-ink mb-3">By Day</h2>
+        <div class="bg-surface rounded-lg border border-line p-4">
           <div class="flex items-end gap-2 h-24">
             <% max_daily = @stats[:daily_distribution].max.to_f %>
             <% %w[Sun Mon Tue Wed Thu Fri Sat].each_with_index do |day, i| %>
               <div class="flex-1 flex flex-col items-center gap-1">
-                <div class="w-full bg-primary/60 rounded-t transition-all"
+                <div class="w-full bg-primary-strong rounded-t transition-all"
                      style="height: <%= max_daily > 0 ? (@stats[:daily_distribution][i] / max_daily * 100).round : 0 %>%"></div>
-                <span class="text-[10px] text-gray-400"><%= day %></span>
+                <span class="text-[10px] text-muted"><%= day %></span>
               </div>
             <% end %>
           </div>

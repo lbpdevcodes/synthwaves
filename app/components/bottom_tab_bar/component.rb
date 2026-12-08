@@ -33,9 +33,9 @@ module BottomTabBar
 
     def tab_classes(tab)
       if active?(tab)
-        "text-primary"
+        "text-primary-strong"
       else
-        "text-gray-400 hover:text-white"
+        "text-muted hover:text-ink"
       end
     end
 

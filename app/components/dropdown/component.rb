@@ -21,7 +21,7 @@ module Dropdown
     end
 
     def menu_classes
-      "absolute #{position_class} mt-2 #{width} bg-gray-800 rounded-md shadow-lg border border-gray-700 py-1 z-50 hidden"
+      "absolute #{position_class} mt-2 #{width} bg-surface rounded-md shadow-lg border border-line py-1 z-50 hidden"
     end
   end
 end

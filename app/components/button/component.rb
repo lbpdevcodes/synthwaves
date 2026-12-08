@@ -24,22 +24,20 @@ module Button
       danger: :button,
       ghost: :button,
       link: :button,
-      gradient: :button,
       menu_item: :menu,
       inline_link: :inline,
       nav_link: :inline
     }.freeze
 
     STYLE_CLASSES = {
-      primary: "bg-primary text-gray-900 hover:glow-primary",
-      secondary: "bg-gray-700 text-white hover:bg-gray-600",
-      danger: "bg-gray-700 text-red-300 hover:bg-gray-600",
-      ghost: "border border-gray-600 text-gray-400 hover:border-interactive hover:text-interactive",
+      primary: "bg-primary text-ink hover:bg-primary-hover",
+      secondary: "bg-raised text-ink hover:bg-raised-strong",
+      danger: "bg-surface text-red-700 border border-red-200 hover:bg-red-50",
+      ghost: "border-2 border-ink text-ink hover:bg-surface/40",
       link: "text-interactive hover:underline",
-      gradient: "bg-sunset-gradient text-gray-900 hover:glow-primary",
-      menu_item: "block w-full text-left text-white hover:bg-gray-700 hover:text-interactive",
+      menu_item: "block w-full text-left text-ink hover:bg-raised hover:text-interactive",
       inline_link: "hover:text-interactive hover:underline",
-      nav_link: "text-white hover:text-interactive"
+      nav_link: "text-ink hover:text-interactive"
     }.freeze
 
     SIZE_CLASSES = {

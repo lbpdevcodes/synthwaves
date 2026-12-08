@@ -2,57 +2,66 @@
 <% content_for :meta_title, "synthwaves.fm — Own your music again" %>
 <% content_for :meta_description, "Stop renting your music. Self-hosted streaming for a collection you actually own — no subscriptions, no algorithms, no takedowns." %>
 <% source_url = "https://github.com/lbpdevcodes/synthwaves" %>
-<header>
-  <nav class="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
-    <%= render Logo::Component.new(size: :md, icon: true) %>
-    <div class="flex items-center gap-3 sm:gap-5">
-      <a href="<%= source_url %>" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-interactive transition-colors" aria-label="synthwaves.fm on GitHub">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-        </svg>
-      </a>
-      <%= render Button::Component.new(label: "Log in", behavior: :navigation, link_url: new_session_path, style: :nav_link, extra_classes: "text-sm font-medium") %>
-      <% if Flipper.enabled?(:open_registration) %>
-        <%= render Button::Component.new(label: "Sign up", behavior: :navigation, link_url: new_registration_path, style: :gradient) %>
-      <% end %>
-    </div>
-  </nav>
-</header>
-<main>
-  <section>
-    <div class="max-w-6xl mx-auto px-6 pt-16 sm:pt-24 text-center">
-      <h1 class="font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-tight text-sunset glow-gradient w-fit mx-auto">Stop renting your music.</h1>
-      <p class="mt-6 text-lg text-gray-300 leading-relaxed max-w-2xl mx-auto">
+<div class="sky-hero">
+  <header>
+    <nav class="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+      <%= render Logo::Component.new(size: :md, icon: true) %>
+      <div class="flex items-center gap-4 sm:gap-6">
+        <a href="<%= source_url %>" target="_blank" rel="noopener noreferrer" class="text-ink hover:opacity-70 transition-opacity" aria-label="synthwaves.fm on GitHub">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+          </svg>
+        </a>
+        <%= link_to "Log in", new_session_path, class: "text-sm font-semibold text-ink underline-offset-4 hover:underline" %>
+        <% if Flipper.enabled?(:open_registration) %>
+          <%= render Button::Component.new(label: "Sign up", behavior: :navigation, link_url: new_registration_path, style: :primary, extra_classes: "font-semibold") %>
+        <% end %>
+      </div>
+    </nav>
+  </header>
+  <section class="max-w-6xl mx-auto px-6 pt-10 sm:pt-16 pb-20 sm:pb-24 grid gap-14 lg:grid-cols-[1.1fr_1fr] items-center">
+    <div>
+      <h1 class="font-display font-black text-6xl sm:text-7xl md:text-8xl lg:text-9xl leading-[.88] text-ink">Stop renting your music.</h1>
+      <p class="mt-7 text-lg sm:text-xl leading-relaxed text-ink max-w-xl">
         synthwaves.fm is self-hosted streaming for a music collection you actually own. Your files, your server, your rules. No subscription, no algorithm, no takedowns.
       </p>
-      <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+      <div class="mt-9 flex flex-col sm:flex-row gap-4">
         <%= render "static/landing/call_to_action", label: "Start your collection", source_url: source_url %>
         <%= render Button::Component.new(label: "See what you get", behavior: :navigation, link_url: "#features", style: :ghost, size: :large) %>
       </div>
     </div>
-    <%= image_tag "hero2.webp", alt: "", width: 1408, height: 768,
-          class: "mt-16 sm:mt-20 w-full h-auto aspect-[4/3] sm:aspect-auto object-cover object-[50%_35%] [mask-image:linear-gradient(to_bottom,transparent,black_6%,black_92%,transparent)]" %>
+    <figure class="justify-self-center w-full max-w-lg bg-surface p-3 sm:p-3.5 rotate-1 sm:rotate-[2.5deg] art-lift">
+      <%= image_tag "hero2.webp", alt: "A neon city skyline at night, a striped sun setting behind it", width: 1408, height: 768, class: "block w-full h-auto" %>
+      <figcaption class="mt-3 mb-1 px-0.5 font-display font-black text-2xl text-ocean">Greetings from your own server</figcaption>
+    </figure>
   </section>
-
+</div>
+<div data-hero-stripes aria-hidden="true">
+  <div class="h-3 bg-flamingo"></div>
+  <div class="h-3 bg-lavender"></div>
+  <div class="h-3 bg-sky"></div>
+  <div class="h-3 bg-ocean"></div>
+</div>
+<main>
   <section id="renting" class="py-24 md:py-32">
     <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 items-center">
       <div>
-        <h2 class="font-display font-bold text-2xl md:text-4xl leading-tight text-white">Ten years of streaming, itemized.</h2>
-        <p class="mt-6 text-lg text-gray-300 leading-relaxed">
+        <h2 class="font-display font-extrabold text-5xl md:text-7xl leading-[.95] text-ink">Ten years of streaming, itemized.</h2>
+        <p class="mt-6 text-lg text-muted leading-relaxed">
           A premium plan runs about $11 a month. It adds up quietly, and no matter how many years you pay, the library was never yours.
         </p>
-        <p class="mt-4 text-lg font-semibold text-white">Cancel anytime. Take nothing with you.</p>
+        <p class="mt-4 text-lg font-semibold text-ink">Cancel anytime. Take nothing with you.</p>
       </div>
       <div class="flex justify-center md:justify-end">
-        <div class="receipt-paper font-mono text-sm w-full max-w-xs px-6 py-8 -rotate-2 drop-shadow-2xl" role="img" aria-label="Receipt for a premium music plan: $1,318.80 paid over ten years, zero songs owned">
+        <div class="receipt-paper font-mono text-sm w-full max-w-xs px-6 py-8 -rotate-2 drop-shadow-[0_20px_40px_rgba(2,102,200,0.22)]" role="img" aria-label="Receipt for a premium music plan: $1,318.80 paid over ten years, zero songs owned">
           <p class="text-center font-bold tracking-widest text-base mb-1">PREMIUM MUSIC PLAN</p>
           <p class="text-center text-xs mb-4">*** UNLIMITED ACCESS ***</p>
-          <div class="border-t border-dashed border-stone-400 my-3"></div>
+          <div class="border-t border-dashed border-line-strong my-3"></div>
           <div class="flex justify-between gap-4"><span>Access, monthly</span><span>$10.99</span></div>
           <div class="flex justify-between gap-4"><span>&times; 120 months</span><span>$1,318.80</span></div>
           <div class="flex justify-between gap-4 text-red-700 font-bold"><span>Songs you own</span><span>0</span></div>
           <div class="flex justify-between gap-4"><span>Library if you cancel</span><span>gone</span></div>
-          <div class="border-t border-dashed border-stone-400 my-3"></div>
+          <div class="border-t border-dashed border-line-strong my-3"></div>
           <div class="flex justify-between gap-4 font-bold text-base"><span>TOTAL</span><span>$1,318.80</span></div>
           <div class="flex justify-between gap-4"><span>Music kept</span><span class="text-red-700 font-bold">$0.00</span></div>
           <p class="text-center text-xs mt-4 tracking-widest">THANK YOU FOR RENTING</p>
@@ -61,37 +70,37 @@
     </div>
   </section>
 
-  <section id="features" class="py-24 md:py-32 border-t border-gray-800">
+  <section id="features" class="py-24 md:py-28">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="font-display font-bold text-2xl md:text-4xl leading-tight text-white">Everything a collection needs</h2>
-      <p class="mt-4 text-lg text-gray-300 leading-relaxed max-w-2xl">A complete media platform on your own hardware: music, videos, podcasts and radio.</p>
-      <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12">
-        <%= render "static/landing/feature", title: "Music Library",
+      <h2 class="font-display font-extrabold text-5xl md:text-7xl leading-[.95] text-ink">Everything a collection needs</h2>
+      <p class="mt-4 text-lg text-muted leading-relaxed max-w-2xl">A complete media platform on your own hardware: music, videos, podcasts and radio.</p>
+      <div class="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12">
+        <%= render "static/landing/feature", tile: "bg-ocean text-white", title: "Music Library",
               body: "Upload your collection or import from YouTube. Browse by artist, album or track, and download it as a ZIP anytime.",
               paths: ["M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"] %>
-        <%= render "static/landing/feature", title: "Playlists",
+        <%= render "static/landing/feature", tile: "bg-sky text-ink", title: "Playlists",
               body: "Create, reorder and share playlists. Build them by hand, or make one from an album in a click.",
               paths: ["M4 6h16M4 10h16M4 14h10"] %>
-        <%= render "static/landing/feature", title: "Stream Anywhere",
+        <%= render "static/landing/feature", tile: "bg-lavender text-ink", title: "Stream Anywhere",
               body: "A full player with queue, shuffle and repeat, plus lock-screen and media-key controls on desktop and mobile.",
               paths: ["M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z", "M21 12a9 9 0 11-18 0 9 9 0 0118 0z"] %>
-        <%= render "static/landing/feature", title: "Podcasts",
+        <%= render "static/landing/feature", tile: "bg-flamingo text-ink", title: "Podcasts",
               body: "Subscribe to podcast feeds and stream episodes alongside your music. New episodes arrive on their own.",
               paths: ["M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"] %>
-        <%= render "static/landing/feature", title: "Internet Radio",
+        <%= render "static/landing/feature", tile: "bg-blush text-ink", title: "Internet Radio",
               body: "Browse live stations from public directories, add streams by URL, and keep your favorite stations next to your library.",
               paths: ["M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.829a5 5 0 010-7.07m7.072 0a5 5 0 010 7.07M13 12a1 1 0 11-2 0 1 1 0 012 0z"] %>
-        <%= render "static/landing/feature", title: "Videos",
+        <%= render "static/landing/feature", tile: "bg-sky text-ink", title: "Videos",
               body: "Upload films and series, sort them into collections, and watch with subtitles in the browser.",
               paths: ["M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"] %>
       </div>
     </div>
   </section>
 
-  <section class="py-24 md:py-32 border-t border-gray-800">
+  <section class="py-24 md:py-28">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="font-display font-bold text-2xl md:text-4xl leading-tight text-white">What ownership gets you</h2>
-      <div class="mt-12 divide-y divide-gray-700 border-y border-gray-700">
+      <h2 class="font-display font-extrabold text-5xl md:text-7xl leading-[.95] text-ink">What ownership gets you</h2>
+      <div class="mt-12 divide-y divide-line border-y border-line">
         <%= render "static/landing/pillar", title: "Your files, forever",
               body: "Your collection lives on disk as real audio files. No licensing deal can pull an album from a server you own. Nothing grays out, nothing gets region-locked, nothing disappears overnight." %>
         <%= render "static/landing/pillar", title: "Your server, your rules",
@@ -102,25 +111,25 @@
     </div>
   </section>
 
-  <section class="py-24 md:py-32 border-t border-gray-800 text-center">
+  <section class="pt-24 pb-28 md:pt-28 md:pb-36 text-center">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="font-display font-bold text-2xl md:text-4xl leading-tight text-white">Start your collection.</h2>
-      <p class="mt-4 text-lg text-gray-300">Set up your server, add your music, and never pay for access again.</p>
+      <h2 class="font-display font-black text-6xl md:text-8xl leading-[.9] text-ink">Start your collection.</h2>
+      <p class="mt-4 text-lg text-muted">Set up your server, add your music, and never pay for access again.</p>
       <div class="mt-10 flex justify-center">
         <%= render "static/landing/call_to_action", label: "Get started", source_url: source_url %>
       </div>
     </div>
   </section>
 </main>
-<footer class="border-t border-gray-800">
+<footer class="border-t border-line">
   <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col md:flex-row justify-between items-center gap-4">
     <div class="flex items-center gap-3">
       <%= render Logo::Component.new(size: :sm, icon: true, text: false) %>
-      <span class="text-sm text-gray-400">&copy; <%= Date.current.year %> synthwaves.fm</span>
+      <span class="text-sm text-muted">&copy; <%= Date.current.year %> synthwaves.fm</span>
     </div>
     <div class="flex items-center gap-6 text-sm">
-      <%= link_to "Privacy", privacy_path, class: "text-gray-400 hover:text-interactive transition-colors" %>
-      <a href="<%= source_url %>" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-interactive transition-colors">GitHub</a>
+      <%= link_to "Privacy", privacy_path, class: "text-muted hover:text-interactive transition-colors" %>
+      <a href="<%= source_url %>" target="_blank" rel="noopener noreferrer" class="text-muted hover:text-interactive transition-colors">GitHub</a>
     </div>
   </div>
 </footer>

@@ -10,8 +10,8 @@
     <%= render Button::Component.new(label: "Add Station", behavior: :navigation, link_url: new_external_stream_path, turbo_frame: "_top") %>
   <% end %>
   <% c.with_empty_state do %>
-    <div class="text-center py-16 text-gray-400">
-      <svg class="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div class="text-center py-16 text-muted">
+      <svg class="w-16 h-16 mx-auto mb-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728M9.172 14.828a4 4 0 010-5.656m5.656 0a4 4 0 010 5.656M12 12h.01"/>
       </svg>
       <p class="text-lg mb-2">No radio stations yet</p>

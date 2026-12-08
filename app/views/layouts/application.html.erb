@@ -12,14 +12,14 @@
     <%= csp_meta_tag %>
     <%= yield :head %>
     <%= storage_preconnect_tag %>
-    <!-- Fonts: Orbitron for display, Inter for text -->
+    <!-- Fonts: Big Shoulders Display for display, Inter for text -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="<%= brand_font_url %>" rel="stylesheet">
     <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
     <meta name="theme-color" content="<%= brand_meta_color %>">
     <%= favicon_link_tag "icon.svg", type: "image/svg+xml" %>
-    <link rel="apple-touch-icon" href="/icon-512.png?v=4">
+    <link rel="apple-touch-icon" href="/icon-512.png?v=5">
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
@@ -32,7 +32,7 @@
       <meta name="turbo:native" content="true">
     <% end %>
   </head>
-  <body class="bg-gray-900 synthwave-bg text-white <%= 'page-pad' unless turbo_native_app? %> scanlines" data-controller="youtube-player keyboard-shortcuts<%= ' bridge--playback bridge--video' if turbo_native_app? %>">
+  <body class="bg-canvas sky-wash text-ink font-body min-h-screen<%= ' page-pad' unless turbo_native_app? %>" data-controller="youtube-player keyboard-shortcuts<%= ' bridge--playback bridge--video' if turbo_native_app? %>">
     <% if authenticated? %>
       <%= turbo_stream_from "downloads_#{Current.user.id}" %>
       <div id="download-notifications" class="fixed top-20 right-4 z-50 space-y-2"></div>
@@ -41,7 +41,7 @@
     <%= render 'alerts' %>
     <%= turbo_frame_tag "modal" %>
     <!-- Screensaver -->
-    <div class="hidden fixed inset-0 z-[9998] bg-black" data-turbo-permanent data-controller="screensaver">
+    <div class="hidden fixed inset-0 z-[9998] sky-hero" data-turbo-permanent data-controller="screensaver">
       <canvas data-screensaver-target="canvas" class="w-full h-full"></canvas>
     </div>
     <main class="container mx-auto my-28 px-5 flex">

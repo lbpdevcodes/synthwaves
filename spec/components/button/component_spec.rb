@@ -71,23 +71,23 @@ RSpec.describe Button::Component, type: :component do
   describe "style variants" do
     it "applies primary classes by default" do
       html = render_button(label: "Click")
-      expect(html.at_css("button")["class"]).to include("bg-primary", "text-gray-900")
+      expect(html.at_css("button")["class"]).to include("bg-primary", "text-ink")
     end
 
     it "applies secondary classes" do
       html = render_button(label: "Click", style: :secondary)
-      expect(html.at_css("button")["class"]).to include("bg-gray-700", "text-white")
+      expect(html.at_css("button")["class"]).to include("bg-raised", "text-ink")
     end
 
-    it "applies danger classes, a red light enough to read on gray-700" do
+    it "applies danger classes, a dark red that reads on white" do
       html = render_button(label: "Click", style: :danger)
-      expect(html.at_css("button")["class"]).to include("bg-gray-700", "text-red-300")
+      expect(html.at_css("button")["class"]).to include("bg-surface", "text-red-700", "border-red-200")
     end
 
     it "applies ghost classes" do
       html = render_button(label: "Click", style: :ghost)
       classes = html.at_css("button")["class"]
-      expect(classes).to include("border", "border-gray-600", "text-gray-400")
+      expect(classes).to include("border-2", "border-ink", "text-ink")
     end
 
     it "applies link classes" do
@@ -95,15 +95,15 @@ RSpec.describe Button::Component, type: :component do
       expect(html.at_css("button")["class"]).to include("text-interactive", "hover:underline")
     end
 
-    it "applies gradient classes" do
+    it "renders nothing for the retired gradient style" do
       html = render_button(label: "Click", style: :gradient)
-      expect(html.at_css("button")["class"]).to include("bg-sunset-gradient", "text-gray-900")
+      expect(html.at_css("button")).to be_nil
     end
 
     it "applies menu_item classes" do
       html = render_button(label: "Click", style: :menu_item)
       classes = html.at_css("button")["class"]
-      expect(classes).to include("block", "w-full", "text-left", "text-white")
+      expect(classes).to include("block", "w-full", "text-left", "text-ink")
     end
 
     it "excludes inline-flex and rounded for menu_item" do
@@ -291,7 +291,7 @@ RSpec.describe Button::Component, type: :component do
     it "renders with inline-layout base classes" do
       html = render_button(label: "Listen", behavior: :navigation, link_url: "/music", style: :nav_link)
       classes = html.at_css("a")["class"]
-      expect(classes).to include("transition-colors", "text-white", "hover:text-interactive")
+      expect(classes).to include("transition-colors", "text-ink", "hover:text-interactive")
     end
 
     it "excludes button-layout classes" do

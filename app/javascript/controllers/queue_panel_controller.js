@@ -40,7 +40,7 @@ export default class extends Controller {
 
     if (queue.length === 0) {
       this.listTarget.innerHTML = `
-        <div class="p-8 text-center text-gray-400 text-sm">
+        <div class="p-8 text-center text-muted text-sm">
           Queue is empty
         </div>
       `
@@ -50,30 +50,30 @@ export default class extends Controller {
     this.listTarget.innerHTML = queue.map((track, index) => {
       const isCurrent = index === currentIndex
       const bgClass = isCurrent ? "bg-primary/10" : ""
-      const titleClass = isCurrent ? "text-primary font-semibold" : "text-white"
+      const titleClass = isCurrent ? "text-primary-strong font-semibold" : "text-ink"
 
       return `
-        <div class="flex items-center gap-2 px-3 py-2 hover:bg-gray-700 ${bgClass}">
+        <div class="flex items-center gap-2 px-3 py-2 hover:bg-raised ${bgClass}">
           <button type="button" data-action="click->queue-panel#playAt" data-index="${index}"
                   class="flex-1 min-w-0 text-left cursor-pointer">
             <div class="text-sm ${titleClass} truncate">${this.escapeHtml(track.title || "Unknown")}</div>
-            <div class="text-xs text-gray-400 truncate">${this.escapeHtml(track.artist || "")}</div>
+            <div class="text-xs text-muted truncate">${this.escapeHtml(track.artist || "")}</div>
           </button>
           <div class="flex items-center gap-0.5 flex-shrink-0">
             ${index > 0 ? `
               <button type="button" data-action="click->queue-panel#moveUp" data-index="${index}"
-                      class="p-1 text-gray-400 hover:text-interactive" title="Move up">
+                      class="p-1 text-muted hover:text-interactive" title="Move up">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
               </button>
             ` : '<div class="w-[26px]"></div>'}
             ${index < queue.length - 1 ? `
               <button type="button" data-action="click->queue-panel#moveDown" data-index="${index}"
-                      class="p-1 text-gray-400 hover:text-interactive" title="Move down">
+                      class="p-1 text-muted hover:text-interactive" title="Move down">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
               </button>
             ` : '<div class="w-[26px]"></div>'}
             <button type="button" data-action="click->queue-panel#removeAt" data-index="${index}"
-                    class="p-1 text-gray-400 hover:text-red-500" title="Remove">
+                    class="p-1 text-muted hover:text-red-700" title="Remove">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>

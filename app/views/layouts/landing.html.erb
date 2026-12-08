@@ -12,18 +12,18 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= yield :head %>
-    <!-- Fonts: Orbitron for display, Inter for text -->
+    <!-- Fonts: Big Shoulders Display for display, Inter for text -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="<%= brand_font_url %>" rel="stylesheet">
     <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
     <meta name="theme-color" content="<%= brand_meta_color %>">
     <%= favicon_link_tag "icon.svg", type: "image/svg+xml" %>
-    <link rel="apple-touch-icon" href="/icon-512.png?v=4">
+    <link rel="apple-touch-icon" href="/icon-512.png?v=5">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-  <body class="bg-gray-900 synthwave-bg text-white font-body min-h-screen scanlines">
+  <body class="bg-canvas text-ink font-body min-h-screen">
     <%= yield %>
   </body>
 </html>

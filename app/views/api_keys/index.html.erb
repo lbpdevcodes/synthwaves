@@ -1,8 +1,8 @@
 <div class="mx-auto max-w-4xl">
   <div class="flex justify-between items-center mb-8">
     <div>
-      <h1 class="font-bold font-display text-4xl text-white">API Keys</h1>
-      <p class="mt-2 text-gray-400">Manage your API keys for programmatic access</p>
+      <h1 class="font-bold font-display text-4xl text-ink">API Keys</h1>
+      <p class="mt-2 text-muted">Manage your API keys for programmatic access</p>
     </div>
     <%= render Button::Component.new(label: "New API Key", behavior: :navigation, link_url: new_api_key_path) %>
   </div>
@@ -15,33 +15,33 @@
         <code class="flex-1 bg-success/20 px-3 py-2 rounded font-mono text-sm text-success break-all">
           <%= flash[:api_secret] %>
         </code>
-        <button onclick="navigator.clipboard.writeText('<%= flash[:api_secret] %>')" class="px-3 py-2 bg-success text-gray-900 hover:bg-success/80 rounded text-sm font-medium">
+        <button onclick="navigator.clipboard.writeText('<%= flash[:api_secret] %>')" class="px-3 py-2 bg-success text-white hover:bg-success/90 rounded text-sm font-medium">
           Copy
         </button>
       </div>
     </div>
   <% end %>
 
-  <div class="bg-gray-800 shadow rounded-lg border border-gray-700">
+  <div class="bg-surface shadow rounded-lg border border-line">
     <% if @api_keys.any? %>
-      <div class="divide-y divide-gray-700">
+      <div class="divide-y divide-line">
         <%= render @api_keys %>
       </div>
     <% else %>
       <div class="p-8 text-center">
-        <p class="text-gray-400">No API keys yet. Create one to get started.</p>
+        <p class="text-muted">No API keys yet. Create one to get started.</p>
       </div>
     <% end %>
   </div>
 
-  <div class="mt-8 bg-gray-900 rounded-lg p-6 border border-gray-700">
-    <h2 class="font-semibold font-display text-lg text-white mb-3">API Usage</h2>
-    <p class="text-sm text-gray-400 mb-4">Use your API key to obtain a JWT token:</p>
-    <pre class="bg-gray-800 text-gray-400 p-4 rounded-lg text-sm overflow-x-auto"><code>curl -X POST <%= request.base_url %>/api/v1/auth/token \
+  <div class="mt-8 bg-raised rounded-lg p-6 border border-line">
+    <h2 class="font-semibold font-display text-lg text-ink mb-3">API Usage</h2>
+    <p class="text-sm text-muted mb-4">Use your API key to obtain a JWT token:</p>
+    <pre class="bg-surface text-muted p-4 rounded-lg text-sm overflow-x-auto"><code>curl -X POST <%= request.base_url %>/api/v1/auth/token \
   -H "Content-Type: application/json" \
   -d '{"client_id": "your_client_id", "secret_key": "your_secret_key"}'</code></pre>
-    <p class="text-sm text-gray-400 mt-4">Then use the returned token for authenticated requests:</p>
-    <pre class="bg-gray-800 text-gray-400 p-4 rounded-lg text-sm overflow-x-auto"><code>curl <%= request.base_url %>/api/v1/your_endpoint \
+    <p class="text-sm text-muted mt-4">Then use the returned token for authenticated requests:</p>
+    <pre class="bg-surface text-muted p-4 rounded-lg text-sm overflow-x-auto"><code>curl <%= request.base_url %>/api/v1/your_endpoint \
   -H "Authorization: Bearer your_jwt_token"</code></pre>
   </div>
 </div>

@@ -26,11 +26,11 @@ export default class extends Controller {
       // Update button styling
       if (this.hasButtonTarget) {
         if (active) {
-          this.buttonTarget.classList.remove("text-gray-400")
-          this.buttonTarget.classList.add("text-primary")
+          this.buttonTarget.classList.remove("text-muted")
+          this.buttonTarget.classList.add("text-primary-strong")
         } else {
-          this.buttonTarget.classList.add("text-gray-400")
-          this.buttonTarget.classList.remove("text-primary")
+          this.buttonTarget.classList.add("text-muted")
+          this.buttonTarget.classList.remove("text-primary-strong")
         }
       }
 

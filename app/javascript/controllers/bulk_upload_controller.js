@@ -24,7 +24,7 @@ export default class extends Controller {
       li.className = "flex items-center justify-between gap-2"
       li.innerHTML = `
         <span class="truncate">${file.name} (${this.formatSize(file.size)})</span>
-        <span class="text-gray-400 text-xs shrink-0" data-status>Pending</span>
+        <span class="text-muted text-xs shrink-0" data-status>Pending</span>
       `
       this.listTarget.appendChild(li)
     })
@@ -110,7 +110,7 @@ export default class extends Controller {
 
       upload.create((error, blob) => {
         if (error) {
-          this.updateStatus(index, "Failed", "text-red-400")
+          this.updateStatus(index, "Failed", "text-red-700")
           reject(error)
         } else {
           this.updateStatus(index, "Done", "text-success")

@@ -13,11 +13,11 @@ RSpec.describe TrackRow::Component, type: :component do
   end
 
   describe "hover styling" do
-    it "uses synthwave hover class" do
+    it "tints the row on hover" do
       html = render_component
       row = html.at_css("[data-controller]")
       classes = row["class"]
-      expect(classes).to include("hover:bg-gray-700/50")
+      expect(classes.split).to include("hover:bg-raised")
       expect(classes).not_to include("gray-750")
     end
   end
@@ -146,7 +146,7 @@ RSpec.describe TrackRow::Component, type: :component do
       html = render_component
       row = html.at_css("[data-controller]")
       expect(row["class"]).to include("cursor-pointer")
-      expect(row["class"]).to include("active:bg-gray-700/70")
+      expect(row["class"].split).to include("active:bg-raised-strong")
     end
 
     it "always shows the play icon on touch devices when a number is present" do
@@ -178,14 +178,14 @@ RSpec.describe TrackRow::Component, type: :component do
   describe "subtitle" do
     it "shows artist and album by default" do
       html = render_component
-      subtitle = html.at_css(".text-sm.text-gray-400")
+      subtitle = html.at_css(".text-sm.text-muted")
       expect(subtitle.text).to include("Test Artist")
       expect(subtitle.text).to include("Test Album")
     end
 
     it "links artist and album when link_subtitle is true" do
       html = render_component(link_subtitle: true)
-      links = html.css(".text-sm.text-gray-400 a")
+      links = html.css(".text-sm.text-muted a")
       expect(links.size).to eq(2)
       expect(links[0].text.strip).to eq("Test Artist")
       expect(links[1].text.strip).to eq("Test Album")
@@ -193,14 +193,14 @@ RSpec.describe TrackRow::Component, type: :component do
 
     it "hides album when show_album is false" do
       html = render_component(show_album: false)
-      subtitle = html.at_css(".text-sm.text-gray-400")
+      subtitle = html.at_css(".text-sm.text-muted")
       expect(subtitle.text).to include("Test Artist")
       expect(subtitle.text).not_to include("Test Album")
     end
 
     it "hides artist when it matches hide_artist_if" do
       html = render_component(hide_artist_if: artist, show_album: false)
-      subtitle = html.at_css(".font-medium").parent.css(".text-sm.text-gray-400")
+      subtitle = html.at_css(".font-medium").parent.css(".text-sm.text-muted")
       expect(subtitle).to be_empty
     end
 
@@ -208,7 +208,7 @@ RSpec.describe TrackRow::Component, type: :component do
       other_artist = create(:artist, name: "Other Artist", user: album.user)
       other_track = create(:track, title: "Other Song", artist: other_artist, album: album, duration: 100)
       html = render_inline(described_class.new(track: other_track, hide_artist_if: artist, show_album: false))
-      subtitle = html.at_css(".text-sm.text-gray-400")
+      subtitle = html.at_css(".text-sm.text-muted")
       expect(subtitle.text).to include("Other Artist")
     end
   end

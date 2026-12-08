@@ -1,9 +1,9 @@
 <%= link_to album_path(album), class: "group w-40 flex-shrink-0" do %>
-  <div class="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden hover:border-interactive/40 hover:shadow-lg transition-all">
+  <div class="bg-surface rounded-lg border border-line overflow-hidden hover:border-interactive/40 hover:shadow-lg transition-all">
     <%= cover_image_or_placeholder(album.cover_image, size: :card_sm, rounded: "") %>
     <div class="p-2">
-      <div class="font-medium text-sm text-white group-hover:text-interactive truncate"><%= album.title %></div>
-      <div class="text-xs text-gray-400 truncate"><%= album.artist.name %></div>
+      <div class="font-medium text-sm text-ink group-hover:text-interactive truncate"><%= album.title %></div>
+      <div class="text-xs text-muted truncate"><%= album.artist.name %></div>
     </div>
   </div>
 <% end %>

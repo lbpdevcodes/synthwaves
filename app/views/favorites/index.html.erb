@@ -4,10 +4,10 @@
   <% if @favorites.any? %>
     <div class="space-y-2">
       <% @favorites.each do |favorite| %>
-        <div class="bg-gray-800 rounded-lg border border-gray-700 p-4 flex items-center justify-between hover:bg-gray-700">
+        <div class="bg-surface rounded-lg border border-line p-4 flex items-center justify-between hover:bg-raised">
           <div>
-            <span class="text-xs text-gray-400 uppercase"><%= t("favorites.kinds.#{favorite.favorable_type.underscore}", default: favorite.favorable_type) %></span>
-            <div class="font-medium text-white">
+            <span class="text-xs text-muted uppercase"><%= t("favorites.kinds.#{favorite.favorable_type.underscore}", default: favorite.favorable_type) %></span>
+            <div class="font-medium text-ink">
               <% case favorite.favorable %>
               <% when Track %>
                 <%= link_to favorite.favorable.title, track_path(favorite.favorable), class: "text-interactive hover:underline" %>
@@ -22,11 +22,11 @@
               <% end %>
             </div>
           </div>
-          <%= button_to "Remove", favorite_path(favorite), method: :delete, class: "text-sm text-red-500 hover:text-red-700" %>
+          <%= button_to "Remove", favorite_path(favorite), method: :delete, class: "text-sm text-red-700 hover:text-red-700" %>
         </div>
       <% end %>
     </div>
   <% else %>
-    <p class="text-gray-400">No favorites yet.</p>
+    <p class="text-muted">No favorites yet.</p>
   <% end %>
 </div>

@@ -46,6 +46,17 @@ RSpec.describe "Static::Landing", type: :request do
         expect(response.body).not_to include("leopolicastro/synthwaves.fm")
       end
 
+      it "shows the night skyline as a postcard from your own server" do
+        postcard = Nokogiri::HTML(response.body).at("figure:has(img[src*='hero2'])")
+        expect(postcard.at("figcaption").text.strip).to eq("Greetings from your own server")
+      end
+
+      it "closes the sky hero with four stripes of the palette, hidden from screen readers" do
+        stripes = Nokogiri::HTML(response.body).at("[data-hero-stripes]")
+        expect(stripes["aria-hidden"]).to eq("true")
+        expect(stripes.css("div").map { |stripe| stripe["class"][/bg-\w+/] }).to eq(%w[bg-flamingo bg-lavender bg-sky bg-ocean])
+      end
+
       it "no longer advertises app stores or the tech stack" do
         expect(response.body).not_to include("Download on the App Store")
         expect(response.body).not_to include("Coming Soon")
@@ -78,6 +89,11 @@ RSpec.describe "Static::Landing", type: :request do
       it "sends the main button to sign-up" do
         link = Nokogiri::HTML(response.body).css("a").find { |a| a.text.strip == "Start your collection" }
         expect(link["href"]).to eq(new_registration_path)
+      end
+
+      it "makes Sign up the primary button, a pink fill with an ink label" do
+        link = Nokogiri::HTML(response.body).css("header a").find { |a| a.text.strip == "Sign up" }
+        expect(link["class"].split).to include("bg-primary", "text-ink")
       end
 
       it "doesn't offer to host your own" do
