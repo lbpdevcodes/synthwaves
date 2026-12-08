@@ -1,0 +1,89 @@
+/* The color scheme: every color, backdrop, shadow and font the app wears, and
+   the only file that holds them (CLAUDE.md, Design System). Templates name the
+   roles below, never a color, so a new scheme is an edit to this file.
+
+   To change the scheme: edit the values here, then run
+   `bundle exec rspec spec/design_system`. contrast_spec names any pair that
+   falls under 4.5:1 for copy or 3:1 for marks. When --brand-chrome or a
+   font family changes, scheme_consumers_spec asks for the same change in
+   app/helpers/brand_helper.rb, since the page head can't read CSS. */
+
+/* The palette: the scheme's own colors, named for what they look like. They
+   are not --color-* tokens, so no bg-sky utility exists; only roles reach a
+   template. */
+:root {
+  --palette-navy: #0f2341;
+  --palette-sky: #00a8ff;
+  --palette-ocean: #0266c8;
+  --palette-flamingo: #f195ac;
+  --palette-blush: #f4afc2;
+  --palette-lavender: #b28bc0;
+}
+
+/* Roles, named for their job. `--color-*: initial` drops Tailwind's own
+   palette (gray, red, white, black...), so these are the only color utilities.
+   `static` emits every token, so a script can read one no utility uses. */
+@theme static {
+  --color-*: initial;
+
+  /* Copy, grounds and lines */
+  --color-ink: var(--palette-navy);   /* headings, body copy */
+  --color-muted: #4a5a78;             /* secondary copy */
+  --color-faint: #5e6b87;             /* placeholders, disabled */
+  --color-surface: #ffffff;           /* navbar, cards, player, inputs, modals */
+  --color-canvas: #fff7f9;            /* the landing page; under the app's backdrop */
+  --color-raised: #eef4fb;            /* wells, secondary buttons, chips, row hover */
+  --color-raised-strong: #e1ebf6;     /* hover on raised */
+  --color-line: #dce6f2;              /* borders, dividers */
+  --color-line-strong: #7d8caa;       /* input and control outlines */
+
+  /* Fills, each with the label that sits on it (on-*) */
+  --color-primary: var(--palette-flamingo); /* the main action, play buttons, now playing */
+  --color-primary-hover: #ea7a97;
+  --color-on-primary: var(--palette-navy);
+  --color-primary-strong: #c8336a;    /* where you are, as a mark or text: tabs, checkboxes, stat figures */
+  --color-on-primary-strong: #ffffff;
+  --color-interactive: var(--palette-ocean); /* what you can act on: links, hover, focus, progress */
+  --color-on-interactive: #ffffff;
+  --color-success: #147a55;
+  --color-on-success: #ffffff;
+  --color-warning: #a8551a;
+  --color-on-warning: #ffffff;
+  --color-danger: oklch(50.5% 0.213 27.518); /* errors and destructive actions */
+  --color-danger-hover: oklch(44.4% 0.177 26.899);
+  --color-on-danger: #ffffff;
+  --color-danger-soft: oklch(97.1% 0.013 17.38); /* an error's ground */
+  --color-danger-line: oklch(88.5% 0.062 18.334); /* an error's border */
+  --color-media: #000000;             /* the video stage, scrims over art */
+  --color-on-media: #ffffff;
+
+  /* Decoration: the landing stripes and icon tiles. Fills only, never copy. */
+  --color-decor-1: var(--palette-flamingo);
+  --color-on-decor-1: var(--palette-navy);
+  --color-decor-2: var(--palette-lavender);
+  --color-on-decor-2: var(--palette-navy);
+  --color-decor-3: var(--palette-sky);
+  --color-on-decor-3: var(--palette-navy);
+  --color-decor-4: var(--palette-ocean);
+  --color-on-decor-4: #ffffff;
+  --color-decor-5: var(--palette-blush);
+  --color-on-decor-5: var(--palette-navy);
+  --color-headline: var(--palette-ocean); /* a display line's accent: the landing postcard */
+
+  --font-display: "Big Shoulders Display", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Backdrops and lifts, read by the utilities in application.css */
+:root {
+  --brand-chrome: #e8f6ff; /* the browser's own chrome and the PWA splash */
+  --backdrop-app: linear-gradient(180deg, var(--brand-chrome) 0%, #f6f1fa 50%, #fdeff4 100%);
+  /* The landing hero, fullscreen now playing and the screensaver */
+  --backdrop-hero: linear-gradient(180deg, var(--palette-sky) 0%, #5cc4ff 36%, #b9ddf7 66%, var(--palette-blush) 100%);
+  /* Focus rings and progress under the hero, where --color-interactive may
+     not reach 3:1. Name a palette color here, never a --color-* role: the hero
+     re-points --color-interactive to this. */
+  --hero-interactive: var(--palette-navy);
+  --art-lift: 0 24px 48px -12px color-mix(in srgb, var(--palette-ocean) 30%, transparent); /* under album art and the landing postcard */
+  --receipt-lift: 0 20px 40px rgba(2, 102, 200, 0.22); /* under the landing receipt */
+}
