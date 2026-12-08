@@ -19,7 +19,7 @@ RSpec.describe "Design system scheme consumers" do
   end
 
   it "colors the browser chrome with the scheme's --brand-chrome" do
-    expect(BrandHelper::META_COLOR.downcase).to eq(scheme.value("--brand-chrome").downcase)
+    expect(BrandHelper::META_COLOR).to eq(scheme.value("--brand-chrome"))
   end
 
   %w[--font-display --font-body].each do |font|

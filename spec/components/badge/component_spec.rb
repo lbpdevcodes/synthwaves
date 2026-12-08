@@ -30,7 +30,7 @@ RSpec.describe Badge::Component, type: :component do
 
   it "renders danger variant" do
     html = render_inline(described_class.new(text: "Error", variant: :danger))
-    expect(html.at_css("span")["class"]).to include("bg-red-50", "text-red-700")
+    expect(html.at_css("span")["class"]).to include("bg-danger-soft", "text-danger")
   end
 
   it "renders small size" do

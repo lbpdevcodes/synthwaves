@@ -11,10 +11,8 @@ RSpec.describe "Design system palette" do
   let(:color_literal) { /(?<![\w&])#\h{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab)\(/ }
   let(:retired_names) { /\b(?:neon-(?:pink|cyan|purple)|laser-green|sunset-orange|shadow-neon|data-theme|sky-wash|sky-hero)\b/ }
 
-  # The files that hold the scheme's values, and the one canvas mask that
-  # erases to transparent rather than painting a color
+  # The scheme, and the page head's copy of its chrome color
   let(:holds_values) { %w[app/assets/tailwind/scheme.css app/helpers/brand_helper.rb] }
-  let(:alpha_mask) { "ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`" }
 
   # [path, line number, line] for every line of app source, minus compiled
   # CSS and the admin engine's views, which don't load the app stylesheet.
@@ -29,7 +27,14 @@ RSpec.describe "Design system palette" do
     expect(offenders).to be_empty, "#{offenders.size} offending lines:\n#{offenders.join("\n")}"
   end
 
-  def class_lists(line) = line.scan(/"[^"]*"|'[^']*'|`[^`]*`/)
+  # Each quoted class list on a line. An interpolation's branches
+  # ("#{on ? 'bg-primary text-on-primary' : 'text-muted'}") are lists of
+  # their own, apart from the classes around them.
+  def class_lists(line)
+    line.scan(/"[^"]*"|'[^']*'|`[^`]*`/).flat_map do |list|
+      [list.gsub(/#\{[^}]*\}/, " "), *list.scan(/#\{([^}]*)\}/).flatten.flat_map { class_lists(it) }]
+    end
+  end
 
   it "names no Tailwind color, white or black: the scheme's roles are the only colors" do
     expect_no_offenders { |_path, line| line.match?(tailwind_color) }
@@ -37,7 +42,7 @@ RSpec.describe "Design system palette" do
 
   it "writes no color value outside the scheme" do
     expect_no_offenders do |path, line|
-      !holds_values.include?(path) && !line.include?(alpha_mask) && line.match?(color_literal)
+      !holds_values.include?(path) && line.match?(color_literal)
     end
   end
 

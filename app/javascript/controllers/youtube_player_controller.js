@@ -100,7 +100,7 @@ export default class extends Controller {
         <div class="relative">
           <div id="youtube-pip-iframe"></div>
           <button type="button"
-                  class="absolute top-1 right-1 w-6 h-6 bg-media/60 hover:bg-media/80 text-white rounded-full flex items-center justify-center"
+                  class="absolute top-1 right-1 w-6 h-6 bg-media/60 hover:bg-media/80 text-on-media rounded-full flex items-center justify-center"
                   id="youtube-pip-close">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>

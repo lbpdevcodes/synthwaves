@@ -219,12 +219,12 @@ export default class extends Controller {
     }
   }
 
-  // Bars rise from primary pink through lavender to interactive aqua.
+  // Bars rise through three of the scheme's roles: primary-strong, decor-2, interactive.
   _readPaletteColors() {
     const style = getComputedStyle(document.documentElement)
-    this._colorBase = style.getPropertyValue("--color-primary-strong").trim() || "#c8336a"
-    this._colorMid = style.getPropertyValue("--color-lavender").trim() || "#b28bc0"
-    this._colorTop = style.getPropertyValue("--color-interactive").trim() || "#0266c8"
+    this._colorBase = style.getPropertyValue("--color-primary-strong").trim()
+    this._colorMid = style.getPropertyValue("--color-decor-2").trim()
+    this._colorTop = style.getPropertyValue("--color-interactive").trim()
   }
 
   _setupCanvas() {

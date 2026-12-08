@@ -19,13 +19,13 @@
       <% VideosHelper::VIDEO_TYPE_FILTERS.each do |value, label| %>
         <label class="cursor-pointer">
           <%= radio_button_tag :type, value, @filter.type.to_s == value, class: "sr-only peer", data: { action: "change->search#submit" } %>
-          <span class="block px-3 py-2 text-sm text-muted hover:text-ink peer-checked:bg-primary peer-checked:text-ink peer-checked:hover:text-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-ink"><%= label %></span>
+          <span class="block px-3 py-2 text-sm text-muted hover:text-ink peer-checked:bg-primary peer-checked:text-on-primary peer-checked:hover:text-on-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-interactive peer-checked:peer-focus-visible:outline-on-primary"><%= label %></span>
         </label>
       <% end %>
     </fieldset>
     <label class="cursor-pointer rounded-lg border border-line-strong overflow-hidden">
       <%= check_box_tag :animated, "1", @filter.animated?, class: "sr-only peer", data: { action: "change->search#submit" } %>
-      <span class="block px-3 py-2 text-sm text-muted hover:text-ink peer-checked:bg-primary peer-checked:text-ink peer-checked:hover:text-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-ink">Animated</span>
+      <span class="block px-3 py-2 text-sm text-muted hover:text-ink peer-checked:bg-primary peer-checked:text-on-primary peer-checked:hover:text-on-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-interactive peer-checked:peer-focus-visible:outline-on-primary">Animated</span>
     </label>
     <% if @genres.any? %>
       <%= select_tag :genre, options_for_select(@genres.map { |genre| [genre.titleize, genre] }, @filter.genre),
