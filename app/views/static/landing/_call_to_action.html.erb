@@ -1,6 +1,2 @@
-<%# The page's main button: sign up while registration is open, else host your own copy. %>
-<% if Flipper.enabled?(:open_registration) %>
-  <%= render Button::Component.new(label: label, behavior: :navigation, link_url: new_registration_path, style: :primary, size: :large) %>
-<% else %>
-  <%= render Button::Component.new(label: "Host your own", behavior: :navigation, link_url: source_url, style: :primary, size: :large, new_tab: true) %>
-<% end %>
+<%# The page's main button: host your own copy, from the source on GitHub. %>
+<%= render Button::Component.new(label: "Host your own", behavior: :navigation, link_url: source_url, style: :primary, size: :large, new_tab: true) %>
