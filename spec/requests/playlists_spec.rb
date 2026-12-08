@@ -411,6 +411,34 @@ RSpec.describe "Playlists", type: :request do
       }.to change(Playlist, :count).by(-1)
     end
   end
+
+  describe "reading a playlist page" do
+    let(:playlist) { create(:playlist, user: user) }
+
+    it "takes the same number of queries however many tracks the page shows" do
+      add_track_with_cover
+      one_track = queries_during { get playlist_path(playlist) }
+      2.times { add_track_with_cover }
+      three_tracks = queries_during { get playlist_path(playlist) }
+
+      expect(three_tracks).to eq(one_track)
+    end
+
+    # A favorite on an album of its own with a cover, so each row has its own artist, album, cover and star to read.
+    def add_track_with_cover
+      album = create(:album, :with_cover_image, user: user)
+      track = create(:track, user: user, album: album, artist: album.artist)
+      create(:favorite, user: user, favorable: track)
+      playlist.add_track(track)
+    end
+
+    def queries_during(&request)
+      queries = 0
+      counter = ->(*, payload) { queries += 1 unless payload[:cached] || payload[:name] == "SCHEMA" }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &request)
+      queries
+    end
+  end
 end
 
 RSpec.describe "Playlists in the modal", type: :request do
@@ -465,15 +493,6 @@ RSpec.describe "Playlists in the modal", type: :request do
     expect(user.playlists.find_by!(name: "Road Trip").tracks).to eq([track])
     expect(Nokogiri::HTML(response.body).at_css("turbo-stream[action='refresh']:not([request-id])")).to be_present
     expect(flash[:notice]).to eq("Created Road Trip with 1 track.")
-  end
-
-  it "offers New playlist in a track's add menu, even with no playlists yet" do
-    track = create(:track, user: user)
-    get album_path(track.album)
-
-    form = Nokogiri::HTML(response.body).at_css("[title='Add to playlist'] ~ div form[action='#{playlists_path}']")
-    expect(form.at_css("input[type='hidden'][name='track_ids[]']")["value"]).to eq(track.id.to_s)
-    expect(form.at_css("input[name='playlist[name]'][required]")).to be_present
   end
 end
 

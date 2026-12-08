@@ -196,7 +196,13 @@ CREATE UNIQUE INDEX "index_device_sign_ins_on_code" ON "device_sign_ins" ("code"
 CREATE UNIQUE INDEX "index_device_sign_ins_on_secret_digest" ON "device_sign_ins" ("secret_digest") /*application='SynthWaves'*/;
 CREATE INDEX "index_device_sign_ins_on_user_id" ON "device_sign_ins" ("user_id") /*application='SynthWaves'*/;
 CREATE INDEX "index_device_sign_ins_on_expires_at" ON "device_sign_ins" ("expires_at") /*application='SynthWaves'*/;
+CREATE TABLE IF NOT EXISTS "smart_playlist_shuffles" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "user_id" integer NOT NULL, "list" varchar NOT NULL, "seed" integer NOT NULL, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_73da290c30"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+);
+CREATE UNIQUE INDEX "index_smart_playlist_shuffles_on_user_id_and_list" ON "smart_playlist_shuffles" ("user_id", "list") /*application='SynthWaves'*/;
 INSERT INTO "schema_migrations" (version) VALUES
+('20261208182635'),
 ('20261115130000'),
 ('20261113220000'),
 ('20261113120000'),

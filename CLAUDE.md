@@ -179,6 +179,13 @@ Owners edit their own artists, albums and tracks in a modal over the current pag
 - Playlists use the same modal for New Playlist and Rename. Adding or removing a track, and "New playlist…" in a row's add menu, answer through `InPlaceRefresh#respond_in_place`: a Turbo request gets a flash ("Added to X.", "Already in X.", "Removed from X.") plus a refresh, so the user stays on the page. `Playlist#remove_track` closes the gap so positions stay 1..N.
 - Playlist rows reorder by drag (`sortable_controller.js`, SortableJS pinned in `vendor/javascript`) or by Move up / Move down buttons. Both `PATCH /playlists/:id/tracks/:id` — a drag with the `position` it was dropped on (`Playlist#move_track!`), a button with a `direction` (`Playlist#step_track!`, which finds the real neighbour across pages and numbering gaps). Controls hide while the list is filtered. The API and MCP full-order rewrite share `Playlist#reorder!`.
 - **Shuffle** beside Play All saves the playlist in a new random order (`Playlist#shuffle!`, through `reorder!`), so the list itself reads 1..N in shuffled order. It answers in place ("Shuffled X.") and leaves the play queue alone. With two or more tracks the order always changes. The REST API (`POST /api/v1/playlists/:id/shuffle`, meant for the iOS and Mac apps, which send every write through REST) and Subsonic (`shufflePlaylist`, a synthwaves extension) share it. The player bar's shuffle toggle still only shuffles playback.
+- **Smart playlists shuffle too**, saved on the server (card SYN-91):
+  - Shuffle on a smart playlist page (`POST /smart-playlists/:id/shuffle`) and Subsonic `shufflePlaylist` on `all`, `podcasts` or `favorites` save a `SmartPlaylistShuffle`: a seed per user and list, since these computed lists have no `playlist_tracks` to renumber.
+  - A track's place is a hash of the seed and its id (`SmartPlaylistShuffle#arrange`). The list still picks its own tracks (Most Played stays the top 50), and a new member lands at a random place.
+  - Web Favorites (every favorite) and Subsonic `favorites` (the streamable ones) share the `favorites` shuffle and agree on the order of the tracks they share.
+  - A shuffle lasts until the next one, so a shuffled Recently Added no longer reads newest first.
+  - The web page works from the ordered ids (`SmartPlaylistService.track_ids`), pages them with Pagy and loads the page `in_order_of` those ids.
+  - `Subsonic::VirtualPlaylist` holds the three virtual playlists: names, tracks, entries and Shuffle.
 - "Upload tracks" (album More menu, artist page) opens `track_uploads/new`: `bulk_upload_controller.js` direct-uploads several files, then `TrackUpload` files them as tracks in one album (titled by file name) and enqueues `MetadataExtractionJob` to read the tags — except for `AudioConversionJob::CONVERTIBLE_FORMATS`, whose conversion reads them.
 
 ### Video Folders
@@ -238,6 +245,18 @@ An uploaded video's subtitles are `VideoSubtitle` rows (`label`, `language`, `ki
 
 `TrackRow::Component` renders a track in list views with configurable options: `link_title`, `link_subtitle`, `show_album`, `hide_artist_if`, `show_duration`, `number`.
 
+A list of tracks costs the same queries for 1 row as for 50 (card SYN-92):
+
+- **Preload.** `TrackRow::Component::PRELOAD` names what a row and its `TrackActions` read: artist, album, cover and audio. A list preloads it, as the playlist and smart playlist pages do.
+- **Favorites.** The favorite button reads `current_user_favorite`, one lookup of the user's favorites per request.
+- **The add-to-playlist menu loads when it opens.**
+  - The row carries only the button and an empty `turbo-frame`. On open, `playlist_menu_controller.js` sets the frame's `src` from its `data-src`.
+  - `GET /tracks/:track_id/playlist_menu` (`PlaylistMenusController`) answers with the playlists and the New playlist form.
+  - Its forms submit to the whole page (`target="_top"`).
+  - A refresh morphs `src` away, so the next open fetches the list again.
+  - Before this change every row carried one form per playlist: the web Favorites page was 1.9 MB and took 4.4 s in production.
+- **Paging.** Smart playlists page at 50, numbered on from the page before. Only Favorites ever needs a second page.
+
 ### YouTube Playlist Imports
 
 `YoutubePlaylistImportService` fetches a playlist (YouTube Data API, or yt-dlp when the user has no API key) and hands each video to a filing:
@@ -275,7 +294,9 @@ When adding a new job, assign it to the appropriate queue via `queue_as` in the 
 - `PATCH`/`DELETE /videos/:video_id/folder` - Move one video into a folder (`folder_id`), or out of its folder
 - `POST /albums/:id/create_playlist` - Create playlist from album
 - `POST /playlists/:id/shuffle`, `POST /api/v1/playlists/:id/shuffle`, Subsonic `shufflePlaylist?id=` - Save a playlist in a new random order (`Playlist#shuffle!`)
+- `POST /smart-playlists/:id/shuffle`, Subsonic `shufflePlaylist?id=all|podcasts|favorites` - Save a smart playlist's shuffle (`SmartPlaylistShuffle`)
 - `GET /tracks/:id/stream` - Audio streaming endpoint
+- `GET /tracks/:track_id/playlist_menu` - A track row's add-to-playlist menu, fetched when it opens
 - `GET /search`, `GET /search/dropdown` - Search
 - `GET /stats` - Music stats: library figures, and listening stats by Week / Month / Year / All Time (`range`)
 - `GET /stats/videos` - Video library stats (`VideoLibraryStats`): ready videos by type, top-level collections, runtime, size, and charts by genre, decade and resolution (`VideoResolution`). A Music | Video switch (`stats/_switch`) sits at the top of both pages. Nothing records video watching yet, so there are no watching stats (card SYN-73)

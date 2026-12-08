@@ -46,16 +46,30 @@ class SmartPlaylistService
     @limit = limit
   end
 
+  def self.track_ids(user:, playlist_id:) = new(user:, playlist_id:, limit: 50).track_ids
+
+  def self.shuffle!(user:, playlist_id:, random: Random) = new(user:, playlist_id:, limit: 50).shuffle!(random:)
+
   def call
     return Track.none unless DEFINITIONS.key?(@playlist_id)
 
     send(@playlist_id)
   end
 
+  # The list's track ids, in the order of the user's Shuffle of it, or in the list's own order.
+  def track_ids
+    @user.smart_playlist_shuffles.arrange(call.pluck(:id), list: @playlist_id)
+  end
+
+  # Saves the list in a new random order, which lasts until the next Shuffle.
+  def shuffle!(random: Random)
+    @user.smart_playlist_shuffles.find_or_initialize_by(list: @playlist_id.to_s).reshuffle!(call.pluck(:id), random:)
+  end
+
   private
 
   def favorites
-    @user.favorite_tracks.includes(:artist, :album)
+    @user.favorite_tracks
   end
 
   def most_played

@@ -331,16 +331,65 @@ RSpec.describe "Subsonic Playlists API", type: :request do
       expect(subsonic["error"]["code"]).to eq(10)
     end
 
-    it "refuses a virtual playlist with error 70" do
-      get "/rest/shufflePlaylist", params: auth_params.merge(id: "favorites")
-
-      expect(subsonic["error"]).to eq("code" => 70, "message" => "Cannot modify a virtual playlist")
-    end
-
     it "answers error 70 for another user's playlist" do
       get "/rest/shufflePlaylist", params: auth_params.merge(id: create(:playlist).id)
 
       expect(subsonic["error"]).to eq("code" => 70, "message" => "Playlist not found")
+    end
+  end
+
+  describe "shuffling a virtual playlist" do
+    let(:favorites) { Array.new(5) { |i| create(:track, user: user, title: "Fave #{i}") } }
+
+    before { favorites.each { |t| create(:favorite, user: user, favorable: t) } }
+
+    def subsonic = JSON.parse(response.body)["subsonic-response"]
+
+    def entry_ids = subsonic["playlist"]["entry"].map { it["id"].to_i }
+
+    def saved_order(list, ids) = user.smart_playlist_shuffles.find_by!(list: list).arrange(ids)
+
+    it "saves Favorites in a new order and answers with its songs in that order" do
+      get "/rest/shufflePlaylist", params: auth_params.merge(id: "favorites")
+
+      expect(subsonic["playlist"]["id"]).to eq("favorites")
+      expect(entry_ids).to eq(saved_order("favorites", favorites.map(&:id)))
+      expect(entry_ids).to match_array(favorites.map(&:id))
+    end
+
+    it "changes the order Favorites had" do
+      get "/rest/getPlaylist", params: auth_params.merge(id: "favorites")
+      before = entry_ids
+
+      get "/rest/shufflePlaylist", params: auth_params.merge(id: "favorites")
+
+      expect(entry_ids).not_to eq(before)
+    end
+
+    it "keeps the new order when the playlist is read again" do
+      get "/rest/shufflePlaylist", params: auth_params.merge(id: "all")
+      shuffled = entry_ids
+
+      get "/rest/getPlaylist", params: auth_params.merge(id: "all")
+
+      expect(entry_ids).to eq(shuffled)
+    end
+
+    it "shares the web's Shuffle of Favorites" do
+      web = user.smart_playlist_shuffles.create!(list: "favorites", seed: 7)
+
+      get "/rest/getPlaylist", params: auth_params.merge(id: "favorites")
+
+      expect(entry_ids).to eq(web.arrange(favorites.map(&:id)))
+    end
+
+    it "shuffles Podcasts too" do
+      show = create(:artist, user: user, category: "podcast")
+      episodes = Array.new(3) { create(:track, user: user, artist: show, album: create(:album, user: user, artist: show)) }
+
+      get "/rest/shufflePlaylist", params: auth_params.merge(id: "podcasts")
+
+      expect(entry_ids).to eq(saved_order("podcasts", episodes.reverse.map(&:id)))
     end
   end
 end

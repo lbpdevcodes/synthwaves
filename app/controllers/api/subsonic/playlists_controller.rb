@@ -1,37 +1,13 @@
 class API::Subsonic::PlaylistsController < API::Subsonic::BaseController
-  VIRTUAL_PLAYLIST_IDS = %w[all podcasts favorites].freeze
+  VIRTUAL_PLAYLIST_IDS = Subsonic::VirtualPlaylist.ids
 
   def get_playlists
-    playlists = current_user.playlists
-    render_subsonic(playlists: {
-      playlist: [all_tracks_virtual_entry, podcasts_virtual_entry, favorites_virtual_entry] + playlists.map { |p| playlist_to_entry(p) }
-    })
+    virtual = Subsonic::VirtualPlaylist.all(current_user).map(&:entry)
+    render_subsonic(playlists: {playlist: virtual + current_user.playlists.map { |p| playlist_to_entry(p) }})
   end
 
   def get_playlist
-    if params[:id] == "all"
-      tracks = current_user.tracks.music.streamable.includes(:album, :artist).order(:title)
-      render_subsonic(playlist: all_tracks_virtual_entry.merge(
-        entry: tracks.map { |t| track_to_child(t) }
-      ))
-      return
-    end
-
-    if params[:id] == "podcasts"
-      tracks = recent_podcast_episodes
-      render_subsonic(playlist: podcasts_virtual_entry.merge(
-        entry: tracks.map { |t| track_to_child(t) }
-      ))
-      return
-    end
-
-    if params[:id] == "favorites"
-      tracks = streamable_favorite_tracks.includes(:album, :artist)
-      render_subsonic(playlist: favorites_virtual_entry.merge(
-        entry: tracks.map { |t| track_to_child(t) }
-      ))
-      return
-    end
+    return render_virtual_playlist(Subsonic::VirtualPlaylist.new(current_user, params[:id])) if params[:id].in?(VIRTUAL_PLAYLIST_IDS)
 
     render_playlist(current_user.playlists.find(params[:id]))
   rescue ActiveRecord::RecordNotFound
@@ -78,10 +54,11 @@ class API::Subsonic::PlaylistsController < API::Subsonic::BaseController
   end
 
   # A synthwaves extension: saves the playlist in a new random order and
-  # answers like getPlaylist, with the entries in that order.
+  # answers like getPlaylist, with the entries in that order. A virtual
+  # playlist (all, podcasts, favorites) keeps its order until the next Shuffle.
   def shuffle_playlist
     return render_missing_param(:id) if params[:id].blank?
-    return render_subsonic_error(70, "Cannot modify a virtual playlist") if params[:id].in?(VIRTUAL_PLAYLIST_IDS)
+    return shuffle_virtual_playlist(Subsonic::VirtualPlaylist.new(current_user, params[:id])) if params[:id].in?(VIRTUAL_PLAYLIST_IDS)
 
     playlist = current_user.playlists.find(params[:id])
     playlist.shuffle!
@@ -100,59 +77,13 @@ class API::Subsonic::PlaylistsController < API::Subsonic::BaseController
     ))
   end
 
-  def all_tracks_virtual_entry
-    {
-      id: "all",
-      name: "All Tracks",
-      songCount: current_user.tracks.music.streamable.count,
-      duration: current_user.tracks.music.streamable.sum(:duration).to_i,
-      owner: current_user.email_address,
-      public: false
-    }
+  def shuffle_virtual_playlist(virtual)
+    virtual.shuffle!
+    render_virtual_playlist(virtual)
   end
 
-  def podcasts_virtual_entry
-    tracks = recent_podcast_episodes
-    {
-      id: "podcasts",
-      name: "Podcasts",
-      songCount: tracks.size,
-      duration: tracks.sum(&:duration).to_i,
-      owner: current_user.email_address,
-      public: false
-    }
-  end
-
-  def favorites_virtual_entry
-    {
-      id: "favorites",
-      name: "Favorites",
-      songCount: streamable_favorite_tracks.count,
-      duration: streamable_favorite_tracks.sum(:duration).to_i,
-      owner: current_user.email_address,
-      public: false
-    }
-  end
-
-  def streamable_favorite_tracks
-    current_user.favorite_tracks.streamable
-  end
-
-  def recent_podcast_episodes
-    podcast_artist_ids = current_user.artists.podcast.pluck(:id)
-    return Track.none if podcast_artist_ids.empty?
-
-    track_ids = podcast_artist_ids.flat_map do |artist_id|
-      current_user.tracks.streamable
-        .where(artist_id: artist_id)
-        .order(created_at: :desc)
-        .limit(5)
-        .pluck(:id)
-    end
-
-    current_user.tracks.streamable.includes(:album, :artist)
-      .where(id: track_ids)
-      .order(created_at: :desc)
+  def render_virtual_playlist(virtual)
+    render_subsonic(playlist: virtual.entry.merge(entry: virtual.songs.map { |t| track_to_child(t) }))
   end
 
   def playlist_to_entry(playlist)

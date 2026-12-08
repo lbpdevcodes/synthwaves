@@ -3,35 +3,9 @@
     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
   </button>
   <div data-playlist-menu-target="menu" class="hidden absolute z-10 mt-1 w-56 bg-surface border border-line rounded-lg shadow-lg <%= local_assigns[:menu_class] || 'right-0' %>">
-    <% if playlists.any? %>
-      <div class="p-2 border-b border-line">
-        <input type="text"
-               data-playlist-menu-target="input"
-               data-action="input->playlist-menu#filter keydown->playlist-menu#filterKeydown"
-               placeholder="Search playlists…"
-               class="w-full px-2 py-1 text-sm text-ink bg-raised border border-line-strong rounded focus:outline-none focus:border-interactive">
-      </div>
-      <div class="max-h-64 overflow-y-auto">
-        <% playlists.each do |playlist| %>
-          <div data-playlist-menu-target="item" data-playlist-name="<%= playlist.name %>">
-            <%= button_to playlist_tracks_path(playlist),
-                  params: { track_id: track.id },
-                  method: :post,
-                  class: "block w-full text-left px-4 py-2 text-sm text-muted hover:bg-raised hover:text-interactive" do %>
-              <span class="truncate block"><%= playlist.name %></span>
-            <% end %>
-          </div>
-        <% end %>
-      </div>
-      <div data-playlist-menu-target="emptyMessage" style="display: none" class="px-4 py-2 text-sm text-muted">No matching playlists</div>
-    <% else %>
-      <div class="px-4 py-2 text-sm text-muted">No playlists yet</div>
-    <% end %>
-    <%= form_with url: playlists_path, class: "flex gap-2 p-2 border-t border-line" do %>
-      <%= hidden_field_tag "track_ids[]", track.id, id: nil %>
-      <%= text_field_tag "playlist[name]", nil, id: nil, required: true, placeholder: "New playlist…", "aria-label": "New playlist name",
-            class: "min-w-0 flex-1 px-2 py-1 text-sm text-ink bg-raised border border-line-strong rounded focus:outline-none focus:border-interactive" %>
-      <button type="submit" class="px-2 py-1 text-sm text-interactive hover:text-ink">Create</button>
+    <%# playlist_menu_controller.js sets src from data-src as the menu opens. A refresh morphs src away, so the next open fetches the playlists again. %>
+    <%= turbo_frame_tag dom_id(track, :playlist_menu), target: "_top", data: { src: track_playlist_menu_path(track), playlist_menu_target: "frame" } do %>
+      <div class="px-4 py-2 text-sm text-muted">Loading playlists…</div>
     <% end %>
   </div>
 </div>

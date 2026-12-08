@@ -1,6 +1,6 @@
 # Playlists
 
-synthwaves.fm includes three virtual playlists (`all`, `podcasts` and `favorites`) alongside user-created playlists. Virtual playlists cannot be modified or deleted.
+synthwaves.fm includes three virtual playlists (`all`, `podcasts` and `favorites`) alongside user-created playlists. Virtual playlists cannot be modified or deleted, but they can be shuffled (see [`shufflePlaylist`](#shuffleplaylist)).
 
 ## `getPlaylists`
 
@@ -111,7 +111,7 @@ Returns a playlist with its tracks.
 }
 ```
 
-Entries use the standard [child shape](README.md#child-track). For user-created playlists, entries are ordered by position. The `all` virtual playlist returns all music tracks alphabetically. The `podcasts` virtual playlist returns the 5 most recent episodes per podcast, ordered by newest first. The `favorites` virtual playlist returns every streamable track the user has starred, most recently starred first. Starring or unstarring a song (`star` / `unstar`) changes it immediately.
+Entries use the standard [child shape](README.md#child-track). For user-created playlists, entries are ordered by position. The `all` virtual playlist returns all music tracks alphabetically. The `podcasts` virtual playlist returns the 5 most recent episodes per podcast, ordered by newest first. The `favorites` virtual playlist returns every streamable track the user has starred, most recently starred first. Starring or unstarring a song (`star` / `unstar`) changes it immediately. Once a virtual playlist has been shuffled, it returns its entries in that shuffled order instead, until the next shuffle.
 
 ### Errors
 
@@ -213,6 +213,13 @@ Returns an empty success response.
 
 A synthwaves extension, not part of the Subsonic API. Saves the playlist's songs in a new random order, numbered from 1, and answers like `getPlaylist`, with the entries in that order. With two or more songs the order always changes. Clients that never call it still see the new order through `getPlaylist`.
 
+A virtual playlist (`all`, `podcasts` or `favorites`) can be shuffled too. It has no stored order, so the server saves a shuffle for it:
+
+- **What stays the same:** the playlist still decides which songs it holds.
+- **What changes:** `getPlaylist` returns them in the shuffled order until the next `shufflePlaylist`.
+- **New songs:** a song that joins it, such as a new favorite, lands at a random place.
+- **Shared with the web:** `favorites` shares its shuffle with the web's Favorites smart playlist, so both agree on the order of the songs they have in common.
+
 **Path:** `/rest/shufflePlaylist`
 
 ### Parameters
@@ -253,4 +260,3 @@ A synthwaves extension, not part of the Subsonic API. Saves the playlist's songs
 |------|---------|-------|
 | 10 | Required parameter is missing: id | No `id` |
 | 70 | Playlist not found | Invalid playlist ID |
-| 70 | Cannot modify a virtual playlist | ID is `all`, `podcasts` or `favorites` |

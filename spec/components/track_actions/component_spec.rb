@@ -42,4 +42,16 @@ RSpec.describe TrackActions::Component, type: :component do
   it "offers to add the track to a playlist" do
     expect(render_actions.at_css("button[title='Add to playlist']")).to be_present
   end
+
+  it "leaves the playlists out of the row until its menu opens" do
+    playlist = create(:playlist, user: user)
+    actions = render_actions
+
+    expect(actions.at_css("form[action='#{playlist_tracks_path(playlist)}']")).to be_nil
+    expect(actions.at_css("turbo-frame[data-src='#{track_playlist_menu_path(track)}']:not([src])")).to be_present
+  end
+
+  it "sends a choice from the menu to the whole page" do
+    expect(render_actions.at_css("turbo-frame[data-src]")["target"]).to eq("_top")
+  end
 end

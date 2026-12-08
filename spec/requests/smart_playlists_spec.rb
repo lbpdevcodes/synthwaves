@@ -56,6 +56,34 @@ RSpec.describe "SmartPlaylists", type: :request do
       expect(form&.at_css("input[name='_method'][value='delete']")).to be_present
     end
 
+    it "reads a page of favorites in the same number of queries however many tracks it shows" do
+      create(:favorite, user: user, favorable: track_with_cover)
+      one_track = queries_during { get smart_playlist_path(:favorites) }
+      2.times { create(:favorite, user: user, favorable: track_with_cover) }
+      three_tracks = queries_during { get smart_playlist_path(:favorites) }
+
+      expect(three_tracks).to eq(one_track)
+    end
+
+    it "reads Most Played in the same number of queries however many tracks it shows" do
+      create(:play_history, user: user, track: track_with_cover)
+      one_track = queries_during { get smart_playlist_path(:most_played) }
+      2.times { create(:play_history, user: user, track: track_with_cover) }
+      three_tracks = queries_during { get smart_playlist_path(:most_played) }
+
+      expect(three_tracks).to eq(one_track)
+    end
+
+    it "shows favorites 50 at a time, numbered on from the page before" do
+      51.times { |i| create(:favorite, user: user, favorable: create(:track, user: user, title: format("Song %02d", i))) }
+
+      get smart_playlist_path(:favorites)
+      expect(row_numbers).to eq((1..50).to_a)
+
+      get smart_playlist_path(:favorites, page: 2)
+      expect(row_numbers).to eq([51])
+    end
+
     it "shows empty state when no tracks match" do
       get smart_playlist_path(:heavy_rotation)
       expect(response.body).to include("No tracks match this playlist yet")
@@ -73,5 +101,114 @@ RSpec.describe "SmartPlaylists", type: :request do
         expect(response).to redirect_to(new_session_path)
       end
     end
+  end
+
+  describe "POST /smart-playlists/:id/shuffle" do
+    let(:turbo) { {"Accept" => "text/vnd.turbo-stream.html, text/html"} }
+
+    def favorite(title)
+      create(:favorite, user: user, favorable: create(:track, user: user, title: title)).favorable
+    end
+
+    def shown_titles
+      Nokogiri::HTML(response.body).css("[data-song-row-target='trackNumber']").map do |number|
+        number.ancestors("[data-controller~='song-row']").first["data-song-row-title-value"]
+      end
+    end
+
+    def saved_order(tracks)
+      ids = user.smart_playlist_shuffles.find_by!(list: "favorites").arrange(tracks.map(&:id))
+      tracks.index_by(&:id).values_at(*ids).map(&:title)
+    end
+
+    it "saves a new order and answers in place" do
+      favorite("One")
+
+      post shuffle_smart_playlist_path(:favorites), headers: turbo
+
+      expect(user.smart_playlist_shuffles.where(list: "favorites")).to exist
+      expect(Nokogiri::HTML(response.body).at_css("turbo-stream[action='refresh']:not([request-id])")).to be_present
+      expect(flash[:notice]).to eq("Shuffled Favorites.")
+    end
+
+    it "lists the playlist in the new order, numbered from 1" do
+      tracks = %w[One Two Three Four Five].map { favorite(it) }
+
+      post shuffle_smart_playlist_path(:favorites), headers: turbo
+      get smart_playlist_path(:favorites)
+
+      expect(shown_titles).to eq(saved_order(tracks))
+      expect(row_numbers).to eq([1, 2, 3, 4, 5])
+    end
+
+    it "keeps the new order across pages" do
+      tracks = Array.new(51) { |i| favorite(format("Song %02d", i)) }
+
+      post shuffle_smart_playlist_path(:favorites), headers: turbo
+      get smart_playlist_path(:favorites, page: 2)
+
+      expect(shown_titles).to eq(saved_order(tracks).last(1))
+      expect(row_numbers).to eq([51])
+    end
+
+    it "goes back to the page after a plain form post" do
+      post shuffle_smart_playlist_path(:most_played), headers: {"HTTP_REFERER" => smart_playlist_url(:most_played)}
+
+      expect(response).to redirect_to(smart_playlist_url(:most_played))
+    end
+
+    it "refuses a playlist that doesn't exist" do
+      post shuffle_smart_playlist_path(:nonexistent), headers: turbo
+
+      expect(user.smart_playlist_shuffles).to be_empty
+      expect(response).to redirect_to(smart_playlists_path)
+    end
+
+    it "is offered on the playlist's page" do
+      get smart_playlist_path(:deep_cuts)
+
+      expect(Nokogiri::HTML(response.body).at_css("form[action='#{shuffle_smart_playlist_path(:deep_cuts)}'] button")&.text).to include("Shuffle")
+    end
+
+    context "with two or more tracks in every smart playlist" do
+      before do
+        played = ->(title, plays) { create(:track, user: user, title: title).tap { |t| create_list(:play_history, plays, user: user, track: t) } }
+        [played.call("Hot 1", 3), played.call("Hot 2", 3)].each { create(:favorite, user: user, favorable: it) }
+        played.call("Rare 1", 1)
+        played.call("Rare 2", 2)
+        create(:track, user: user, title: "Fresh 1")
+        create(:track, user: user, title: "Fresh 2")
+      end
+
+      SmartPlaylistService::DEFINITIONS.each_key do |list|
+        it "shuffles #{list} and lists the same tracks in the saved order" do
+          members = SmartPlaylistService.call(user: user, playlist_id: list).to_a
+          expect(members.size).to be >= 2
+
+          post shuffle_smart_playlist_path(list), headers: turbo
+          get smart_playlist_path(list)
+
+          ids = user.smart_playlist_shuffles.find_by!(list: list.to_s).arrange(members.map(&:id))
+          expect(shown_titles).to eq(members.index_by(&:id).values_at(*ids).map(&:title))
+        end
+      end
+    end
+  end
+
+  # A track on an album of its own with a cover, so each row has its own artist, album and cover to read.
+  def track_with_cover
+    album = create(:album, :with_cover_image, user: user)
+    create(:track, user: user, album: album, artist: album.artist)
+  end
+
+  def row_numbers
+    Nokogiri::HTML(response.body).css("[data-song-row-target='trackNumber']").map { |n| n.text.to_i }
+  end
+
+  def queries_during(&request)
+    queries = 0
+    counter = ->(*, payload) { queries += 1 unless payload[:cached] || payload[:name] == "SCHEMA" }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &request)
+    queries
   end
 end

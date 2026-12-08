@@ -114,13 +114,10 @@ RSpec.describe "Tracks", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
-    it "renders the add to playlist menu with search input" do
-      create(:playlist, user: user, name: "My Favorites")
+    it "renders the add to playlist menu, which fetches the playlists when it opens" do
       get track_path(track)
       expect(response.body).to include("Add to playlist")
-      expect(response.body).to include("My Favorites")
-      expect(response.body).to include('data-playlist-menu-target="input"')
-      expect(response.body).to include("Search playlists")
+      expect(Nokogiri::HTML(response.body).at_css("turbo-frame[data-src='#{track_playlist_menu_path(track)}']")).to be_present
     end
 
     it "renders icon buttons with title attributes" do
