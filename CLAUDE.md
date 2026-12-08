@@ -139,7 +139,7 @@ The rules:
 `spec/design_system/` holds the scheme to these rules:
 
 - `contrast_spec` measures every role pair from `scheme.css`: copy 4.5:1 on surface, canvas and raised (ink and muted on raised-strong too), outlines, focus and faint icons 3:1, every on-label on its fill, ink and `--hero-interactive` on every hero stop. A failure names the pair and its ratio. `color_spec` pins the WCAG and oklch arithmetic.
-- `palette_spec` checks `app/` for:
+- `palette_spec` checks `app/` and the scaffold templates in `lib/templates` (not the admin engine's views, which load madmin's own stylesheet) for:
   - no Tailwind color, white or black
   - no color value (hex, `rgb()`, `oklch()`…) outside `scheme.css` and `brand_helper.rb`
   - each fill wearing its own on- label
