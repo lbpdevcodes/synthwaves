@@ -120,10 +120,11 @@ The whole app wears one bright palette, Vice City in daylight: sky blue, flaming
 | `sky` `flamingo` `blush` `lavender` `ocean` | `#00a8ff` `#f195ac` `#f4afc2` `#b28bc0` `#0266c8` | decoration fills only: the hero sky, the stripes, icon tiles. Their label is `ink`, except on `ocean` (white). Only `ocean` is ever text, and only on white. |
 
 - Copy is `ink`, `muted` or `faint`, never an accent, and never split into several colors.
-- White text sits only on `interactive`/`ocean`, `red-700` and media (video, black scrims). Everything else takes `ink`.
+- White text sits only on the dark fills (`interactive`/`ocean`, `success`, `warning`, `primary-strong`, `red-700`) and on media (video, black scrims). Ink reads about 3:1 on those fills. Everything else takes `ink`.
+- Focus rings are `interactive`, or `ink` where a ring sits inset on a pink fill (ocean reads 2.6:1 on flamingo). Never white.
 - Three `@utility` backgrounds: `sky-wash` (the app body's fixed sky-to-blush wash), `sky-hero` (the landing hero, fullscreen now playing and the screensaver) and `art-lift` (an ocean-tinted shadow under album art and the landing postcard). Under `sky-hero`, `--color-interactive` is ink, because ocean reads 2.2:1 on the sky and a focus ring needs 3:1. Muted copy fails on the sky too, so text there is `ink` or sits on a white card.
 - The video stage stays black, as video players do.
-- `spec/design_system/palette_spec.rb` holds the rules over `app/`: no `gray-*`, no night devices (`glow-*`, `text-sunset`, `scanlines` and the rest), no retired names (`neon-*`, `slate-*`, `data-theme`), no raw Tailwind hues (`bg-sky-500`), no palette name as text, no white label on a light fill, and no ink label on a dark one.
+- `spec/design_system/palette_spec.rb` holds the rules over `app/`: no `gray-*`, no night devices (`glow-*`, `text-sunset`, `scanlines` and the rest), no retired names (`neon-*`, `slate-*`, `data-theme`), no raw Tailwind hues (`bg-sky-500`), no palette name as text, no white label on a light fill, no ink label on a dark one, and no white ring or outline.
 - `BrandHelper` gives the layouts and the PWA manifest the font stylesheet (`brand_font_url`: Big Shoulders Display for display, Inter for text) and the browser chrome color (`brand_meta_color`, `#E8F6FF`, the top of the wash).
 - The iOS and Mac apps still read `theme` from the API, so `User::API_THEME` answers `"synthwave"` everywhere. The `users.theme` column stays, ignored by Active Record, until the apps stop asking. Their native chrome is still dark (card SYN-94).
 

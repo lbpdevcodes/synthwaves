@@ -11,7 +11,7 @@ RSpec.describe "Design system palette" do
   let(:raw_hues) { /\b(?:text|bg|border(?:-[xytblr])?|ring|outline|from|via|to|accent|fill|stroke|divide|placeholder|decoration|caret)-(?:blue|pink|purple|indigo|cyan|teal|green|emerald|yellow|amber|orange|violet|fuchsia|rose|sky|lime)-\d{2,3}\b/ }
   let(:fill_as_text) { /(?<![\w-])text-(?:sky|flamingo|blush|lavender|primary)(?![\w-])/ }
   let(:light_fill) { /(?<![:\w-])bg-(?:primary(?:-hover)?|flamingo|sky|blush|lavender|surface|raised(?:-strong)?|canvas)(?![\w-])/ }
-  let(:dark_fill) { /(?<![:\w-])bg-(?:interactive|ocean|red-[6-9]00)(?![\w-])/ }
+  let(:dark_fill) { /(?<![:\w-])bg-(?:interactive|ocean|success|warning|primary-strong|red-[6-9]00)(?![\w-])/ }
 
   # [path, line number, line] for every line of app source, minus compiled
   # CSS and the admin engine's views, which don't load the app stylesheet.
@@ -54,9 +54,13 @@ RSpec.describe "Design system palette" do
     end
   end
 
-  it "puts no ink label on an ocean or red fill, which takes white" do
+  it "puts no ink label on a dark fill (ocean, success, warning, primary-strong, red), which takes white" do
     expect_no_offenders do |_path, line|
       class_lists(line).any? { |classes| classes.match?(dark_fill) && classes.match?(/(?<![:\w-])text-ink(?![\w-])/) }
     end
+  end
+
+  it "draws no white focus ring or outline, which vanishes on the light grounds" do
+    expect_no_offenders { |_path, line| line.match?(/(?<![\w-])(?:outline|ring)-white(?![\w-])/) }
   end
 end

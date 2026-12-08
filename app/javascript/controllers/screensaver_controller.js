@@ -31,9 +31,11 @@ export default class extends Controller {
     document.removeEventListener("touchstart", this._inputHandler)
   }
 
+  // Read from this element, which wears sky-hero, so the colors are the ones
+  // scoped to the sky (interactive is ink there; ocean is too faint on it).
   _readPaletteColors() {
-    const s = getComputedStyle(document.documentElement)
-    this._colorPrimary = s.getPropertyValue("--color-interactive").trim() || "#0266c8"
+    const s = getComputedStyle(this.element)
+    this._colorPrimary = s.getPropertyValue("--color-interactive").trim() || "#0f2341"
     this._colorAccent = s.getPropertyValue("--color-primary-strong").trim() || "#c8336a"
   }
 
