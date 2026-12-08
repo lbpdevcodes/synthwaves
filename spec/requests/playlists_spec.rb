@@ -208,6 +208,14 @@ RSpec.describe "Playlists", type: :request do
       expect(doc.at_css("[data-action='play-all#shuffleAll']")).not_to be_present
     end
 
+    it "offers Shuffle as a secondary button that saves a new order" do
+      button = Nokogiri::HTML(response.body).at_css("form[action='#{shuffle_playlist_path(playlist)}'] button")
+
+      expect(button.text.strip).to eq("Shuffle")
+      expect(button["class"]).to include("bg-gray-700")
+      expect(button["class"]).not_to include("bg-neon-pink")
+    end
+
     it "applies touch layout hooks" do
       doc = Nokogiri::HTML(response.body)
       expect(doc.at_css("meta[name='viewport']")["content"]).to include("viewport-fit=cover")
@@ -346,6 +354,51 @@ RSpec.describe "Playlists", type: :request do
       expect(response).to redirect_to(playlist_path(target))
       follow_redirect!
       expect(response.body).to include("Source playlist not found")
+    end
+  end
+
+  describe "POST /playlists/:id/shuffle" do
+    let(:playlist) { create(:playlist, name: "Mix", user: user) }
+    let(:tracks) { create_list(:track, 4, user: user) }
+    let(:turbo) { {"Accept" => "text/vnd.turbo-stream.html, text/html"} }
+
+    before { playlist.add_tracks(tracks) }
+
+    def refresh_stream
+      Nokogiri::HTML(response.body).at_css("turbo-stream[action='refresh']:not([request-id])")
+    end
+
+    it "saves a new order of the same tracks, numbered 1..N" do
+      before_order = playlist.playlist_tracks.map(&:track)
+
+      post shuffle_playlist_path(playlist), headers: turbo
+
+      after = playlist.playlist_tracks.reload
+      expect(after.map(&:track)).to match_array(tracks)
+      expect(after.map(&:track)).not_to eq(before_order)
+      expect(after.map(&:position)).to eq([1, 2, 3, 4])
+    end
+
+    it "refreshes the page in place and says it shuffled" do
+      post shuffle_playlist_path(playlist), headers: turbo
+
+      expect(refresh_stream).to be_present
+      expect(flash[:notice]).to eq("Shuffled Mix.")
+    end
+
+    it "goes back to the playlist for a plain form post" do
+      post shuffle_playlist_path(playlist)
+
+      expect(response).to redirect_to(playlist_path(playlist))
+      expect(flash[:notice]).to eq("Shuffled Mix.")
+    end
+
+    it "returns not found for another user's playlist" do
+      foreign = create(:playlist)
+
+      post shuffle_playlist_path(foreign), headers: turbo
+
+      expect(response).to have_http_status(:not_found)
     end
   end
 

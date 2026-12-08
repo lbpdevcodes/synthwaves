@@ -46,6 +46,16 @@ class Playlist < ApplicationRecord
     end
   end
 
+  # Saves the entries in a random order, numbered 1..N. With two or more
+  # entries the order always changes: a shuffle that comes out the same is
+  # rotated by one, so a press of Shuffle never looks like it did nothing.
+  def shuffle!(random: Random)
+    current = playlist_tracks.ids
+    order = current.shuffle(random: random)
+    order = order.rotate if order == current
+    reorder!(order)
+  end
+
   # Moves one entry to the position another entry holds now, shifting the
   # entries in between by one. A position past either end lands at that end.
   # The moving entry waits at 0 while the others shift through negatives.

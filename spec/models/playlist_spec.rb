@@ -281,6 +281,63 @@ RSpec.describe Playlist, type: :model do
     end
   end
 
+  describe "#shuffle!" do
+    let(:playlist) { create(:playlist) }
+    let(:tracks) { create_list(:track, 5, user: playlist.user) }
+
+    before { playlist.add_tracks(tracks) }
+
+    def entry_ids = playlist.playlist_tracks.reload.map(&:id)
+    def positions = playlist.playlist_tracks.reload.map(&:position)
+
+    it "keeps the same entries, numbered 1..N" do
+      before_ids = entry_ids
+
+      playlist.shuffle!(random: Random.new(1))
+
+      expect(entry_ids).to match_array(before_ids)
+      expect(positions).to eq([1, 2, 3, 4, 5])
+    end
+
+    it "saves the order the random source picks" do
+      picked = entry_ids.shuffle(random: Random.new(7))
+      expect(picked).not_to eq(entry_ids)
+
+      playlist.shuffle!(random: Random.new(7))
+
+      expect(entry_ids).to eq(picked)
+    end
+
+    it "always changes the order of a playlist with two entries" do
+      pair = create(:playlist)
+      pair.add_tracks(create_list(:track, 2, user: pair.user))
+
+      20.times do |seed|
+        before_ids = pair.playlist_tracks.reload.map(&:id)
+        pair.shuffle!(random: Random.new(seed))
+        expect(pair.playlist_tracks.reload.map(&:id)).to eq(before_ids.reverse)
+      end
+    end
+
+    it "closes gaps in the numbering" do
+      playlist.playlist_tracks.reverse.zip([12, 8, 7, 3, 1]) { |pt, position| pt.update_columns(position: position) }
+
+      playlist.shuffle!(random: Random.new(3))
+
+      expect(positions).to eq([1, 2, 3, 4, 5])
+    end
+
+    it "leaves a playlist with one entry, or none, as it is" do
+      single = create(:playlist)
+      entry = single.add_track(create(:track, user: single.user))
+
+      single.shuffle!
+      create(:playlist).shuffle!
+
+      expect(single.playlist_tracks.reload.map { |pt| [pt.id, pt.position] }).to eq([[entry.id, 1]])
+    end
+  end
+
   describe "moving one track" do
     let(:playlist) { create(:playlist) }
     let(:tracks) { create_list(:track, 4, user: playlist.user) }

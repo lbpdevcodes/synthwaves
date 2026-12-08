@@ -170,6 +170,7 @@ Owners edit their own artists, albums and tracks in a modal over the current pag
 - `ModalForm#respond_created` answers a create from the modal with a custom `<turbo-stream action="visit" location="...">` (registered in `application.js`), landing on the new record.
 - Playlists use the same modal for New Playlist and Rename. Adding or removing a track, and "New playlist…" in a row's add menu, answer through `InPlaceRefresh#respond_in_place`: a Turbo request gets a flash ("Added to X.", "Already in X.", "Removed from X.") plus a refresh, so the user stays on the page. `Playlist#remove_track` closes the gap so positions stay 1..N.
 - Playlist rows reorder by drag (`sortable_controller.js`, SortableJS pinned in `vendor/javascript`) or by Move up / Move down buttons. Both `PATCH /playlists/:id/tracks/:id` — a drag with the `position` it was dropped on (`Playlist#move_track!`), a button with a `direction` (`Playlist#step_track!`, which finds the real neighbour across pages and numbering gaps). Controls hide while the list is filtered. The API and MCP full-order rewrite share `Playlist#reorder!`.
+- **Shuffle** beside Play All saves the playlist in a new random order (`Playlist#shuffle!`, through `reorder!`), so the list itself reads 1..N in shuffled order. It answers in place ("Shuffled X.") and leaves the play queue alone. With two or more tracks the order always changes. The REST API (`POST /api/v1/playlists/:id/shuffle`, meant for the iOS and Mac apps, which send every write through REST) and Subsonic (`shufflePlaylist`, a synthwaves extension) share it. The player bar's shuffle toggle still only shuffles playback.
 - "Upload tracks" (album More menu, artist page) opens `track_uploads/new`: `bulk_upload_controller.js` direct-uploads several files, then `TrackUpload` files them as tracks in one album (titled by file name) and enqueues `MetadataExtractionJob` to read the tags — except for `AudioConversionJob::CONVERTIBLE_FORMATS`, whose conversion reads them.
 
 ### Video Folders
@@ -265,11 +266,12 @@ When adding a new job, assign it to the appropriate queue via `queue_as` in the 
 - `GET /folders/:folder_id/videos/new`, `POST /folders/:folder_id/videos` - Pick existing videos to move into a folder (`video_ids[]`)
 - `PATCH`/`DELETE /videos/:video_id/folder` - Move one video into a folder (`folder_id`), or out of its folder
 - `POST /albums/:id/create_playlist` - Create playlist from album
+- `POST /playlists/:id/shuffle`, `POST /api/v1/playlists/:id/shuffle`, Subsonic `shufflePlaylist?id=` - Save a playlist in a new random order (`Playlist#shuffle!`)
 - `GET /tracks/:id/stream` - Audio streaming endpoint
 - `GET /search`, `GET /search/dropdown` - Search
 - `GET /stats` - Music stats: library figures, and listening stats by Week / Month / Year / All Time (`range`)
 - `GET /stats/videos` - Video library stats (`VideoLibraryStats`): ready videos by type, top-level collections, runtime, size, and charts by genre, decade and resolution (`VideoResolution`). A Music | Video switch (`stats/_switch`) sits at the top of both pages. Nothing records video watching yet, so there are no watching stats (card SYN-73)
-- `/rest/*`, `/api/rest/*` - Subsonic-compatible API (36 endpoints)
+- `/rest/*`, `/api/rest/*` - Subsonic-compatible API (37 endpoints)
 - `/api/v1/*` - JWT-authenticated REST API
 - `POST /api/v1/youtube_imports` - Synchronous playlist import (metadata only, no audio downloads); replies with `playlist_id`, `track_ids` and `missing_audio`
 - `POST /api/v1/tracks/:id/audio` - Attach audio to an existing track (no-op if already attached)

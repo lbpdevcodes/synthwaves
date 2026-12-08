@@ -29,6 +29,7 @@ Rails.application.routes.draw do
   end
   resources :playlists do
     post :merge, on: :member
+    post :shuffle, on: :member
     resources :tracks, controller: "playlist_tracks", only: [:create, :update, :destroy], as: :tracks
   end
   resources :podcasts, only: [:show]
@@ -98,6 +99,7 @@ Rails.application.routes.draw do
       resources :playlists, only: [:index, :show, :create, :update, :destroy] do
         resources :tracks, controller: "playlist_tracks", only: [:create, :destroy], as: :playlist_tracks
         resource :track_order, controller: "playlist_track_orders", only: [:update]
+        resource :shuffle, controller: "playlist_shuffles", only: [:create]
         resource :merge, controller: "playlist_merges", only: [:create]
       end
 

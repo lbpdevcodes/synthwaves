@@ -206,3 +206,51 @@ Returns an empty success response.
 |------|---------|-------|
 | 70 | Playlist not found | Invalid playlist ID |
 | 70 | Cannot delete a virtual playlist | ID is `all`, `podcasts` or `favorites` |
+
+---
+
+## `shufflePlaylist`
+
+A synthwaves extension, not part of the Subsonic API. Saves the playlist's songs in a new random order, numbered from 1, and answers like `getPlaylist`, with the entries in that order. With two or more songs the order always changes. Clients that never call it still see the new order through `getPlaylist`.
+
+**Path:** `/rest/shufflePlaylist`
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `id` | string | Yes | Playlist ID to shuffle |
+
+```
+/rest/shufflePlaylist?id=7
+```
+
+### Response
+
+```json
+{
+  "subsonic-response": {
+    ...
+    "playlist": {
+      "id": "7",
+      "name": "My Playlist",
+      "songCount": 2,
+      "duration": 480,
+      "owner": "user@example.com",
+      "public": false,
+      "entry": [
+        { "id": "43", "title": "Second Song", ... },
+        { "id": "42", "title": "First Song", ... }
+      ]
+    }
+  }
+}
+```
+
+### Errors
+
+| Code | Message | Cause |
+|------|---------|-------|
+| 10 | Required parameter is missing: id | No `id` |
+| 70 | Playlist not found | Invalid playlist ID |
+| 70 | Cannot modify a virtual playlist | ID is `all`, `podcasts` or `favorites` |

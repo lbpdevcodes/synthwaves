@@ -304,4 +304,43 @@ RSpec.describe "Subsonic Playlists API", type: :request do
       expect(json["subsonic-response"]["status"]).to eq("failed")
     end
   end
+
+  describe "GET /rest/shufflePlaylist" do
+    let(:playlist) { create(:playlist, user: user) }
+    let(:tracks) { create_list(:track, 4, user: user) }
+
+    before { playlist.add_tracks(tracks) }
+
+    def subsonic = JSON.parse(response.body)["subsonic-response"]
+
+    it "saves a new order and answers with the entries in that order" do
+      before_ids = tracks.map { |t| t.id.to_s }
+
+      get "/rest/shufflePlaylist", params: auth_params.merge(id: playlist.id)
+
+      saved_ids = playlist.playlist_tracks.reload.map { |pt| pt.track_id.to_s }
+      expect(subsonic["playlist"]["entry"].map { |e| e["id"] }).to eq(saved_ids)
+      expect(saved_ids).to match_array(before_ids)
+      expect(saved_ids).not_to eq(before_ids)
+      expect(playlist.playlist_tracks.map(&:position)).to eq([1, 2, 3, 4])
+    end
+
+    it "answers error 10 without an id" do
+      get "/rest/shufflePlaylist", params: auth_params
+
+      expect(subsonic["error"]["code"]).to eq(10)
+    end
+
+    it "refuses a virtual playlist with error 70" do
+      get "/rest/shufflePlaylist", params: auth_params.merge(id: "favorites")
+
+      expect(subsonic["error"]).to eq("code" => 70, "message" => "Cannot modify a virtual playlist")
+    end
+
+    it "answers error 70 for another user's playlist" do
+      get "/rest/shufflePlaylist", params: auth_params.merge(id: create(:playlist).id)
+
+      expect(subsonic["error"]).to eq("code" => 70, "message" => "Playlist not found")
+    end
+  end
 end
