@@ -60,8 +60,8 @@ Returns all playlists, including virtual playlists.
 |-------|------|-------------|
 | `id` | string | Playlist ID (`all`, `podcasts` and `favorites` are virtual) |
 | `name` | string | Playlist name |
-| `songCount` | integer | Number of streamable tracks |
-| `duration` | integer | Total duration in seconds |
+| `songCount` | integer | Number of streamable tracks (a track listed twice counts twice) |
+| `duration` | integer | Total length of those tracks, in whole seconds |
 | `owner` | string | Owner's email address |
 | `public` | boolean | Always `false` |
 

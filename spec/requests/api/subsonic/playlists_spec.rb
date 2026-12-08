@@ -58,6 +58,71 @@ RSpec.describe "Subsonic Playlists API", type: :request do
       favorites = playlists.find { |p| p["id"] == "favorites" }
       expect(favorites).to include("name" => "Favorites", "songCount" => 2)
     end
+
+    describe "a stored playlist's song count and duration" do
+      let(:playlist) { create(:playlist, user: user) }
+
+      it "counts only the tracks that have audio" do
+        list(create(:track, user: user, duration: 180.0), on: playlist)
+        list(create(:track, :youtube, user: user, duration: 240.0), on: playlist)
+
+        expect(listed(playlist)).to include("songCount" => 1, "duration" => 180)
+      end
+
+      it "reads 0 songs and 0 seconds for an empty playlist" do
+        playlist
+
+        expect(listed(playlist)).to include("songCount" => 0, "duration" => 0)
+      end
+
+      it "reads 0 songs and 0 seconds when no track has audio" do
+        list(create(:track, :youtube, user: user, duration: 240.0), on: playlist)
+
+        expect(listed(playlist)).to include("songCount" => 0, "duration" => 0)
+      end
+
+      it "counts a track listed twice as two songs" do
+        track = create(:track, user: user, duration: 100.0)
+        2.times { list(track, on: playlist) }
+
+        expect(listed(playlist)).to include("songCount" => 2, "duration" => 200)
+      end
+
+      it "adds up the lengths before dropping the fraction" do
+        list(create(:track, user: user, duration: 180.6), on: playlist)
+        list(create(:track, user: user, duration: 120.6), on: playlist)
+
+        expect(listed(playlist)["duration"]).to eq(301)
+      end
+
+      it "gives each playlist its own totals" do
+        other = create(:playlist, user: user)
+        list(create(:track, user: user, duration: 100.0), on: playlist)
+        2.times { list(create(:track, user: user, duration: 50.0), on: other) }
+
+        expect([listed(playlist), listed(other)].map { it.values_at("songCount", "duration") }).to eq([[1, 100], [2, 100]])
+      end
+
+      # The apps call getPlaylists on launch and after every change, so its cost must not grow with the library.
+      it "reads every playlist's totals in the same number of queries however many playlists there are" do
+        track = create(:track, user: user)
+        list(track, on: playlist)
+        one_playlist = queries_during { get "/api/rest/getPlaylists.view", params: auth_params }
+        19.times { list(track, on: create(:playlist, user: user)) }
+        twenty_playlists = queries_during { get "/api/rest/getPlaylists.view", params: auth_params }
+
+        expect(twenty_playlists).to eq(one_playlist)
+      end
+
+      def list(track, on:)
+        create(:playlist_track, playlist: on, track: track)
+      end
+
+      def listed(playlist)
+        get "/api/rest/getPlaylists.view", params: auth_params
+        JSON.parse(response.body)["subsonic-response"]["playlists"]["playlist"].find { it["id"] == playlist.id.to_s }
+      end
+    end
   end
 
   describe "GET /api/rest/getPlaylist.view" do
