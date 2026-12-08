@@ -14,6 +14,6 @@ class API::V1::ProfileController < API::V1::BaseController
   private
 
   def profile_params
-    params.permit(:name, :theme)
+    params.permit(:name)
   end
 end

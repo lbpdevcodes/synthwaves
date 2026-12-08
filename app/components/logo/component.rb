@@ -23,9 +23,9 @@ module Logo
 
     def icon_wrapper_classes
       case size
-      when :sm then "w-7 h-7 rounded-md border border-neon-purple/30"
-      when :md then "w-9 h-9 rounded-lg border border-neon-purple/30"
-      when :lg then "w-16 h-16 rounded-2xl border border-neon-purple/30"
+      when :sm then "w-7 h-7 rounded-md border border-gray-700"
+      when :md then "w-9 h-9 rounded-lg border border-gray-700"
+      when :lg then "w-16 h-16 rounded-2xl border border-gray-700"
       end
     end
   end

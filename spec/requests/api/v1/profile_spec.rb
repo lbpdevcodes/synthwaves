@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "API::V1::Profile", type: :request do
-  let(:user) { create(:user, name: "Leo", theme: "synthwave") }
+  let(:user) { create(:user, name: "Leo") }
   let(:api_key) { create(:api_key, user: user) }
   let(:token) { JWTService.encode({user_id: user.id, api_key_id: api_key.id}) }
   let(:auth_headers) { {"Authorization" => "Bearer #{token}"} }
@@ -57,20 +57,11 @@ RSpec.describe "API::V1::Profile", type: :request do
       expect(user.reload.name).to eq("New Name")
     end
 
-    it "updates the user theme" do
+    it "keeps reporting the one theme when asked to change it" do
       patch "/api/v1/me", params: {theme: "jazz"}, headers: auth_headers
 
       expect(response).to have_http_status(:ok)
-      json = JSON.parse(response.body)
-      expect(json["theme"]).to eq("jazz")
-    end
-
-    it "rejects an invalid theme" do
-      patch "/api/v1/me", params: {theme: "invalid"}, headers: auth_headers
-
-      expect(response).to have_http_status(:unprocessable_content)
-      json = JSON.parse(response.body)
-      expect(json["errors"]).to include(/Theme/)
+      expect(JSON.parse(response.body)["theme"]).to eq("synthwave")
     end
 
     it "returns unauthorized without a token" do

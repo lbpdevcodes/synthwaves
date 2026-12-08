@@ -72,10 +72,9 @@ Playlist
 PlaylistTrack  -- join table with position column
 
 User
-  include Themeable
   has_many :playlists, :favorites, :play_histories, :api_keys, :sessions
   has_secure_password
-  theme (string, default: "synthwave") — validated against Themeable::THEMES
+  theme column ignored (ignored_columns); the API always answers User::API_THEME
 
 Favorite  -- polymorphic (favorable: Track | Album | Artist)
 PlayHistory  -- records play events per user/track
@@ -101,24 +100,29 @@ Four authentication layers:
 
 4. **MCP Server** (`/mcp`) - HTTP Basic with API key `client_id`:`secret_key` (long-lived, unlike the 1-hour JWTs). Stateless JSON-RPC 2.0 via the `mcp` gem; a fresh `MCP::Server` is built per request in `AgentGatewayController`. Gateway code lives in `app/services/agent_gateway/` (named AgentGateway, not Mcp*, because `mcp` is inflection-risky for Zeitwerk). Tools are thin user-scoped wrappers over existing services/models. See `docs/api/mcp.md`.
 
-## Theming
+## Design System
 
-Four music-genre-inspired themes: **Synthwave** (default), **Reggae**, **Punk**, **Jazz**. Themes swap CSS custom properties via `[data-theme]` selectors — no template changes needed.
+The whole app wears one palette, Vice City in pastel ("Pastel Miami"). There are no themes to switch. The tokens live in `@theme` in `app/assets/tailwind/application.css`, and each color has one job:
 
-### How It Works
+| Token | Hex | Job |
+| --- | --- | --- |
+| `gray-900` | `#1a1033` | night: the page background |
+| `gray-800` | `#251845` | surfaces: navbar, cards, player, inputs |
+| `gray-700` / `600` | `#3a2b66` / `#514283` | lines and hover surfaces |
+| `gray-400` / `300` | `#b3a6d6` / `#d6cdee` | secondary copy |
+| `white` | `#fbf4ff` | headings and body copy |
+| `primary` | `#ff77c8` | where you are and the main action: primary buttons, the selected tab, now playing, checkbox and range fills |
+| `interactive` | `#3ee6d4` | what you can act on: links, hover, focus rings, progress |
+| `success` / `warning` | `#5fe3a8` / `#ffb26b` | success and warning messages only |
+| `red-*` | Tailwind's | errors and danger only |
+| `text-sunset` / `bg-sunset-gradient` | `#ffb26b` → `#ff77c8` | the logo, the landing headline and the gradient Button, nowhere else |
 
-- `Themeable` concern (`app/models/concerns/themeable.rb`) is the single source of truth for the theme registry (label, font, meta color per theme)
-- `ThemeHelper` provides `current_theme` (`Current.user&.theme` or default), `current_theme_font_url`, etc. to layouts
-- `@theme` vars in `app/assets/tailwind/application.css` define the default (synthwave) palette; `[data-theme="reggae|punk|jazz"]` blocks override the same `--color-*` vars
-- `theme_controller.js` handles instant client-side switching (CSS var swap + font swap + server persist via JSON PATCH) and syncs the server-rendered `data-theme` attribute on Turbo navigations via `turbo:before-render`
-- Users choose their theme on the profile edit page
-
-### Adding a New Theme
-
-1. Add an entry to `Themeable::THEMES` in `app/models/concerns/themeable.rb`
-2. Add a `[data-theme="name"]` CSS block in `app/assets/tailwind/application.css` overriding `--color-*` and `--theme-*` vars
-
-No template changes, no new controllers, no new routes.
+- Copy is `white` or `gray-300`/`gray-400`, never an accent, and never split into several colors.
+- A label on a pastel fill (`bg-primary`, `bg-success`, `bg-warning`, `bg-interactive`, the sunset) is `text-gray-900`. White on them reads under 4.5:1.
+- `glow-primary`, `glow-interactive`, `text-sunset` and the other custom utilities are `@utility` blocks, so they take variants (`hover:glow-primary`). A class in `@layer utilities` does not.
+- `spec/design_system/palette_spec.rb` holds the rules over `app/`: no retired names (`neon-*`, `laser-green`, `sunset-orange`, `slate-*`, `data-theme`), no raw Tailwind hues (`text-pink-400`), no white label on a pastel fill, and `text-sunset` only in its three homes.
+- `BrandHelper` gives the layouts and the PWA manifest the font stylesheet (`brand_font_url`: Orbitron for display, Inter for text) and the browser chrome color (`brand_meta_color`).
+- The iOS and Mac apps still read `theme` from the API, so `User::API_THEME` answers `"synthwave"` everywhere. The `users.theme` column stays, ignored by Active Record, until the apps stop asking.
 
 ## Key Patterns
 

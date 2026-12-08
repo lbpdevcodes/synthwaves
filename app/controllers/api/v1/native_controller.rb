@@ -3,7 +3,7 @@ class API::V1::NativeController < ApplicationController
     render json: {
       email: Current.user.email_address,
       subsonic_password: Current.user.subsonic_password,
-      theme: Current.user.theme
+      theme: User::API_THEME
     }
   end
 end

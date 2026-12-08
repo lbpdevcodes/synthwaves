@@ -19,7 +19,7 @@
         Play All
       <% end %>
       <%= button_to shuffle_playlist_path(@playlist), form_class: "contents", title: "Save the tracks in a new random order",
-            class: "inline-flex items-center justify-center gap-1 px-4 py-2 text-sm font-medium text-neon-cyan bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors" do %>
+            class: "inline-flex items-center justify-center gap-1 px-4 py-2 text-sm font-medium text-white bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors" do %>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 4l3 3-3 3M18 20l3-3-3-3M2 7h6.5c2 0 3.5 2 5 5s3 5 5 5H21M2 17h6.5c2 0 3.5-2 5-5s3-5 5-5H21"/></svg>
         Shuffle
       <% end %>
@@ -33,15 +33,15 @@
         <% end %>
         <%= render Button::Component.new(label: "Rename", behavior: :navigation, link_url: edit_playlist_path(@playlist), style: :menu_item, turbo_frame: "modal") %>
         <%= render Button::Component.new(label: "Copy track list", style: :menu_item, data: { clipboard_target: "button", action: "clipboard#copy" }) %>
-        <%= button_to "Download", downloads_path(downloadable_type: "Playlist", downloadable_id: @playlist.id), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-neon-cyan" %>
-        <%= button_to "Delete", playlist_path(@playlist), method: :delete, data: { turbo_confirm: playlist_delete_confirmation(@playlist) }, class: "block w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-gray-700" %>
+        <%= button_to "Download", downloads_path(downloadable_type: "Playlist", downloadable_id: @playlist.id), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-interactive" %>
+        <%= button_to "Delete", playlist_path(@playlist), method: :delete, data: { turbo_confirm: playlist_delete_confirmation(@playlist) }, class: "block w-full text-left px-4 py-2 text-sm text-red-300 hover:bg-gray-700" %>
       <% end %>
     </div>
   </div>
   <turbo-frame id="playlist-tracks" data-turbo-action="advance">
     <form action="<%= playlist_path(@playlist) %>" method="get" data-controller="search" data-search-target="form" class="mb-4">
       <input type="text" name="q" value="<%= @query %>" placeholder="Search tracks..."
-             class="w-full rounded-lg bg-gray-800 border-gray-700 text-white text-lg px-4 py-3 focus:outline-neon-cyan"
+             class="w-full rounded-lg bg-gray-800 border-gray-700 text-white text-lg px-4 py-3 focus:outline-interactive"
              data-search-target="input" data-action="input->search#submit">
     </form>
     <% if @playlist_tracks.any? %>

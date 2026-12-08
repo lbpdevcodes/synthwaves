@@ -7,13 +7,13 @@
   --font-weight: 600;
   --line-height: 1.75;
 
-  --text:               #a99bc7;
-  --text-hover:         #00f0ff;
-  --text-current:       #0a0a1a;
-  --background:         #12082a;
-  --background-hover:   #2a1f4e;
-  --background-current: #ff2d95;
-  --background-input:   #2a1f4e;
+  --text:               var(--color-gray-400);
+  --text-hover:         var(--color-interactive);
+  --text-current:       var(--color-gray-900);
+  --background:         var(--color-gray-800);
+  --background-hover:   var(--color-gray-700);
+  --background-current: var(--color-primary);
+  --background-input:   var(--color-gray-700);
 
   color: var(--text);
   font-size: var(--font-size);

@@ -70,16 +70,10 @@ synthwaves.fm is a self-hosted music and video streaming server built with Rails
 - Real-time progress tracking via Turbo Streams
 - Downloads are available for one hour after generation
 
-### Themes
-
-- Four music-genre-inspired themes: Synthwave, Reggae, Punk, Jazz
-- Instant client-side switching with no page reload
-- Theme preference synced to your account
-
 ### Playback Extras
 
 - Sleep timer with configurable presets (15, 30, 60, 90, 120 minutes)
-- Audio visualizer with theme-aware colors
+- Audio visualizer in the app's palette
 - Keyboard shortcuts for hands-free control
 - Picture-in-picture mode for video
 

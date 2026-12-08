@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-theme="<%= current_theme %>">
+<html>
   <head>
     <title><%= content_for(:title) || "synthwaves.fm" %></title>
     <%= meta_tags %>
@@ -12,14 +12,14 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= yield :head %>
-    <!-- Theme fonts -->
+    <!-- Fonts: Orbitron for display, Inter for text -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link id="theme-font" href="<%= current_theme_font_url %>" rel="stylesheet">
+    <link href="<%= brand_font_url %>" rel="stylesheet">
     <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-    <meta name="theme-color" content="<%= current_theme_meta_color %>">
+    <meta name="theme-color" content="<%= brand_meta_color %>">
     <%= favicon_link_tag "icon.svg", type: "image/svg+xml" %>
-    <link rel="apple-touch-icon" href="/icon-512.png?v=3">
+    <link rel="apple-touch-icon" href="/icon-512.png?v=4">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>

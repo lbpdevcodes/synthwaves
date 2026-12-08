@@ -1,74 +1,77 @@
 @import "tailwindcss";
 
+/* One palette, Pastel Miami, and each color has one job (CLAUDE.md, Theming).
+   Copy is white or gray; an accent never colors a sentence. */
 @theme {
-  /* Custom synthwave colors */
-  --color-neon-pink: #ff2d95;
-  --color-neon-cyan: #00f0ff;
-  --color-neon-purple: #b026ff;
-  --color-laser-green: #39ff14;
-  --color-sunset-orange: #ff6b35;
+  /* Night neutrals: Tailwind's gray scale, tinted toward the hero art's violet,
+     so every bg-gray-* and text-gray-* in the app lands on the palette. */
+  --color-gray-50: #faf8fd;
+  --color-gray-100: #f4f0fb;
+  --color-gray-200: #e9e3f7;
+  --color-gray-300: #d6cdee;  /* secondary copy */
+  --color-gray-400: #b3a6d6;  /* muted copy */
+  --color-gray-500: #8577b3;  /* placeholder, disabled */
+  --color-gray-600: #514283;  /* strong line, hover surface */
+  --color-gray-700: #3a2b66;  /* line: borders, dividers */
+  --color-gray-800: #251845;  /* surface: navbar, cards, player, inputs */
+  --color-gray-900: #1a1033;  /* night: page background */
+  --color-gray-950: #110a24;  /* overlays, deepest wells */
+  --color-white: #fbf4ff;     /* headings and copy */
 
-  /* Theme-level vars for background effects */
-  --theme-grid-color: rgba(176, 38, 255, 0.12);
-  --theme-glow-color: rgba(176, 38, 255, 0.22);
+  /* Roles */
+  --color-primary: #ff77c8;     /* where you are and the main action: primary buttons,
+                                   selected tabs and toggles, now playing, play buttons.
+                                   Labels on it are gray-900; white reads under 4.5:1. */
+  --color-interactive: #3ee6d4; /* what you can act on: links, hover, focus, progress */
+  --color-success: #5fe3a8;     /* it worked */
+  --color-warning: #ffb26b;     /* pending, needs a look */
+  /* Errors and destructive actions use Tailwind's red-*. */
 
-  /* Display font */
   --font-display: "Orbitron", ui-sans-serif, system-ui, sans-serif;
-
-  /* Body font (loaded by every theme's font_url; previously never assigned) */
   --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  /* The sunset: the logo, the landing headline and the gradient Button only */
+  --sunset-from: #ffb26b;
+  --sunset-to: #ff77c8;
+
+  /* The body backdrop: a faint aqua grid under a pink glow */
+  --backdrop-grid: rgba(62, 230, 212, 0.05);
+  --backdrop-glow: rgba(255, 119, 200, 0.12);
 }
 
 /* Touch-first variant: matches phones, tablets, and car head units whose
    primary input is a finger, regardless of viewport width. */
 @custom-variant coarse (@media (pointer: coarse));
 
+/* Classes defined with @utility take variants (hover:, group-hover:),
+   which plain classes in @layer utilities don't. */
+@utility glow-primary {
+  box-shadow: 0 0 16px color-mix(in srgb, var(--color-primary) 45%, transparent);
+}
+
+@utility glow-interactive {
+  box-shadow: 0 0 16px color-mix(in srgb, var(--color-interactive) 40%, transparent);
+}
+
+@utility text-sunset {
+  background: linear-gradient(90deg, var(--sunset-from), var(--sunset-to));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@utility bg-sunset-gradient {
+  background: linear-gradient(135deg, var(--sunset-from), var(--sunset-to));
+}
+
+/* A soft glow for gradient text, which can't take a text-shadow */
+@utility glow-gradient {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-primary) 35%, transparent));
+}
+
 @layer utilities {
-  /* Neon text glow effects */
-  .glow-cyan {
-    text-shadow: 0 0 7px var(--color-neon-cyan), 0 0 10px var(--color-neon-cyan), 0 0 21px var(--color-neon-cyan), 0 0 42px var(--color-neon-cyan);
-  }
-  .glow-pink {
-    text-shadow: 0 0 7px var(--color-neon-pink), 0 0 10px var(--color-neon-pink), 0 0 21px var(--color-neon-pink), 0 0 42px var(--color-neon-pink);
-  }
-  .glow-purple {
-    text-shadow: 0 0 7px var(--color-neon-purple), 0 0 10px var(--color-neon-purple), 0 0 21px var(--color-neon-purple), 0 0 42px var(--color-neon-purple);
-  }
-
-  /* Neon glow for gradient text (can't use text-shadow with bg-clip-text) */
-  .glow-gradient {
-    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-neon-cyan) 50%, transparent)) drop-shadow(0 0 12px color-mix(in srgb, var(--color-neon-pink) 40%, transparent));
-  }
-
-  /* Neon box-shadow effects */
-  .shadow-neon-cyan {
-    box-shadow: 0 0 5px var(--color-neon-cyan), 0 0 10px var(--color-neon-cyan), 0 0 20px color-mix(in srgb, var(--color-neon-cyan) 30%, transparent);
-  }
-  .shadow-neon-pink {
-    box-shadow: 0 0 5px var(--color-neon-pink), 0 0 10px var(--color-neon-pink), 0 0 20px color-mix(in srgb, var(--color-neon-pink) 30%, transparent);
-  }
-
-  /* Metallic chrome gradient text */
-  .text-chrome {
-    background: linear-gradient(180deg, #e8e8e8 0%, #b8b8b8 40%, #e8e8e8 50%, #a0a0a0 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* Sunset gradient text */
-  .text-sunset {
-    background: linear-gradient(90deg, var(--color-sunset-orange), var(--color-neon-pink), var(--color-neon-purple));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* Sunset gradient background */
-  .bg-sunset-gradient {
-    background: linear-gradient(135deg, var(--color-sunset-orange), var(--color-neon-pink), var(--color-neon-purple));
-  }
-
   /* CRT scanline overlay */
   .scanlines {
     position: relative;
@@ -108,21 +111,18 @@
   /* Perspective retro grid */
   .retro-grid {
     background-image:
-      linear-gradient(color-mix(in srgb, var(--color-neon-cyan) 7%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in srgb, var(--color-neon-cyan) 7%, transparent) 1px, transparent 1px);
+      linear-gradient(color-mix(in srgb, var(--color-interactive) 7%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--color-interactive) 7%, transparent) 1px, transparent 1px);
     background-size: 40px 40px;
     background-position: center center;
   }
 
-  /* Subtle synthwave background pattern */
+  /* The body backdrop: grid lines and a soft glow from the top */
   .synthwave-bg {
     background:
-      /* Subtle grid lines */
-      linear-gradient(var(--theme-grid-color) 1px, transparent 1px),
-      linear-gradient(90deg, var(--theme-grid-color) 1px, transparent 1px),
-      /* Soft radial glow from center — gives depth */
-      radial-gradient(ellipse at 50% 0%, var(--theme-glow-color) 0%, transparent 60%),
-      /* Base color */
+      linear-gradient(var(--backdrop-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--backdrop-grid) 1px, transparent 1px),
+      radial-gradient(ellipse at 50% 0%, var(--backdrop-glow) 0%, transparent 60%),
       var(--color-gray-900);
     background-size: 60px 60px, 60px 60px, 100% 100%, 100% 100%;
     background-attachment: fixed;
@@ -234,7 +234,7 @@
 /* Fullscreen now-playing background */
 .fullscreen-np-bg {
   background:
-    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--color-neon-purple) 15%, transparent) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--color-primary) 12%, transparent) 0%, transparent 60%),
     var(--color-gray-900);
   animation: np-pulse 8s ease-in-out infinite alternate;
 }
@@ -244,96 +244,16 @@
   100% { background-size: 120% 120%; }
 }
 
-/* Album art neon glow */
+/* Album art glow */
 .album-art-glow {
   box-shadow:
-    0 0 30px color-mix(in srgb, var(--color-neon-pink) 30%, transparent),
-    0 0 60px color-mix(in srgb, var(--color-neon-purple) 20%, transparent);
+    0 0 30px color-mix(in srgb, var(--color-primary) 25%, transparent),
+    0 0 60px color-mix(in srgb, var(--color-interactive) 12%, transparent);
 }
 
 /* Now-playing highlight */
 [data-now-playing="true"] {
-  @apply bg-neon-cyan/10;
-}
-
-/* ===== Theme overrides ===== */
-
-[data-theme="reggae"] {
-  --color-neon-pink: #ff9900;
-  --color-neon-cyan: #00cc44;
-  --color-neon-purple: #ffcc00;
-  --color-laser-green: #00ff66;
-  --color-sunset-orange: #ff6600;
-
-  --theme-grid-color: rgba(0, 204, 68, 0.10);
-  --theme-glow-color: rgba(0, 204, 68, 0.18);
-
-  --font-display: "Righteous", ui-sans-serif, system-ui, sans-serif;
-}
-
-[data-theme="punk"] {
-  --color-neon-pink: #ff0033;
-  --color-neon-cyan: #ffffff;
-  --color-neon-purple: #ff0033;
-  --color-laser-green: #00ff00;
-  --color-sunset-orange: #ff4400;
-
-  --theme-grid-color: rgba(255, 0, 51, 0.08);
-  --theme-glow-color: rgba(255, 0, 51, 0.15);
-
-  --font-display: "Rubik Mono One", ui-sans-serif, system-ui, sans-serif;
-}
-
-[data-theme="jazz"] {
-  --color-neon-pink: #e8a040;
-  --color-neon-cyan: #d4a574;
-  --color-neon-purple: #c49060;
-  --color-laser-green: #90b870;
-  --color-sunset-orange: #d4783c;
-
-  --theme-grid-color: rgba(212, 165, 116, 0.08);
-  --theme-glow-color: rgba(212, 165, 116, 0.15);
-
-  --font-display: "Playfair Display", ui-serif, Georgia, serif;
-}
-
-[data-theme="light"] {
-  /* Invert gray scale: dark backgrounds → light */
-  --color-gray-900: #f8fafc;
-  --color-gray-800: #ffffff;
-  --color-gray-700: #e2e8f0;
-  --color-gray-600: #cbd5e1;
-  --color-gray-500: #64748b;
-  --color-gray-400: #475569;
-  --color-gray-300: #334155;
-  --color-gray-200: #1e293b;
-
-  /* Slate (navbar uses bg-slate-900) */
-  --color-slate-900: #ffffff;
-
-  /* Primary text: text-white → dark */
-  --color-white: #0f172a;
-
-  /* Accent colors */
-  --color-neon-pink: #2563eb;
-  --color-neon-cyan: #0ea5e9;
-  --color-neon-purple: #7c3aed;
-  --color-laser-green: #059669;
-  --color-sunset-orange: #ec4899;
-
-  /* Subtle background effects */
-  --theme-grid-color: rgba(37, 99, 235, 0.04);
-  --theme-glow-color: rgba(37, 99, 235, 0.06);
-
-  /* Font */
-  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
-}
-
-/* Restore white text inside dark overlays (screensaver, modals, video) */
-[data-theme="light"] :is([class*="bg-black"]) {
-  --color-white: #fff;
-  --color-gray-400: #9ca3af;
-  --color-gray-300: #d1d5db;
+  @apply bg-primary/10;
 }
 
 /* Modal dialog transitions */
@@ -370,17 +290,6 @@ dialog.modal[open]::backdrop {
   dialog.modal[open]::backdrop {
     background: rgba(0, 0, 0, 0);
   }
-}
-
-/* Restore white text on colored buttons */
-[data-theme="light"] :is(
-  [class*="bg-neon-pink"],
-  [class*="bg-neon-cyan"],
-  [class*="bg-red-"],
-  [class*="bg-green-"],
-  [class*="bg-sunset"]
-) {
-  --color-white: #fff;
 }
 
 /* ==================================================================

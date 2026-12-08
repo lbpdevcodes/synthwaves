@@ -47,16 +47,16 @@
             </span>
           <% end %>
           <%= render Button::Component.new(label: "Upload tracks", behavior: :navigation, link_url: new_track_upload_path(album_id: @album.id), style: :menu_item, turbo_frame: "modal") %>
-          <%= button_to "Export ZIP", downloads_path(downloadable_type: "Album", downloadable_id: @album.id), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-neon-cyan" %>
-          <%= button_to "Fetch cover", fetch_cover_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-neon-cyan" %>
+          <%= button_to "Export ZIP", downloads_path(downloadable_type: "Album", downloadable_id: @album.id), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-interactive" %>
+          <%= button_to "Fetch cover", fetch_cover_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-interactive" %>
           <% if @album.youtube_playlist_url.present? %>
-            <%= button_to "Refresh from YouTube", refresh_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-neon-cyan" %>
+            <%= button_to "Refresh from YouTube", refresh_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-interactive" %>
           <% end %>
           <% if @album.tracks.where.not(youtube_video_id: [nil, ""]).where.missing(:audio_file_attachment).any? %>
-            <%= button_to "Download Audio", download_audio_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-neon-cyan" %>
+            <%= button_to "Download Audio", download_audio_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-interactive" %>
           <% end %>
           <%= render Button::Component.new(label: "Edit", behavior: :navigation, link_url: edit_album_path(@album), style: :menu_item, turbo_frame: "modal") %>
-          <%= button_to "Delete", album_path(@album), method: :delete, class: "block w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-gray-700", data: { turbo_confirm: album_delete_confirmation(@album) } %>
+          <%= button_to "Delete", album_path(@album), method: :delete, class: "block w-full text-left px-4 py-2 text-sm text-red-300 hover:bg-gray-700", data: { turbo_confirm: album_delete_confirmation(@album) } %>
         <% end %>
       </div>
     </div>
@@ -64,12 +64,12 @@
   <turbo-frame id="album-tracks" data-turbo-action="advance">
     <form action="<%= album_path(@album) %>" method="get" data-controller="search" data-search-target="form" class="mb-4 flex items-center gap-3">
       <label for="sort" class="text-sm text-gray-400 font-medium">Sort by</label>
-      <select name="sort" id="sort" data-action="change->search#submit" class="text-sm rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 focus:outline-neon-cyan">
+      <select name="sort" id="sort" data-action="change->search#submit" class="text-sm rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 focus:outline-interactive">
         <% Track::ALBUM_SORT_OPTIONS.each do |value, label| %>
           <option value="<%= value %>" <%= "selected" if value == @sort %>><%= label %></option>
           <% end %>
         </select>
-        <select name="direction" id="direction" data-action="change->search#submit" class="text-sm rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 focus:outline-neon-cyan">
+        <select name="direction" id="direction" data-action="change->search#submit" class="text-sm rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 focus:outline-interactive">
           <option value="asc" <%= "selected" if @direction == "asc" %>>Ascending</option>
         <option value="desc" <%= "selected" if @direction == "desc" %>>Descending</option>
       </select>

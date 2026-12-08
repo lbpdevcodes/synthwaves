@@ -3,38 +3,32 @@ class SmartPlaylistService
     favorites: {
       name: "Favorites",
       description: "Every track you've marked as a favorite",
-      icon: "heart",
-      color: "neon-pink"
+      icon: "heart"
     },
     most_played: {
       name: "Most Played",
       description: "Your all-time most listened tracks",
-      icon: "fire",
-      color: "neon-pink"
+      icon: "fire"
     },
     recently_added: {
       name: "Recently Added",
       description: "Tracks added in the last 30 days",
-      icon: "sparkles",
-      color: "neon-cyan"
+      icon: "sparkles"
     },
     unplayed: {
       name: "Unplayed",
       description: "Tracks you haven't listened to yet",
-      icon: "question-mark",
-      color: "neon-purple"
+      icon: "question-mark"
     },
     heavy_rotation: {
       name: "Heavy Rotation",
       description: "Frequently played in the last 2 weeks",
-      icon: "refresh",
-      color: "laser-green"
+      icon: "refresh"
     },
     deep_cuts: {
       name: "Deep Cuts",
       description: "Tracks played only once or twice",
-      icon: "eye",
-      color: "amber-400"
+      icon: "eye"
     }
   }.freeze
 

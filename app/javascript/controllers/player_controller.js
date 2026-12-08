@@ -66,7 +66,7 @@ export default class extends Controller {
     // Reflect saved crossfade state on the button
     const savedCrossfade = parseInt(localStorage.getItem("crossfadeDuration") || "0")
     if (savedCrossfade > 0 && this.hasCrossfadeButtonTarget) {
-      this.crossfadeButtonTarget.classList.replace("text-gray-400", "text-neon-cyan")
+      this.crossfadeButtonTarget.classList.replace("text-gray-400", "text-primary")
     }
 
     // Close crossfade menu on outside click
@@ -558,9 +558,9 @@ export default class extends Controller {
     if (this.hasShuffleIconTarget) {
       if (this.shuffleEnabled) {
         this.shuffleIconTarget.classList.remove("text-gray-400")
-        this.shuffleIconTarget.classList.add("text-neon-cyan")
+        this.shuffleIconTarget.classList.add("text-primary")
       } else {
-        this.shuffleIconTarget.classList.remove("text-neon-cyan")
+        this.shuffleIconTarget.classList.remove("text-primary")
         this.shuffleIconTarget.classList.add("text-gray-400")
       }
     }
@@ -952,7 +952,7 @@ export default class extends Controller {
     localStorage.setItem("crossfadeDuration", duration.toString())
     if (this.hasCrossfadeMenuTarget) this.crossfadeMenuTarget.classList.add("hidden")
     if (this.hasCrossfadeButtonTarget) {
-      this.crossfadeButtonTarget.classList.toggle("text-neon-cyan", duration > 0)
+      this.crossfadeButtonTarget.classList.toggle("text-primary", duration > 0)
       this.crossfadeButtonTarget.classList.toggle("text-gray-400", duration === 0)
     }
     this._highlightActiveCrossfade()
@@ -963,7 +963,7 @@ export default class extends Controller {
     const current = parseInt(localStorage.getItem("crossfadeDuration") || "0")
     this.crossfadeMenuTarget.querySelectorAll("[data-duration]").forEach(btn => {
       const active = parseInt(btn.dataset.duration) === current
-      btn.classList.toggle("text-neon-cyan", active)
+      btn.classList.toggle("text-primary", active)
       btn.classList.toggle("text-gray-300", !active)
     })
   }
@@ -1086,11 +1086,11 @@ export default class extends Controller {
   _syncEqControls() {
     if (this.hasEqToggleTarget) {
       this.eqToggleTarget.textContent = this.eqEnabled ? "On" : "Off"
-      this.eqToggleTarget.classList.toggle("text-neon-cyan", this.eqEnabled)
+      this.eqToggleTarget.classList.toggle("text-primary", this.eqEnabled)
       this.eqToggleTarget.classList.toggle("text-gray-400", !this.eqEnabled)
     }
     if (this.hasEqButtonTarget) {
-      this.eqButtonTarget.classList.toggle("text-neon-cyan", this.eqEnabled)
+      this.eqButtonTarget.classList.toggle("text-primary", this.eqEnabled)
       this.eqButtonTarget.classList.toggle("text-gray-400", !this.eqEnabled)
     }
     if (this.hasEqMenuTarget) {

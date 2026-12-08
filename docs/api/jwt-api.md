@@ -111,7 +111,7 @@ curl https://your-server/api/v1/native/credentials \
 |-------|------|-------------|
 | `email` | string | User's email address (used as Subsonic username) |
 | `subsonic_password` | string | Password for Subsonic API authentication |
-| `theme` | string | User's selected theme (`synthwave`, `reggae`, `punk`, or `jazz`) |
+| `theme` | string | Always `synthwave`. The app has one palette; the field stays for app compatibility. |
 
 ---
 

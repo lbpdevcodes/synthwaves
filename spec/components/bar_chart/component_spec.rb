@@ -24,9 +24,9 @@ RSpec.describe BarChart::Component, type: :component do
     expect(html.at_css("h2").text.strip).to eq("Top Genres")
   end
 
-  it "fills the bars with the gradient it is given" do
-    html = render_inline(described_class.new(title: "Top Genres", counts: {"rock" => 4}, gradient: :plays))
-    expect(html.at_css("[style]")["class"]).to include("from-neon-pink", "to-neon-cyan")
+  it "fills the bars with the brand color" do
+    html = render_inline(described_class.new(title: "Top Genres", counts: {"rock" => 4}))
+    expect(html.at_css("[style]")["class"]).to include("bg-primary")
   end
 
   it "renders nothing, heading included, when there is nothing to count" do

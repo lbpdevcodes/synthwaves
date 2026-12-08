@@ -14,18 +14,13 @@ export default class extends Controller {
     this._bounceY = 100
     this._bounceDx = 2
     this._bounceDy = 1.5
-    this._readThemeColors()
+    this._readPaletteColors()
 
     this._resetTimer()
     this._inputHandler = () => this._onInput()
     document.addEventListener("mousemove", this._inputHandler)
     document.addEventListener("keydown", this._inputHandler)
     document.addEventListener("touchstart", this._inputHandler)
-
-    this._themeObserver = new MutationObserver(() => this._readThemeColors())
-    this._themeObserver.observe(document.documentElement, {
-      attributes: true, attributeFilter: ["data-theme"]
-    })
   }
 
   disconnect() {
@@ -34,13 +29,12 @@ export default class extends Controller {
     document.removeEventListener("mousemove", this._inputHandler)
     document.removeEventListener("keydown", this._inputHandler)
     document.removeEventListener("touchstart", this._inputHandler)
-    if (this._themeObserver) this._themeObserver.disconnect()
   }
 
-  _readThemeColors() {
+  _readPaletteColors() {
     const s = getComputedStyle(document.documentElement)
-    this._colorPrimary = s.getPropertyValue("--color-neon-cyan").trim() || "#00f0ff"
-    this._colorAccent = s.getPropertyValue("--color-neon-pink").trim() || "#ff2d95"
+    this._colorPrimary = s.getPropertyValue("--color-interactive").trim() || "#3ee6d4"
+    this._colorAccent = s.getPropertyValue("--color-primary").trim() || "#ff77c8"
   }
 
   _resetTimer() {

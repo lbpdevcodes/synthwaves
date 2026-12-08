@@ -1,4 +1,4 @@
-<nav class="relative bg-slate-900 backdrop-blur-sm border-b border-neon-cyan/20 z-40">
+<nav class="relative bg-gray-900 backdrop-blur-sm border-b border-gray-800 z-40">
   <div class="container mx-auto py-3 px-2 md:px-0">
     <div class="flex items-center justify-between">
       <!-- Left side: App name + nav -->
@@ -22,7 +22,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
             <input type="text" placeholder="Search..."
-                   class="w-48 lg:w-64 pl-8 pr-3 py-1.5 text-sm rounded-lg border border-gray-700 bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-neon-cyan focus:border-transparent placeholder-gray-500"
+                   class="w-48 lg:w-64 pl-8 pr-3 py-1.5 text-sm rounded-lg border border-gray-700 bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-interactive focus:border-transparent placeholder-gray-500"
                    data-global-search-target="input"
                    data-action="input->global-search#search keydown->global-search#keydown">
           </div>
@@ -36,7 +36,7 @@
       <% if authenticated? %>
         <%= render Dropdown::Component.new(position: :right) do |dropdown| %>
           <% dropdown.with_trigger do %>
-            <span class="flex items-center gap-2 text-sm font-medium text-white hover:text-neon-cyan">
+            <span class="flex items-center gap-2 text-sm font-medium text-white hover:text-interactive">
               <span class="max-w-[120px] sm:max-w-none truncate"><%= Current.user.name || Current.user.email_address %></span>
               <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
@@ -56,7 +56,7 @@
             <%= render Button::Component.new(label: "Maintenance", behavior: :navigation, link_url: "/admin/maintenance_tasks", style: :menu_item) %>
           <% end %>
           <div class="border-t border-gray-700 my-1"></div>
-          <%= button_to "Sign Out", session_path, method: :delete, class: "w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-gray-700" %>
+          <%= button_to "Sign Out", session_path, method: :delete, class: "w-full text-left px-4 py-2 text-sm text-red-300 hover:bg-gray-700" %>
         <% end %>
       <% else %>
         <div class="flex items-center space-x-1">

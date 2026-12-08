@@ -3,21 +3,15 @@ module BarChart
   # count's share of the largest. Draws nothing, title included, when there
   # is nothing to count.
   class Component < ViewComponent::Base
-    GRADIENTS = {
-      library: "from-neon-purple to-laser-green",
-      plays: "from-neon-pink to-neon-cyan"
-    }.freeze
-
     HEADINGS = {
       h2: "text-lg font-semibold text-white mb-3",
       h3: "text-base font-semibold text-white mb-2"
     }.freeze
 
     # counts: {"rock" => 4, "jazz" => 1}, drawn in the order given.
-    def initialize(title:, counts:, gradient: :library, heading: :h3)
+    def initialize(title:, counts:, heading: :h3)
       @title = title
       @counts = counts
-      @gradient = gradient
       @heading = heading
     end
 
@@ -25,11 +19,9 @@ module BarChart
 
     private
 
-    attr_reader :title, :counts, :gradient, :heading
+    attr_reader :title, :counts, :heading
 
     def title_tag = content_tag(heading, title, class: HEADINGS.fetch(heading))
-
-    def bar_classes = "h-full bg-gradient-to-r #{GRADIENTS.fetch(gradient)} rounded-full transition-all"
 
     def bar_style(count) = "width: #{(count / largest * 100).round}%"
 

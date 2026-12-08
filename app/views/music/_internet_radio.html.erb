@@ -16,7 +16,7 @@
         <h2 class="text-sm font-medium text-gray-400 mb-3">Add Station by URL</h2>
         <%= form_with url: import_url_internet_radio_stations_path, method: :post, class: "flex flex-col sm:flex-row gap-3" do |f| %>
           <input type="url" name="url" placeholder="Station website URL (e.g. https://big1059.iheart.com/)" value="<%= params[:url] %>"
-                 class="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-700 bg-gray-900 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-neon-cyan">
+                 class="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-700 bg-gray-900 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-interactive">
           <%= render Button::Component.new(label: "Add Station", type: "submit") %>
         <% end %>
       </div>
@@ -25,9 +25,9 @@
         <h2 class="text-sm font-medium text-gray-400 mb-3">Browse Radio Directory</h2>
         <%= form_with url: import_internet_radio_stations_path, method: :post, class: "flex flex-col sm:flex-row gap-3" do |f| %>
           <input type="text" name="country_code" placeholder="Country code (e.g. US)" value="<%= params[:country_code] %>"
-                 class="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-700 bg-gray-900 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-neon-cyan">
+                 class="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-700 bg-gray-900 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-interactive">
           <input type="text" name="tag" placeholder="Tag (e.g. rock)" value="<%= params[:tag] %>"
-                 class="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-700 bg-gray-900 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-neon-cyan">
+                 class="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-700 bg-gray-900 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-interactive">
           <%= render Button::Component.new(label: "Import", style: :secondary, type: "submit") %>
         <% end %>
       </div>
@@ -35,26 +35,26 @@
   <% end %>
 
   <% c.with_filters do %>
-    <select name="country" data-action="change->search#submit" class="text-sm rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 focus:outline-neon-cyan">
+    <select name="country" data-action="change->search#submit" class="text-sm rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 focus:outline-interactive">
       <option value="">All Countries</option>
       <% @countries.each do |code| %>
         <option value="<%= code %>" <%= "selected" if params[:country] == code %>><%= code %></option>
       <% end %>
     </select>
-    <select name="category" data-action="change->search#submit" class="text-sm rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 focus:outline-neon-cyan">
+    <select name="category" data-action="change->search#submit" class="text-sm rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 focus:outline-interactive">
       <option value="">All Categories</option>
       <% @categories.each do |cat| %>
         <option value="<%= cat.slug %>" <%= "selected" if params[:category] == cat.slug %>><%= cat.name %></option>
       <% end %>
     </select>
-    <select name="sort" data-action="change->search#submit" class="text-sm rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 focus:outline-neon-cyan">
+    <select name="sort" data-action="change->search#submit" class="text-sm rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 focus:outline-interactive">
       <option value="name" <%= "selected" if params[:sort] == "name" %>>Name</option>
       <option value="popular" <%= "selected" if params[:sort] == "popular" %>>Popular</option>
     </select>
     <label class="flex items-center gap-2 px-3 py-2 text-sm text-white cursor-pointer">
       <input type="checkbox" name="favorites" value="1" <%= "checked" if params[:favorites] == "1" %>
              data-action="change->search#submit"
-             class="rounded border-gray-600 bg-gray-900 text-neon-cyan focus:ring-neon-cyan">
+             class="rounded border-gray-600 bg-gray-900 accent-primary focus:ring-interactive">
       Favorites
     </label>
   <% end %>
@@ -93,7 +93,7 @@
                   data-song-row-stream-url-value="<%= station.needs_proxy? ? internet_radio_station_stream_path(station) : station.stream_url %>"
                   data-song-row-is-live-value="true"
                   data-action="click->song-row#play">
-            <div class="w-14 h-14 rounded-full bg-neon-pink text-white flex items-center justify-center opacity-0 group-hover:opacity-100 coarse:opacity-100 transition-opacity shadow-lg">
+            <div class="w-14 h-14 rounded-full bg-primary text-gray-900 flex items-center justify-center opacity-0 group-hover:opacity-100 coarse:opacity-100 transition-opacity shadow-lg">
               <svg class="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
             </div>
           </button>
@@ -101,7 +101,7 @@
         <div class="p-4 collection-card-body">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0 flex-1">
-              <%= link_to station.name, internet_radio_station_path(station), class: "font-medium text-white truncate block hover:text-neon-cyan transition-colors", data: { turbo_frame: "_top" } %>
+              <%= link_to station.name, internet_radio_station_path(station), class: "font-medium text-white truncate block hover:text-interactive transition-colors", data: { turbo_frame: "_top" } %>
               <div class="flex items-center gap-2 mt-1">
                 <% if station.country_code.present? %>
                   <span class="text-xs text-gray-400"><%= station.country_code %></span>

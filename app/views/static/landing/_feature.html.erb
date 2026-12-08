@@ -1,0 +1,10 @@
+<%# One feature: a line icon, a title and one sentence. paths: the icon's SVG path data, 24px grid. %>
+<div class="border-t border-gray-700 pt-6">
+  <svg class="w-7 h-7 text-primary" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+    <% paths.each do |path_data| %>
+      <path stroke-linecap="round" stroke-linejoin="round" d="<%= path_data %>"/>
+    <% end %>
+  </svg>
+  <h3 class="mt-4 text-lg md:text-xl font-semibold text-white"><%= title %></h3>
+  <p class="mt-2 text-gray-400 leading-relaxed"><%= body %></p>
+</div>

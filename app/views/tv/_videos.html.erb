@@ -19,18 +19,18 @@
       <% VideosHelper::VIDEO_TYPE_FILTERS.each do |value, label| %>
         <label class="cursor-pointer">
           <%= radio_button_tag :type, value, @filter.type.to_s == value, class: "sr-only peer", data: { action: "change->search#submit" } %>
-          <span class="block px-3 py-2 text-sm text-gray-300 hover:text-white peer-checked:bg-neon-cyan peer-checked:text-gray-900 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-white"><%= label %></span>
+          <span class="block px-3 py-2 text-sm text-gray-300 hover:text-gray-100 peer-checked:bg-primary peer-checked:text-gray-900 peer-checked:hover:text-gray-900 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-white"><%= label %></span>
         </label>
       <% end %>
     </fieldset>
     <label class="cursor-pointer rounded-lg border border-gray-600 overflow-hidden">
       <%= check_box_tag :animated, "1", @filter.animated?, class: "sr-only peer", data: { action: "change->search#submit" } %>
-      <span class="block px-3 py-2 text-sm text-gray-300 hover:text-white peer-checked:bg-neon-cyan peer-checked:text-gray-900 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-white">Animated</span>
+      <span class="block px-3 py-2 text-sm text-gray-300 hover:text-gray-100 peer-checked:bg-primary peer-checked:text-gray-900 peer-checked:hover:text-gray-900 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-white">Animated</span>
     </label>
     <% if @genres.any? %>
       <%= select_tag :genre, options_for_select(@genres.map { |genre| [genre.titleize, genre] }, @filter.genre),
             include_blank: "All Genres", "aria-label": "Genre", data: { action: "change->search#submit" },
-            class: "text-sm rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 focus:outline-neon-cyan" %>
+            class: "text-sm rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 focus:outline-interactive" %>
     <% end %>
   <% end %>
 
@@ -45,8 +45,8 @@
       <% else %>
         <p class="text-lg mb-2">No videos yet</p>
         <p>
-          <%= link_to "Upload a video", new_video_path, class: "text-neon-cyan hover:underline", data: { turbo_frame: "_top" } %>,
-          or <%= link_to "create a collection", new_folder_path, class: "text-neon-cyan hover:underline", data: { turbo_frame: "modal" } %> for a series.
+          <%= link_to "Upload a video", new_video_path, class: "text-interactive hover:underline", data: { turbo_frame: "_top" } %>,
+          or <%= link_to "create a collection", new_folder_path, class: "text-interactive hover:underline", data: { turbo_frame: "modal" } %> for a series.
         </p>
       <% end %>
     </div>

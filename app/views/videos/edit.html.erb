@@ -14,33 +14,33 @@
 
     <div>
       <%= f.label :title, class: "block text-sm font-medium text-gray-400 mb-1" %>
-      <%= f.text_field :title, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-neon-cyan px-3 py-2 text-sm border" %>
+      <%= f.text_field :title, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
     </div>
 
     <div>
       <%= f.label :description, class: "block text-sm font-medium text-gray-400 mb-1" %>
-      <%= f.text_area :description, rows: 3, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-neon-cyan px-3 py-2 text-sm border" %>
+      <%= f.text_area :description, rows: 3, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
     </div>
 
     <div class="grid grid-cols-2 gap-3">
       <div>
         <%= f.label :video_type, "Type", class: "block text-sm font-medium text-gray-400 mb-1" %>
-        <%= f.select :video_type, video_type_options, { include_blank: "Other" }, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-neon-cyan px-3 py-2 text-sm border" %>
+        <%= f.select :video_type, video_type_options, { include_blank: "Other" }, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
       </div>
       <div>
         <%= f.label :year, class: "block text-sm font-medium text-gray-400 mb-1" %>
-        <%= f.number_field :year, min: 1888, max: Date.current.year + 5, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-neon-cyan px-3 py-2 text-sm border" %>
+        <%= f.number_field :year, min: 1888, max: Date.current.year + 5, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
       </div>
     </div>
 
     <div>
       <%= f.label :genre_names, "Genres", class: "block text-sm font-medium text-gray-400 mb-1" %>
-      <%= f.text_field :genre_names, value: @video.genre_names.join(", "), placeholder: "action, comedy", class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-neon-cyan px-3 py-2 text-sm border" %>
+      <%= f.text_field :genre_names, value: @video.genre_names.join(", "), placeholder: "action, comedy", class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
       <p class="mt-1 text-xs text-gray-500">Separate genres with commas.</p>
     </div>
 
     <label class="flex items-center gap-3 cursor-pointer">
-      <%= f.check_box :animated, class: "rounded border-gray-600 bg-gray-900 text-neon-pink focus:ring-neon-cyan" %>
+      <%= f.check_box :animated, class: "rounded border-gray-600 bg-gray-900 accent-primary focus:ring-interactive" %>
       <span class="text-sm text-white">Animated</span>
     </label>
 
@@ -57,23 +57,23 @@
 
     <div>
       <%= f.label :folder_id, "Collection", class: "block text-sm font-medium text-gray-400 mb-1" %>
-      <%= f.select :folder_id, folder_select_options, { include_blank: "(No collection)" }, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-neon-cyan px-3 py-2 text-sm border" %>
+      <%= f.select :folder_id, folder_select_options, { include_blank: "(No collection)" }, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
     </div>
 
     <div class="grid grid-cols-2 gap-3">
       <div>
         <%= f.label :season_number, "Season", class: "block text-sm font-medium text-gray-400 mb-1" %>
-        <%= f.number_field :season_number, min: 0, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-neon-cyan px-3 py-2 text-sm border" %>
+        <%= f.number_field :season_number, min: 0, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
       </div>
       <div>
         <%= f.label :episode_number, "Episode", class: "block text-sm font-medium text-gray-400 mb-1" %>
-        <%= f.number_field :episode_number, min: 0, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-neon-cyan px-3 py-2 text-sm border" %>
+        <%= f.number_field :episode_number, min: 0, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
       </div>
       <p class="col-span-2 -mt-1 text-xs text-gray-500">A collection lists its videos in season and episode order.</p>
     </div>
 
     <div>
-      <%= f.submit "Save", class: "px-4 py-2 bg-neon-pink text-white rounded-lg hover:shadow-neon-pink cursor-pointer" %>
+      <%= f.submit "Save", class: "px-4 py-2 bg-primary text-gray-900 rounded-lg hover:glow-primary cursor-pointer" %>
       <%= render Button::Component.new(label: "Cancel", behavior: :navigation, link_url: video_path(@video), style: :ghost) %>
     </div>
   <% end %>
@@ -106,9 +106,9 @@
       </div>
       <div>
         <%= f.label :label, "Label (optional)", class: "block text-sm font-medium text-gray-400 mb-1" %>
-        <%= f.text_field :label, placeholder: "Read from the file name, e.g. English (SDH)", class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-neon-cyan px-3 py-2 text-sm border" %>
+        <%= f.text_field :label, placeholder: "Read from the file name, e.g. English (SDH)", class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
       </div>
-      <%= f.submit "Add subtitles", class: "px-4 py-2 bg-neon-cyan text-gray-900 rounded-lg cursor-pointer" %>
+      <%= f.submit "Add subtitles", class: "px-4 py-2 bg-interactive text-gray-900 rounded-lg cursor-pointer" %>
     <% end %>
   </section>
 </div>
