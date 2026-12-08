@@ -19,11 +19,12 @@ RSpec.describe Logo::Component, type: :component do
     end
   end
 
-  describe "gradient classes" do
-    it "paints the wordmark in the sunset, the brand's one gradient" do
+  describe "wordmark color" do
+    it "sets the wordmark in ink, which reads on every light ground" do
       html = render_component
       text_span = html.at_css(".font-display")
-      expect(text_span["class"]).to include("text-sunset")
+      expect(text_span["class"]).to include("text-ink")
+      expect(text_span["class"]).not_to include("text-sunset")
     end
   end
 

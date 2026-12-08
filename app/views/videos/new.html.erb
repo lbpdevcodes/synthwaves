@@ -3,8 +3,8 @@
 
   <%= form_with url: videos_path, method: :post, multipart: true, class: "space-y-4" do |f| %>
     <% if @video.errors.any? %>
-      <div class="bg-red-900/20 border border-red-800 rounded-lg p-4">
-        <ul class="text-sm text-red-400">
+      <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+        <ul class="text-sm text-red-700">
           <% @video.errors.full_messages.each do |msg| %>
             <li><%= msg %></li>
           <% end %>
@@ -13,26 +13,26 @@
     <% end %>
 
     <div>
-      <label class="block text-sm font-medium text-gray-400 mb-1">Video File</label>
+      <label class="block text-sm font-medium text-muted mb-1">Video File</label>
       <input type="file" name="video_file" accept="video/*,.mkv" required
-             class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-interactive/10 file:text-interactive hover:file:bg-interactive/20">
-      <p class="mt-1 text-sm text-gray-400">MP4, MKV, WebM, or other video formats. Non-MP4 formats will be converted automatically.</p>
+             class="block w-full text-sm text-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-interactive/10 file:text-interactive hover:file:bg-interactive/20">
+      <p class="mt-1 text-sm text-muted">MP4, MKV, WebM, or other video formats. Non-MP4 formats will be converted automatically.</p>
     </div>
 
     <div>
-      <label class="block text-sm font-medium text-gray-400 mb-1">Title <span class="text-gray-400">(optional)</span></label>
+      <label class="block text-sm font-medium text-muted mb-1">Title <span class="text-muted">(optional)</span></label>
       <input type="text" name="title" placeholder="Extracted from filename if blank"
-             class="w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border">
+             class="w-full rounded-lg bg-surface border-line text-ink focus:outline-interactive px-3 py-2 text-sm border">
     </div>
 
     <div>
-      <label class="block text-sm font-medium text-gray-400 mb-1">Description <span class="text-gray-400">(optional)</span></label>
+      <label class="block text-sm font-medium text-muted mb-1">Description <span class="text-muted">(optional)</span></label>
       <textarea name="description" rows="3" placeholder="Add a description..."
-                class="w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border"></textarea>
+                class="w-full rounded-lg bg-surface border-line text-ink focus:outline-interactive px-3 py-2 text-sm border"></textarea>
     </div>
 
     <div>
-      <%= f.submit "Upload", class: "px-4 py-2 bg-primary text-gray-900 rounded-lg hover:glow-primary cursor-pointer" %>
+      <%= f.submit "Upload", class: "px-4 py-2 bg-primary text-ink rounded-lg cursor-pointer" %>
     </div>
   <% end %>
 </div>

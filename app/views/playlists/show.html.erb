@@ -11,7 +11,7 @@
   <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0 mb-6">
     <div>
       <h1 class="text-3xl font-bold font-display"><%= @playlist.name %></h1>
-      <p class="text-sm text-gray-400 mt-1"><%= pluralize(@total_track_count, "track") %> · <%= format_duration(@total_duration) %></p>
+      <p class="text-sm text-muted mt-1"><%= pluralize(@total_track_count, "track") %> · <%= format_duration(@total_duration) %></p>
     </div>
     <div class="flex flex-wrap gap-2" data-controller="clipboard" data-clipboard-content-value="<%= playlist_tracks_as_text(@playlist.playlist_tracks.includes(track: [:artist]).order(:position)) %>">
       <%= render Button::Component.new(data: { action: "play-all#playAll" }, extra_classes: "gap-1") do %>
@@ -19,34 +19,34 @@
         Play All
       <% end %>
       <%= button_to shuffle_playlist_path(@playlist), form_class: "contents", title: "Save the tracks in a new random order",
-            class: "inline-flex items-center justify-center gap-1 px-4 py-2 text-sm font-medium text-white bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors" do %>
+            class: "inline-flex items-center justify-center gap-1 px-4 py-2 text-sm font-medium text-ink bg-raised hover:bg-raised-strong rounded-lg transition-colors" do %>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 4l3 3-3 3M18 20l3-3-3-3M2 7h6.5c2 0 3.5 2 5 5s3 5 5 5H21M2 17h6.5c2 0 3.5-2 5-5s3-5 5-5H21"/></svg>
         Shuffle
       <% end %>
       <%= render "playlists/merge_menu", playlist: @playlist %>
       <%= render Dropdown::Component.new(position: :right, width: "w-52") do |dropdown| %>
         <% dropdown.with_trigger do %>
-          <span class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors">
+          <span class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-ink bg-raised hover:bg-raised-strong rounded-lg transition-colors">
             More
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4z"/></svg>
           </span>
         <% end %>
         <%= render Button::Component.new(label: "Rename", behavior: :navigation, link_url: edit_playlist_path(@playlist), style: :menu_item, turbo_frame: "modal") %>
         <%= render Button::Component.new(label: "Copy track list", style: :menu_item, data: { clipboard_target: "button", action: "clipboard#copy" }) %>
-        <%= button_to "Download", downloads_path(downloadable_type: "Playlist", downloadable_id: @playlist.id), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-interactive" %>
-        <%= button_to "Delete", playlist_path(@playlist), method: :delete, data: { turbo_confirm: playlist_delete_confirmation(@playlist) }, class: "block w-full text-left px-4 py-2 text-sm text-red-300 hover:bg-gray-700" %>
+        <%= button_to "Download", downloads_path(downloadable_type: "Playlist", downloadable_id: @playlist.id), class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
+        <%= button_to "Delete", playlist_path(@playlist), method: :delete, data: { turbo_confirm: playlist_delete_confirmation(@playlist) }, class: "block w-full text-left px-4 py-2 text-sm text-red-700 hover:bg-raised" %>
       <% end %>
     </div>
   </div>
   <turbo-frame id="playlist-tracks" data-turbo-action="advance">
     <form action="<%= playlist_path(@playlist) %>" method="get" data-controller="search" data-search-target="form" class="mb-4">
       <input type="text" name="q" value="<%= @query %>" placeholder="Search tracks..."
-             class="w-full rounded-lg bg-gray-800 border-gray-700 text-white text-lg px-4 py-3 focus:outline-interactive"
+             class="w-full rounded-lg bg-surface border-line text-ink text-lg px-4 py-3 focus:outline-interactive"
              data-search-target="input" data-action="input->search#submit">
     </form>
     <% if @playlist_tracks.any? %>
       <% reorderable = @query.blank? %>
-      <div class="bg-gray-800 rounded-lg border border-gray-700" <%= tag.attributes(data: {controller: ("sortable" if reorderable)}) %>>
+      <div class="bg-surface rounded-lg border border-line" <%= tag.attributes(data: {controller: ("sortable" if reorderable)}) %>>
         <% @playlist_tracks.each do |pt| %>
           <%= render TrackRow::Component.new(track: pt.track, number: pt.position, link_title: true, link_subtitle: true,
                 row_data: reorderable ? {sortable_url: playlist_track_path(@playlist, pt), position: pt.position} : {}) do |c| %>
@@ -59,7 +59,7 @@
               <%= render TrackActions::Component.new(track: pt.track, favorited: @favorited_track_ids.include?(pt.track.id)) %>
               <%= button_to playlist_track_path(@playlist, pt),
                     method: :delete,
-                    class: "text-gray-400 hover:text-red-600 coarse:p-2.5",
+                    class: "text-muted hover:text-red-700 coarse:p-2.5",
                     title: "Remove from playlist" do %>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
               <% end %>
@@ -73,7 +73,7 @@
         </div>
       <% end %>
     <% else %>
-      <p class="text-gray-400 py-8 text-center">No tracks found<%= " for \"#{@query}\"" if @query.present? %>.</p>
+      <p class="text-muted py-8 text-center">No tracks found<%= " for \"#{@query}\"" if @query.present? %>.</p>
     <% end %>
   </turbo-frame>
 </div>

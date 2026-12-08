@@ -102,27 +102,30 @@ Four authentication layers:
 
 ## Design System
 
-The whole app wears one palette, Vice City in pastel ("Pastel Miami"). There are no themes to switch. The tokens live in `@theme` in `app/assets/tailwind/application.css`, and each color has one job:
+The whole app wears one bright palette, Vice City in daylight: sky blue, flamingo pink and ocean blue, with no dark sections. There are no themes to switch. The tokens live in `@theme` in `app/assets/tailwind/application.css`. There is no `gray-*` in `app/`. Each neutral has a named job instead:
 
 | Token | Hex | Job |
 | --- | --- | --- |
-| `gray-900` | `#1a1033` | night: the page background |
-| `gray-800` | `#251845` | surfaces: navbar, cards, player, inputs |
-| `gray-700` / `600` | `#3a2b66` / `#514283` | lines and hover surfaces |
-| `gray-400` / `300` | `#b3a6d6` / `#d6cdee` | secondary copy |
-| `white` | `#fbf4ff` | headings and body copy |
-| `primary` | `#ff77c8` | where you are and the main action: primary buttons, the selected tab, now playing, checkbox and range fills |
-| `interactive` | `#3ee6d4` | what you can act on: links, hover, focus rings, progress |
-| `success` / `warning` | `#5fe3a8` / `#ffb26b` | success and warning messages only |
-| `red-*` | Tailwind's | errors and danger only |
-| `text-sunset` / `bg-sunset-gradient` | `#ffb26b` → `#ff77c8` | the logo, the landing headline and the gradient Button, nowhere else |
+| `ink` | `#0f2341` | headings, body copy, and the label on any light fill |
+| `muted` / `faint` | `#4a5a78` / `#5e6b87` | secondary copy / placeholders and disabled text |
+| `surface` | `#ffffff` | navbar, cards, player, inputs, modals |
+| `canvas` | `#fff7f9` | landing sections; the solid color under the app's wash |
+| `raised` / `raised-strong` | `#eef4fb` / `#e1ebf6` | wells, secondary buttons, chips, row hover / hover on raised |
+| `line` / `line-strong` | `#dce6f2` / `#7d8caa` | borders and dividers / input and control outlines (3:1) |
+| `primary` / `primary-hover` | `#f195ac` / `#ea7a97` | the main action as a fill: primary buttons, play buttons, the now-playing tint. Its label is `ink`. |
+| `primary-strong` | `#c8336a` | where you are, as a mark or text: the selected tab, checkbox and range fills, the favorite star, stat figures, chart bars |
+| `interactive` | `#0266c8` | what you can act on: links, hover, focus rings, progress. As a fill its label is white. |
+| `success` / `warning` | `#147a55` / `#a8551a` | success and warning messages only |
+| `red-700` (Tailwind's) | | errors and danger only; a danger fill is `bg-red-700 text-white` |
+| `sky` `flamingo` `blush` `lavender` `ocean` | `#00a8ff` `#f195ac` `#f4afc2` `#b28bc0` `#0266c8` | decoration fills only: the hero sky, the stripes, icon tiles. Their label is `ink`, except on `ocean` (white). Only `ocean` is ever text, and only on white. |
 
-- Copy is `white` or `gray-300`/`gray-400`, never an accent, and never split into several colors.
-- A label on a pastel fill (`bg-primary`, `bg-success`, `bg-warning`, `bg-interactive`, the sunset) is `text-gray-900`. White on them reads under 4.5:1.
-- `glow-primary`, `glow-interactive`, `text-sunset` and the other custom utilities are `@utility` blocks, so they take variants (`hover:glow-primary`). A class in `@layer utilities` does not.
-- `spec/design_system/palette_spec.rb` holds the rules over `app/`: no retired names (`neon-*`, `laser-green`, `sunset-orange`, `slate-*`, `data-theme`), no raw Tailwind hues (`text-pink-400`), no white label on a pastel fill, and `text-sunset` only in its three homes.
-- `BrandHelper` gives the layouts and the PWA manifest the font stylesheet (`brand_font_url`: Orbitron for display, Inter for text) and the browser chrome color (`brand_meta_color`).
-- The iOS and Mac apps still read `theme` from the API, so `User::API_THEME` answers `"synthwave"` everywhere. The `users.theme` column stays, ignored by Active Record, until the apps stop asking.
+- Copy is `ink`, `muted` or `faint`, never an accent, and never split into several colors.
+- White text sits only on `interactive`/`ocean`, `red-700` and media (video, black scrims). Everything else takes `ink`.
+- Three `@utility` backgrounds: `sky-wash` (the app body's fixed sky-to-blush wash), `sky-hero` (the landing hero, fullscreen now playing and the screensaver) and `art-lift` (an ocean-tinted shadow under album art and the landing postcard). Under `sky-hero`, `--color-interactive` is ink, because ocean reads 2.2:1 on the sky and a focus ring needs 3:1. Muted copy fails on the sky too, so text there is `ink` or sits on a white card.
+- The video stage stays black, as video players do.
+- `spec/design_system/palette_spec.rb` holds the rules over `app/`: no `gray-*`, no night devices (`glow-*`, `text-sunset`, `scanlines` and the rest), no retired names (`neon-*`, `slate-*`, `data-theme`), no raw Tailwind hues (`bg-sky-500`), no palette name as text, no white label on a light fill, and no ink label on a dark one.
+- `BrandHelper` gives the layouts and the PWA manifest the font stylesheet (`brand_font_url`: Big Shoulders Display for display, Inter for text) and the browser chrome color (`brand_meta_color`, `#E8F6FF`, the top of the wash).
+- The iOS and Mac apps still read `theme` from the API, so `User::API_THEME` answers `"synthwave"` everywhere. The `users.theme` column stays, ignored by Active Record, until the apps stop asking. Their native chrome is still dark (card SYN-94).
 
 ## Key Patterns
 

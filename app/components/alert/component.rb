@@ -1,19 +1,19 @@
 module Alert
   class Component < ViewComponent::Base
     VARIANT_CLASSES = {
-      notice: "text-gray-100 bg-gray-800 border-interactive/40",
-      alert: "text-red-400 bg-red-500/10 border-red-500/20",
+      notice: "text-ink bg-surface border-interactive/40",
+      alert: "text-red-700 bg-red-50 border-red-200",
       success: "text-success bg-success/10 border-success/20",
       warning: "text-warning bg-warning/10 border-warning/20",
-      info: "text-gray-100 bg-gray-800 border-interactive/40"
+      info: "text-ink bg-surface border-interactive/40"
     }.freeze
 
     DISMISS_CLASSES = {
-      notice: "text-gray-400 hover:text-white",
-      alert: "text-red-400/60 hover:text-red-400",
+      notice: "text-muted hover:text-ink",
+      alert: "text-red-700 hover:text-red-700",
       success: "text-success/60 hover:text-success",
       warning: "text-warning/60 hover:text-warning",
-      info: "text-gray-400 hover:text-white"
+      info: "text-muted hover:text-ink"
     }.freeze
 
     ICONS = {

@@ -21,7 +21,7 @@ module FolderMenu
     end
 
     def item_classes
-      "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-interactive truncate"
+      "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive truncate"
     end
   end
 end

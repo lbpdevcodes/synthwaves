@@ -1,141 +1,89 @@
 @import "tailwindcss";
 
-/* One palette, Pastel Miami, and each color has one job (CLAUDE.md, Theming).
-   Copy is white or gray; an accent never colors a sentence. */
+/* One palette, Vice City in daylight, and each color has one job (CLAUDE.md,
+   Design System). Neutrals are named for their job, the five palette colors
+   are fills and never copy, and Tailwind's own neutrals stay unused
+   (spec/design_system/palette_spec.rb). */
 @theme {
-  /* Night neutrals: Tailwind's gray scale, tinted toward the hero art's violet,
-     so every bg-gray-* and text-gray-* in the app lands on the palette. */
-  --color-gray-50: #faf8fd;
-  --color-gray-100: #f4f0fb;
-  --color-gray-200: #e9e3f7;
-  --color-gray-300: #d6cdee;  /* secondary copy */
-  --color-gray-400: #b3a6d6;  /* muted copy */
-  --color-gray-500: #8577b3;  /* placeholder, disabled */
-  --color-gray-600: #514283;  /* strong line, hover surface */
-  --color-gray-700: #3a2b66;  /* line: borders, dividers */
-  --color-gray-800: #251845;  /* surface: navbar, cards, player, inputs */
-  --color-gray-900: #1a1033;  /* night: page background */
-  --color-gray-950: #110a24;  /* overlays, deepest wells */
-  --color-white: #fbf4ff;     /* headings and copy */
+  /* Neutrals */
+  --color-ink: #0f2341;           /* headings, body copy, labels on light fills */
+  --color-muted: #4a5a78;         /* secondary copy */
+  --color-faint: #5e6b87;         /* placeholders, disabled */
+  --color-surface: #ffffff;       /* navbar, cards, player, inputs, modals */
+  --color-canvas: #fff7f9;        /* the landing page; under the app's wash */
+  --color-raised: #eef4fb;        /* wells, secondary buttons, chips, row hover */
+  --color-raised-strong: #e1ebf6; /* hover on raised */
+  --color-line: #dce6f2;          /* borders, dividers */
+  --color-line-strong: #7d8caa;   /* input and control outlines, 3:1 on white */
+
+  /* The palette: fills only. Labels on them are ink, except on ocean (white). */
+  --color-sky: #00a8ff;
+  --color-ocean: #0266c8;
+  --color-flamingo: #f195ac;
+  --color-blush: #f4afc2;
+  --color-lavender: #b28bc0;
 
   /* Roles */
-  --color-primary: #ff77c8;     /* where you are and the main action: primary buttons,
-                                   selected tabs and toggles, now playing, play buttons.
-                                   Labels on it are gray-900; white reads under 4.5:1. */
-  --color-interactive: #3ee6d4; /* what you can act on: links, hover, focus, progress */
-  --color-success: #5fe3a8;     /* it worked */
-  --color-warning: #ffb26b;     /* pending, needs a look */
-  /* Errors and destructive actions use Tailwind's red-*. */
+  --color-primary: #f195ac;        /* the main action, play buttons, now playing,
+                                      a selected chip. Its label is ink. */
+  --color-primary-hover: #ea7a97;  /* hover on primary; ink still reads 5.8:1 */
+  --color-primary-strong: #c8336a; /* where you are, as a mark or as text: tab
+                                      underlines, checkbox fills, stat figures */
+  --color-interactive: #0266c8;    /* links, hover, focus, progress. As a fill,
+                                      its label is white. */
+  --color-success: #147a55;        /* it worked */
+  --color-warning: #a8551a;        /* pending, needs a look */
+  /* Errors and destructive actions use Tailwind's red-700. */
 
-  --font-display: "Orbitron", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Big Shoulders Display", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
-}
-
-:root {
-  /* The sunset: the logo, the landing headline and the gradient Button only */
-  --sunset-from: #ffb26b;
-  --sunset-to: #ff77c8;
-
-  /* The body backdrop: a faint aqua grid under a pink glow */
-  --backdrop-grid: rgba(62, 230, 212, 0.05);
-  --backdrop-glow: rgba(255, 119, 200, 0.12);
 }
 
 /* Touch-first variant: matches phones, tablets, and car head units whose
    primary input is a finger, regardless of viewport width. */
 @custom-variant coarse (@media (pointer: coarse));
 
-/* Classes defined with @utility take variants (hover:, group-hover:),
-   which plain classes in @layer utilities don't. */
-@utility glow-primary {
-  box-shadow: 0 0 16px color-mix(in srgb, var(--color-primary) 45%, transparent);
+/* Classes defined with @utility take variants (hover:, md:), which plain
+   classes in @layer utilities don't. */
+
+/* The app's page: a pale wash from sky to blush, held still behind the
+   content. A fixed layer, since iOS ignores background-attachment: fixed. */
+@utility sky-wash {
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, #e8f6ff 0%, #f6f1fa 50%, #fdeff4 100%);
+  }
 }
 
-@utility glow-interactive {
-  box-shadow: 0 0 16px color-mix(in srgb, var(--color-interactive) 40%, transparent);
+/* The daytime sky: the landing hero, fullscreen now playing, the screensaver.
+   Ink reads at least 6:1 anywhere on it. */
+@utility sky-hero {
+  background: linear-gradient(180deg, #00a8ff 0%, #5cc4ff 36%, #b9ddf7 66%, #f4afc2 100%);
+  /* Ocean reads 2.2:1 on the sky's top, under the 3:1 a focus ring or a
+     progress bar needs, so under the sky the interactive role is ink. */
+  --color-interactive: var(--color-ink);
 }
 
-@utility text-sunset {
-  background: linear-gradient(90deg, var(--sunset-from), var(--sunset-to));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-@utility bg-sunset-gradient {
-  background: linear-gradient(135deg, var(--sunset-from), var(--sunset-to));
-}
-
-/* A soft glow for gradient text, which can't take a text-shadow */
-@utility glow-gradient {
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-primary) 35%, transparent));
+/* An ocean-tinted lift under album art and the landing postcard */
+@utility art-lift {
+  box-shadow: 0 24px 48px -12px color-mix(in srgb, var(--color-ocean) 30%, transparent);
 }
 
 @layer utilities {
-  /* CRT scanline overlay */
-  .scanlines {
-    position: relative;
-  }
-  .scanlines::after {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 9999;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 2px,
-      rgba(0, 0, 0, 0.03) 2px,
-      rgba(0, 0, 0, 0.03) 4px
-    );
-  }
-
-  /* CRT screen vignette effect */
-  .crt-screen {
-    position: relative;
-  }
-  .crt-screen::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.6), inset 0 0 120px rgba(0, 0, 0, 0.3);
-    pointer-events: none;
-    z-index: 10;
-  }
-
-  /* Perspective retro grid */
-  .retro-grid {
-    background-image:
-      linear-gradient(color-mix(in srgb, var(--color-interactive) 7%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in srgb, var(--color-interactive) 7%, transparent) 1px, transparent 1px);
-    background-size: 40px 40px;
-    background-position: center center;
-  }
-
-  /* The body backdrop: grid lines and a soft glow from the top */
-  .synthwave-bg {
-    background:
-      linear-gradient(var(--backdrop-grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--backdrop-grid) 1px, transparent 1px),
-      radial-gradient(ellipse at 50% 0%, var(--backdrop-glow) 0%, transparent 60%),
-      var(--color-gray-900);
-    background-size: 60px 60px, 60px 60px, 100% 100%, 100% 100%;
-    background-attachment: fixed;
-  }
-
   /* Torn paper receipt: solid paper shape with zigzag notches cut from the
      top and bottom edges via a three-layer mask (base rect minus two rows of
      conic-gradient triangle notches). Use filter: drop-shadow (not box-shadow)
      for elevation — the mask alpha is what casts the shadow. */
   .receipt-paper {
     --zig: 12px;
-    background-color: #f7f4ec;
-    color: #292524;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
     -webkit-mask-image:
       linear-gradient(#000 0 0),
       conic-gradient(from 135deg at top, #000 90deg, #0000 0),
@@ -231,29 +179,9 @@
   right: 0;
 }
 
-/* Fullscreen now-playing background */
-.fullscreen-np-bg {
-  background:
-    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--color-primary) 12%, transparent) 0%, transparent 60%),
-    var(--color-gray-900);
-  animation: np-pulse 8s ease-in-out infinite alternate;
-}
-
-@keyframes np-pulse {
-  0% { background-size: 100% 100%; }
-  100% { background-size: 120% 120%; }
-}
-
-/* Album art glow */
-.album-art-glow {
-  box-shadow:
-    0 0 30px color-mix(in srgb, var(--color-primary) 25%, transparent),
-    0 0 60px color-mix(in srgb, var(--color-interactive) 12%, transparent);
-}
-
 /* Now-playing highlight */
 [data-now-playing="true"] {
-  @apply bg-primary/10;
+  @apply bg-primary/15;
 }
 
 /* Modal dialog transitions */
@@ -279,7 +207,7 @@ dialog.modal::backdrop {
 }
 
 dialog.modal[open]::backdrop {
-  background: rgba(0, 0, 0, 0.6);
+  background: color-mix(in srgb, var(--color-ink) 40%, transparent);
 }
 
 @starting-style {

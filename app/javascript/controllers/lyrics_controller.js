@@ -84,7 +84,7 @@ export default class extends Controller {
           ? parsed.map(l => l.text).filter(t => t).join("\n")
           : data.lyrics
         this.contentTarget.textContent = plainText
-        this.contentTarget.classList.add("whitespace-pre-line", "text-gray-400")
+        this.contentTarget.classList.add("whitespace-pre-line", "text-muted")
       }
       this.dispatch("found")
     } catch (e) {
@@ -121,7 +121,7 @@ export default class extends Controller {
     for (const line of this._syncedLines) {
       const el = document.createElement("p")
       el.textContent = line.text || "\u00A0"
-      el.className = "py-1 transition-all duration-300 text-gray-400"
+      el.className = "py-1 transition-all duration-300 text-muted"
       this.contentTarget.appendChild(el)
     }
   }
@@ -145,9 +145,9 @@ export default class extends Controller {
     const children = this.contentTarget.children
     for (let i = 0; i < children.length; i++) {
       if (i === activeIndex) {
-        children[i].className = "py-1 transition-all duration-300 text-white font-semibold scale-105"
+        children[i].className = "py-1 transition-all duration-300 text-ink font-semibold scale-105"
       } else {
-        children[i].className = "py-1 transition-all duration-300 text-gray-400"
+        children[i].className = "py-1 transition-all duration-300 text-muted"
       }
     }
 

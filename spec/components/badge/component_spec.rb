@@ -10,27 +10,27 @@ RSpec.describe Badge::Component, type: :component do
 
   it "renders default variant" do
     html = render_inline(described_class.new(text: "Tag"))
-    expect(html.at_css("span")["class"]).to include("bg-gray-700", "text-gray-300")
+    expect(html.at_css("span")["class"]).to include("bg-raised", "text-muted")
   end
 
   it "renders a genre as a neutral chip with an interactive edge" do
     html = render_inline(described_class.new(text: "Rock", variant: :genre))
-    expect(html.at_css("span")["class"]).to include("bg-gray-700", "text-gray-100", "ring-interactive/40")
+    expect(html.at_css("span")["class"]).to include("bg-raised", "text-ink", "ring-interactive/40")
   end
 
   it "renders a mood as a neutral chip with a primary edge, apart from genres" do
     html = render_inline(described_class.new(text: "Chill", variant: :mood))
-    expect(html.at_css("span")["class"]).to include("bg-gray-700", "text-gray-100", "ring-primary/40")
+    expect(html.at_css("span")["class"]).to include("bg-raised", "text-ink", "ring-primary/40")
   end
 
   it "renders primary variant" do
     html = render_inline(described_class.new(text: "Hot", variant: :primary))
-    expect(html.at_css("span")["class"]).to include("bg-primary/20", "text-primary")
+    expect(html.at_css("span")["class"]).to include("bg-primary/30", "text-ink")
   end
 
   it "renders danger variant" do
     html = render_inline(described_class.new(text: "Error", variant: :danger))
-    expect(html.at_css("span")["class"]).to include("bg-red-500/20", "text-red-400")
+    expect(html.at_css("span")["class"]).to include("bg-red-50", "text-red-700")
   end
 
   it "renders small size" do

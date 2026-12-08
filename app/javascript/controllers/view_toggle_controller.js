@@ -42,13 +42,13 @@ export default class extends Controller {
     }
 
     if (this.hasGridBtnTarget && this.hasListBtnTarget) {
-      this.gridBtnTarget.classList.toggle("bg-gray-700", mode === "grid")
-      this.gridBtnTarget.classList.toggle("text-primary", mode === "grid")
-      this.gridBtnTarget.classList.toggle("text-gray-400", mode !== "grid")
+      this.gridBtnTarget.classList.toggle("bg-raised", mode === "grid")
+      this.gridBtnTarget.classList.toggle("text-primary-strong", mode === "grid")
+      this.gridBtnTarget.classList.toggle("text-muted", mode !== "grid")
 
-      this.listBtnTarget.classList.toggle("bg-gray-700", mode === "list")
-      this.listBtnTarget.classList.toggle("text-primary", mode === "list")
-      this.listBtnTarget.classList.toggle("text-gray-400", mode !== "list")
+      this.listBtnTarget.classList.toggle("bg-raised", mode === "list")
+      this.listBtnTarget.classList.toggle("text-primary-strong", mode === "list")
+      this.listBtnTarget.classList.toggle("text-muted", mode !== "list")
     }
   }
 }

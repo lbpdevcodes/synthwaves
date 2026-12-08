@@ -1,14 +1,14 @@
 module Badge
   class Component < ViewComponent::Base
     VARIANT_CLASSES = {
-      default: "bg-gray-700 text-gray-300",
-      primary: "bg-primary/20 text-primary",
-      accent: "bg-gray-700 text-gray-100 ring-1 ring-inset ring-interactive/40",
-      success: "bg-success/15 text-success",
-      warning: "bg-warning/15 text-warning",
-      danger: "bg-red-500/20 text-red-400",
-      genre: "bg-gray-700 text-gray-100 ring-1 ring-inset ring-interactive/40",
-      mood: "bg-gray-700 text-gray-100 ring-1 ring-inset ring-primary/40"
+      default: "bg-raised text-muted",
+      primary: "bg-primary/30 text-ink",
+      accent: "bg-raised text-ink ring-1 ring-inset ring-interactive/40",
+      success: "bg-success/10 text-success",
+      warning: "bg-warning/10 text-warning",
+      danger: "bg-red-50 text-red-700",
+      genre: "bg-raised text-ink ring-1 ring-inset ring-interactive/40",
+      mood: "bg-raised text-ink ring-1 ring-inset ring-primary/40"
     }.freeze
 
     SIZE_CLASSES = {

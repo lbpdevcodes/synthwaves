@@ -222,9 +222,9 @@ export default class extends Controller {
   // Bars rise from primary pink through lavender to interactive aqua.
   _readPaletteColors() {
     const style = getComputedStyle(document.documentElement)
-    this._colorBase = style.getPropertyValue("--color-primary").trim() || "#ff77c8"
-    this._colorMid = style.getPropertyValue("--color-gray-400").trim() || "#b3a6d6"
-    this._colorTop = style.getPropertyValue("--color-interactive").trim() || "#3ee6d4"
+    this._colorBase = style.getPropertyValue("--color-primary-strong").trim() || "#c8336a"
+    this._colorMid = style.getPropertyValue("--color-lavender").trim() || "#b28bc0"
+    this._colorTop = style.getPropertyValue("--color-interactive").trim() || "#0266c8"
   }
 
   _setupCanvas() {

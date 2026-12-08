@@ -33,8 +33,8 @@ export default class extends Controller {
 
   _readPaletteColors() {
     const s = getComputedStyle(document.documentElement)
-    this._colorPrimary = s.getPropertyValue("--color-interactive").trim() || "#3ee6d4"
-    this._colorAccent = s.getPropertyValue("--color-primary").trim() || "#ff77c8"
+    this._colorPrimary = s.getPropertyValue("--color-interactive").trim() || "#0266c8"
+    this._colorAccent = s.getPropertyValue("--color-primary-strong").trim() || "#c8336a"
   }
 
   _resetTimer() {
@@ -123,9 +123,18 @@ export default class extends Controller {
     else if (mode === "bounce") this._drawBounce(ctx, w, h)
   }
 
-  _drawStarfield(ctx, w, h) {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.15)"
+  // Fade the last frame toward transparent, so trails dissolve into the sky
+  // behind the canvas instead of piling up into black.
+  _fade(ctx, w, h, alpha) {
+    ctx.save()
+    ctx.globalCompositeOperation = "destination-out"
+    ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`
     ctx.fillRect(0, 0, w, h)
+    ctx.restore()
+  }
+
+  _drawStarfield(ctx, w, h) {
+    this._fade(ctx, w, h, 0.15)
     const cx = w / 2, cy = h / 2
     for (const star of this._stars) {
       star.x += (star.x - cx) * 0.005 * star.z
@@ -144,8 +153,7 @@ export default class extends Controller {
   }
 
   _drawMatrix(ctx, w, h) {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.05)"
-    ctx.fillRect(0, 0, w, h)
+    this._fade(ctx, w, h, 0.05)
     ctx.fillStyle = this._colorPrimary
     ctx.font = "14px monospace"
     const chars = "01"
@@ -160,8 +168,7 @@ export default class extends Controller {
   }
 
   _drawWaveform(ctx, w, h) {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.1)"
-    ctx.fillRect(0, 0, w, h)
+    this._fade(ctx, w, h, 0.1)
 
     const audio = document.getElementById("persistent-audio")
     const analyser = audio?._analyser
@@ -186,8 +193,7 @@ export default class extends Controller {
   }
 
   _drawBounce(ctx, w, h) {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.03)"
-    ctx.fillRect(0, 0, w, h)
+    this._fade(ctx, w, h, 0.03)
 
     const label = "synthwaves.fm"
     ctx.font = "bold 48px sans-serif"

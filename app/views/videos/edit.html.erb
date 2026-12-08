@@ -3,8 +3,8 @@
 
   <%= form_with model: @video, class: "space-y-4" do |f| %>
     <% if @video.errors.any? %>
-      <div class="bg-red-900/20 border border-red-800 rounded-lg p-4">
-        <ul class="text-sm text-red-400">
+      <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+        <ul class="text-sm text-red-700">
           <% @video.errors.full_messages.each do |msg| %>
             <li><%= msg %></li>
           <% end %>
@@ -13,67 +13,67 @@
     <% end %>
 
     <div>
-      <%= f.label :title, class: "block text-sm font-medium text-gray-400 mb-1" %>
-      <%= f.text_field :title, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
+      <%= f.label :title, class: "block text-sm font-medium text-muted mb-1" %>
+      <%= f.text_field :title, class: "w-full rounded-lg bg-surface border-line text-ink focus:outline-interactive px-3 py-2 text-sm border" %>
     </div>
 
     <div>
-      <%= f.label :description, class: "block text-sm font-medium text-gray-400 mb-1" %>
-      <%= f.text_area :description, rows: 3, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
+      <%= f.label :description, class: "block text-sm font-medium text-muted mb-1" %>
+      <%= f.text_area :description, rows: 3, class: "w-full rounded-lg bg-surface border-line text-ink focus:outline-interactive px-3 py-2 text-sm border" %>
     </div>
 
     <div class="grid grid-cols-2 gap-3">
       <div>
-        <%= f.label :video_type, "Type", class: "block text-sm font-medium text-gray-400 mb-1" %>
-        <%= f.select :video_type, video_type_options, { include_blank: "Other" }, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
+        <%= f.label :video_type, "Type", class: "block text-sm font-medium text-muted mb-1" %>
+        <%= f.select :video_type, video_type_options, { include_blank: "Other" }, class: "w-full rounded-lg bg-surface border-line text-ink focus:outline-interactive px-3 py-2 text-sm border" %>
       </div>
       <div>
-        <%= f.label :year, class: "block text-sm font-medium text-gray-400 mb-1" %>
-        <%= f.number_field :year, min: 1888, max: Date.current.year + 5, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
+        <%= f.label :year, class: "block text-sm font-medium text-muted mb-1" %>
+        <%= f.number_field :year, min: 1888, max: Date.current.year + 5, class: "w-full rounded-lg bg-surface border-line text-ink focus:outline-interactive px-3 py-2 text-sm border" %>
       </div>
     </div>
 
     <div>
-      <%= f.label :genre_names, "Genres", class: "block text-sm font-medium text-gray-400 mb-1" %>
-      <%= f.text_field :genre_names, value: @video.genre_names.join(", "), placeholder: "action, comedy", class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
-      <p class="mt-1 text-xs text-gray-500">Separate genres with commas.</p>
+      <%= f.label :genre_names, "Genres", class: "block text-sm font-medium text-muted mb-1" %>
+      <%= f.text_field :genre_names, value: @video.genre_names.join(", "), placeholder: "action, comedy", class: "w-full rounded-lg bg-surface border-line text-ink focus:outline-interactive px-3 py-2 text-sm border" %>
+      <p class="mt-1 text-xs text-faint">Separate genres with commas.</p>
     </div>
 
     <label class="flex items-center gap-3 cursor-pointer">
-      <%= f.check_box :animated, class: "rounded border-gray-600 bg-gray-900 accent-primary focus:ring-interactive" %>
-      <span class="text-sm text-white">Animated</span>
+      <%= f.check_box :animated, class: "rounded border-line-strong bg-raised accent-primary-strong focus:ring-interactive" %>
+      <span class="text-sm text-ink">Animated</span>
     </label>
 
     <div>
-      <%= f.label :cover_image, "Poster", class: "block text-sm font-medium text-gray-400 mb-1" %>
+      <%= f.label :cover_image, "Poster", class: "block text-sm font-medium text-muted mb-1" %>
       <% if @video.cover_image.attached? %>
         <div class="mb-2">
           <%= image_tag @video.cover_image, alt: "Current poster", class: "w-20 aspect-[2/3] rounded-lg object-cover" %>
         </div>
       <% end %>
-      <%= f.file_field :cover_image, accept: "image/*", class: "w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-700 file:text-white hover:file:bg-gray-600 file:cursor-pointer" %>
-      <p class="mt-1 text-xs text-gray-500">Optional. Without one, the video shows a frame from itself.</p>
+      <%= f.file_field :cover_image, accept: "image/*", class: "w-full text-sm text-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-raised file:text-ink hover:file:bg-raised-strong file:cursor-pointer" %>
+      <p class="mt-1 text-xs text-faint">Optional. Without one, the video shows a frame from itself.</p>
     </div>
 
     <div>
-      <%= f.label :folder_id, "Collection", class: "block text-sm font-medium text-gray-400 mb-1" %>
-      <%= f.select :folder_id, folder_select_options, { include_blank: "(No collection)" }, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
+      <%= f.label :folder_id, "Collection", class: "block text-sm font-medium text-muted mb-1" %>
+      <%= f.select :folder_id, folder_select_options, { include_blank: "(No collection)" }, class: "w-full rounded-lg bg-surface border-line text-ink focus:outline-interactive px-3 py-2 text-sm border" %>
     </div>
 
     <div class="grid grid-cols-2 gap-3">
       <div>
-        <%= f.label :season_number, "Season", class: "block text-sm font-medium text-gray-400 mb-1" %>
-        <%= f.number_field :season_number, min: 0, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
+        <%= f.label :season_number, "Season", class: "block text-sm font-medium text-muted mb-1" %>
+        <%= f.number_field :season_number, min: 0, class: "w-full rounded-lg bg-surface border-line text-ink focus:outline-interactive px-3 py-2 text-sm border" %>
       </div>
       <div>
-        <%= f.label :episode_number, "Episode", class: "block text-sm font-medium text-gray-400 mb-1" %>
-        <%= f.number_field :episode_number, min: 0, class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
+        <%= f.label :episode_number, "Episode", class: "block text-sm font-medium text-muted mb-1" %>
+        <%= f.number_field :episode_number, min: 0, class: "w-full rounded-lg bg-surface border-line text-ink focus:outline-interactive px-3 py-2 text-sm border" %>
       </div>
-      <p class="col-span-2 -mt-1 text-xs text-gray-500">A collection lists its videos in season and episode order.</p>
+      <p class="col-span-2 -mt-1 text-xs text-faint">A collection lists its videos in season and episode order.</p>
     </div>
 
     <div>
-      <%= f.submit "Save", class: "px-4 py-2 bg-primary text-gray-900 rounded-lg hover:glow-primary cursor-pointer" %>
+      <%= f.submit "Save", class: "px-4 py-2 bg-primary text-ink rounded-lg cursor-pointer" %>
       <%= render Button::Component.new(label: "Cancel", behavior: :navigation, link_url: video_path(@video), style: :ghost) %>
     </div>
   <% end %>
@@ -82,33 +82,33 @@
     <h2 class="text-xl font-bold font-display">Subtitles</h2>
 
     <% if @video.subtitles.any? %>
-      <ul class="divide-y divide-gray-700 rounded-lg border border-gray-700 bg-gray-800">
+      <ul class="divide-y divide-line rounded-lg border border-line bg-surface">
         <% @video.subtitles.each do |subtitle| %>
           <li class="flex items-center justify-between gap-3 px-4 py-2 text-sm">
-            <span class="text-white">
+            <span class="text-ink">
               <%= subtitle.label %>
-              <% if subtitle.language.present? %><span class="text-gray-400">· <%= subtitle.language %></span><% end %>
+              <% if subtitle.language.present? %><span class="text-muted">· <%= subtitle.language %></span><% end %>
             </span>
             <%= button_to "Delete", video_subtitle_path(@video, subtitle), method: :delete,
                   data: { turbo_confirm: "Remove the #{subtitle.label} subtitles?" },
-                  class: "text-red-400 hover:text-red-300 cursor-pointer" %>
+                  class: "text-red-700 hover:text-red-700 cursor-pointer" %>
           </li>
         <% end %>
       </ul>
     <% else %>
-      <p class="text-sm text-gray-400">No subtitles yet. The player's captions menu lists the ones you add here.</p>
+      <p class="text-sm text-muted">No subtitles yet. The player's captions menu lists the ones you add here.</p>
     <% end %>
 
     <%= form_with scope: :subtitle, url: video_subtitles_path(@video), multipart: true, class: "space-y-3" do |f| %>
       <div>
-        <%= f.label :file, "Subtitle file (.srt or .vtt)", class: "block text-sm font-medium text-gray-400 mb-1" %>
-        <%= f.file_field :file, accept: ".srt,.vtt", class: "w-full text-sm text-gray-400" %>
+        <%= f.label :file, "Subtitle file (.srt or .vtt)", class: "block text-sm font-medium text-muted mb-1" %>
+        <%= f.file_field :file, accept: ".srt,.vtt", class: "w-full text-sm text-muted" %>
       </div>
       <div>
-        <%= f.label :label, "Label (optional)", class: "block text-sm font-medium text-gray-400 mb-1" %>
-        <%= f.text_field :label, placeholder: "Read from the file name, e.g. English (SDH)", class: "w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border" %>
+        <%= f.label :label, "Label (optional)", class: "block text-sm font-medium text-muted mb-1" %>
+        <%= f.text_field :label, placeholder: "Read from the file name, e.g. English (SDH)", class: "w-full rounded-lg bg-surface border-line text-ink focus:outline-interactive px-3 py-2 text-sm border" %>
       </div>
-      <%= f.submit "Add subtitles", class: "px-4 py-2 bg-interactive text-gray-900 rounded-lg cursor-pointer" %>
+      <%= f.submit "Add subtitles", class: "px-4 py-2 bg-interactive text-white rounded-lg cursor-pointer" %>
     <% end %>
   </section>
 </div>

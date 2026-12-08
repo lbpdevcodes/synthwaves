@@ -4,8 +4,8 @@ module BarChart
   # is nothing to count.
   class Component < ViewComponent::Base
     HEADINGS = {
-      h2: "text-lg font-semibold text-white mb-3",
-      h3: "text-base font-semibold text-white mb-2"
+      h2: "text-lg font-semibold text-ink mb-3",
+      h3: "text-base font-semibold text-ink mb-2"
     }.freeze
 
     # counts: {"rock" => 4, "jazz" => 1}, drawn in the order given.

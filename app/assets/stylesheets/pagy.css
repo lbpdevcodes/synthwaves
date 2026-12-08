@@ -7,13 +7,13 @@
   --font-weight: 600;
   --line-height: 1.75;
 
-  --text:               var(--color-gray-400);
+  --text:               var(--color-muted);
   --text-hover:         var(--color-interactive);
-  --text-current:       var(--color-gray-900);
-  --background:         var(--color-gray-800);
-  --background-hover:   var(--color-gray-700);
+  --text-current:       var(--color-ink);
+  --background:         var(--color-surface);
+  --background-hover:   var(--color-raised);
   --background-current: var(--color-primary);
-  --background-input:   var(--color-gray-700);
+  --background-input:   var(--color-raised);
 
   color: var(--text);
   font-size: var(--font-size);

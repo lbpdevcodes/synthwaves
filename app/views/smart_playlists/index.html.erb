@@ -1,12 +1,12 @@
 <div class="w-full">
-  <h1 class="text-2xl sm:text-3xl font-bold font-display text-white mb-6">Smart Playlists</h1>
+  <h1 class="text-2xl sm:text-3xl font-bold font-display text-ink mb-6">Smart Playlists</h1>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
     <% @definitions.each do |id, definition| %>
       <%= link_to smart_playlist_path(id),
-          class: "bg-gray-800 rounded-lg border border-gray-700 p-5 hover:border-interactive/40 hover:shadow-lg transition-all group" do %>
+          class: "bg-surface rounded-lg border border-line p-5 hover:border-interactive/40 hover:shadow-lg transition-all group" do %>
         <div class="flex items-center gap-3 mb-2">
-          <div class="w-10 h-10 rounded-lg bg-gray-700 flex items-center justify-center text-primary">
+          <div class="w-10 h-10 rounded-lg bg-raised flex items-center justify-center text-primary-strong">
             <% case definition[:icon] %>
             <% when "heart" %>
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
@@ -22,9 +22,9 @@
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
             <% end %>
           </div>
-          <h2 class="text-lg font-semibold text-white group-hover:text-interactive transition-colors"><%= definition[:name] %></h2>
+          <h2 class="text-lg font-semibold text-ink group-hover:text-interactive transition-colors"><%= definition[:name] %></h2>
         </div>
-        <p class="text-sm text-gray-400"><%= definition[:description] %></p>
+        <p class="text-sm text-muted"><%= definition[:description] %></p>
       <% end %>
     <% end %>
   </div>

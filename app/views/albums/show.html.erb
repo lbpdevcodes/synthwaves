@@ -12,21 +12,21 @@
   <div class="flex flex-col sm:flex-row items-start gap-4 sm:gap-6 mb-8">
     <%= cover_image_or_placeholder(@album.cover_image, size: :large, lazy: false) %>
     <div>
-      <h1 class="text-3xl font-bold font-display text-white"><%= @album.title %></h1>
-      <p class="text-lg text-gray-400"><%= link_to @album.artist.name, artist_path(@album.artist), class: "hover:underline" %></p>
+      <h1 class="text-3xl font-bold font-display text-ink"><%= @album.title %></h1>
+      <p class="text-lg text-muted"><%= link_to @album.artist.name, artist_path(@album.artist), class: "hover:underline" %></p>
       <% if @display_year %>
-        <p class="text-gray-400"><%= @display_year %></p>
+        <p class="text-muted"><%= @display_year %></p>
       <% end %>
       <% if @genre_tags.any? %>
         <div class="flex flex-wrap gap-1.5 mt-1">
           <% @genre_tags.each do |tag| %>
-            <span class="px-2 py-0.5 text-xs rounded-full bg-gray-700 text-gray-300"><%= tag.titleize %></span>
+            <span class="px-2 py-0.5 text-xs rounded-full bg-raised text-muted"><%= tag.titleize %></span>
           <% end %>
         </div>
       <% elsif @album.genre.present? %>
-        <p class="text-gray-400"><%= @album.genre %></p>
+        <p class="text-muted"><%= @album.genre %></p>
       <% end %>
-      <p class="text-sm text-gray-400 mt-2"><%= pluralize(@total_tracks, "track") %> &middot; <%= format_duration(@total_duration) %></p>
+      <p class="text-sm text-muted mt-2"><%= pluralize(@total_tracks, "track") %> &middot; <%= format_duration(@total_duration) %></p>
       <div class="mt-3 flex flex-wrap items-center gap-2">
         <%= render Button::Component.new(size: :small, data: { action: "play-all#playAll" }, extra_classes: "gap-1") do %>
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
@@ -41,41 +41,41 @@
         <%= render "albums/merge_menu", album: @album %>
         <%= render Dropdown::Component.new(position: :left, width: "w-56") do |dropdown| %>
           <% dropdown.with_trigger do %>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-white bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-ink bg-raised hover:bg-raised-strong rounded-lg transition-colors">
               More
               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4z"/></svg>
             </span>
           <% end %>
           <%= render Button::Component.new(label: "Upload tracks", behavior: :navigation, link_url: new_track_upload_path(album_id: @album.id), style: :menu_item, turbo_frame: "modal") %>
-          <%= button_to "Export ZIP", downloads_path(downloadable_type: "Album", downloadable_id: @album.id), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-interactive" %>
-          <%= button_to "Fetch cover", fetch_cover_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-interactive" %>
+          <%= button_to "Export ZIP", downloads_path(downloadable_type: "Album", downloadable_id: @album.id), class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
+          <%= button_to "Fetch cover", fetch_cover_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
           <% if @album.youtube_playlist_url.present? %>
-            <%= button_to "Refresh from YouTube", refresh_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-interactive" %>
+            <%= button_to "Refresh from YouTube", refresh_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
           <% end %>
           <% if @album.tracks.where.not(youtube_video_id: [nil, ""]).where.missing(:audio_file_attachment).any? %>
-            <%= button_to "Download Audio", download_audio_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 hover:text-interactive" %>
+            <%= button_to "Download Audio", download_audio_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
           <% end %>
           <%= render Button::Component.new(label: "Edit", behavior: :navigation, link_url: edit_album_path(@album), style: :menu_item, turbo_frame: "modal") %>
-          <%= button_to "Delete", album_path(@album), method: :delete, class: "block w-full text-left px-4 py-2 text-sm text-red-300 hover:bg-gray-700", data: { turbo_confirm: album_delete_confirmation(@album) } %>
+          <%= button_to "Delete", album_path(@album), method: :delete, class: "block w-full text-left px-4 py-2 text-sm text-red-700 hover:bg-raised", data: { turbo_confirm: album_delete_confirmation(@album) } %>
         <% end %>
       </div>
     </div>
   </div>
   <turbo-frame id="album-tracks" data-turbo-action="advance">
     <form action="<%= album_path(@album) %>" method="get" data-controller="search" data-search-target="form" class="mb-4 flex items-center gap-3">
-      <label for="sort" class="text-sm text-gray-400 font-medium">Sort by</label>
-      <select name="sort" id="sort" data-action="change->search#submit" class="text-sm rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 focus:outline-interactive">
+      <label for="sort" class="text-sm text-muted font-medium">Sort by</label>
+      <select name="sort" id="sort" data-action="change->search#submit" class="text-sm rounded-lg border border-line-strong bg-raised text-ink px-3 py-2 focus:outline-interactive">
         <% Track::ALBUM_SORT_OPTIONS.each do |value, label| %>
           <option value="<%= value %>" <%= "selected" if value == @sort %>><%= label %></option>
           <% end %>
         </select>
-        <select name="direction" id="direction" data-action="change->search#submit" class="text-sm rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 focus:outline-interactive">
+        <select name="direction" id="direction" data-action="change->search#submit" class="text-sm rounded-lg border border-line-strong bg-raised text-ink px-3 py-2 focus:outline-interactive">
           <option value="asc" <%= "selected" if @direction == "asc" %>>Ascending</option>
         <option value="desc" <%= "selected" if @direction == "desc" %>>Descending</option>
       </select>
     </form>
 
-    <div class="bg-gray-800 rounded-lg border border-gray-700">
+    <div class="bg-surface rounded-lg border border-line">
       <% @tracks.each do |track| %>
         <%= render TrackRow::Component.new(track: track, number: (@sort == "disc_number" ? track.track_number : nil), link_title: true, link_subtitle: true, show_album: false, hide_artist_if: @album.artist) do |c| %>
           <% c.with_trailing do %>

@@ -87,9 +87,9 @@ RSpec.describe Modal::Component, type: :component do
     expect(opener.at_css("button").text).to eq("Open Modal")
   end
 
-  it "applies theme-appropriate classes to dialog" do
+  it "draws the dialog as a white card with ink text" do
     html = render_inline(described_class.new) { "Body" }
     dialog = html.at_css("dialog")
-    expect(dialog["class"]).to include("bg-gray-800", "text-white", "border-gray-700")
+    expect(dialog["class"].split).to include("bg-surface", "text-ink", "border-line")
   end
 end

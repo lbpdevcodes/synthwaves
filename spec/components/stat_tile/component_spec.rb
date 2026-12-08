@@ -10,6 +10,6 @@ RSpec.describe StatTile::Component, type: :component do
 
   it "draws the figure in the brand color" do
     html = render_inline(described_class.new(value: 3, label: "Albums"))
-    expect(html.css("div > div").first["class"]).to include("text-primary")
+    expect(html.css("div > div").first["class"]).to include("text-primary-strong")
   end
 end

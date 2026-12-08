@@ -6,13 +6,13 @@ RSpec.describe Alert::Component, type: :component do
   it "renders a notice as neutral copy with an interactive edge" do
     html = render_inline(described_class.new(text: "Saved.", variant: :notice))
     alert = html.at_css("[role='alert']")
-    expect(alert["class"]).to include("text-gray-100", "bg-gray-800", "border-interactive/40")
+    expect(alert["class"]).to include("text-ink", "bg-surface", "border-interactive/40")
   end
 
   it "renders alert variant with correct classes" do
     html = render_inline(described_class.new(text: "Error!", variant: :alert))
     alert = html.at_css("[role='alert']")
-    expect(alert["class"]).to include("text-red-400", "bg-red-500/10")
+    expect(alert["class"]).to include("text-red-700", "bg-red-50")
   end
 
   it "renders success variant with correct classes" do
@@ -30,7 +30,7 @@ RSpec.describe Alert::Component, type: :component do
   it "renders info like a notice: neutral copy with an interactive edge" do
     html = render_inline(described_class.new(text: "FYI", variant: :info))
     alert = html.at_css("[role='alert']")
-    expect(alert["class"]).to include("text-gray-100", "bg-gray-800", "border-interactive/40")
+    expect(alert["class"]).to include("text-ink", "bg-surface", "border-interactive/40")
   end
 
   it "renders the text" do

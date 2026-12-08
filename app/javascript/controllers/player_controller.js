@@ -66,7 +66,7 @@ export default class extends Controller {
     // Reflect saved crossfade state on the button
     const savedCrossfade = parseInt(localStorage.getItem("crossfadeDuration") || "0")
     if (savedCrossfade > 0 && this.hasCrossfadeButtonTarget) {
-      this.crossfadeButtonTarget.classList.replace("text-gray-400", "text-primary")
+      this.crossfadeButtonTarget.classList.replace("text-muted", "text-primary-strong")
     }
 
     // Close crossfade menu on outside click
@@ -557,11 +557,11 @@ export default class extends Controller {
   updateShuffleIcon() {
     if (this.hasShuffleIconTarget) {
       if (this.shuffleEnabled) {
-        this.shuffleIconTarget.classList.remove("text-gray-400")
-        this.shuffleIconTarget.classList.add("text-primary")
+        this.shuffleIconTarget.classList.remove("text-muted")
+        this.shuffleIconTarget.classList.add("text-primary-strong")
       } else {
-        this.shuffleIconTarget.classList.remove("text-primary")
-        this.shuffleIconTarget.classList.add("text-gray-400")
+        this.shuffleIconTarget.classList.remove("text-primary-strong")
+        this.shuffleIconTarget.classList.add("text-muted")
       }
     }
   }
@@ -595,7 +595,7 @@ export default class extends Controller {
     if (coverUrl) {
       this.artworkTarget.innerHTML = `<img src="${coverUrl}" class="w-10 h-10 rounded object-cover" alt="">`
     } else {
-      this.artworkTarget.innerHTML = '<svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z"/></svg>'
+      this.artworkTarget.innerHTML = '<svg class="w-5 h-5 text-muted" fill="currentColor" viewBox="0 0 20 20"><path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z"/></svg>'
     }
   }
 
@@ -952,8 +952,8 @@ export default class extends Controller {
     localStorage.setItem("crossfadeDuration", duration.toString())
     if (this.hasCrossfadeMenuTarget) this.crossfadeMenuTarget.classList.add("hidden")
     if (this.hasCrossfadeButtonTarget) {
-      this.crossfadeButtonTarget.classList.toggle("text-primary", duration > 0)
-      this.crossfadeButtonTarget.classList.toggle("text-gray-400", duration === 0)
+      this.crossfadeButtonTarget.classList.toggle("text-primary-strong", duration > 0)
+      this.crossfadeButtonTarget.classList.toggle("text-muted", duration === 0)
     }
     this._highlightActiveCrossfade()
   }
@@ -963,8 +963,8 @@ export default class extends Controller {
     const current = parseInt(localStorage.getItem("crossfadeDuration") || "0")
     this.crossfadeMenuTarget.querySelectorAll("[data-duration]").forEach(btn => {
       const active = parseInt(btn.dataset.duration) === current
-      btn.classList.toggle("text-primary", active)
-      btn.classList.toggle("text-gray-300", !active)
+      btn.classList.toggle("text-primary-strong", active)
+      btn.classList.toggle("text-muted", !active)
     })
   }
 
@@ -1086,12 +1086,12 @@ export default class extends Controller {
   _syncEqControls() {
     if (this.hasEqToggleTarget) {
       this.eqToggleTarget.textContent = this.eqEnabled ? "On" : "Off"
-      this.eqToggleTarget.classList.toggle("text-primary", this.eqEnabled)
-      this.eqToggleTarget.classList.toggle("text-gray-400", !this.eqEnabled)
+      this.eqToggleTarget.classList.toggle("text-primary-strong", this.eqEnabled)
+      this.eqToggleTarget.classList.toggle("text-muted", !this.eqEnabled)
     }
     if (this.hasEqButtonTarget) {
-      this.eqButtonTarget.classList.toggle("text-primary", this.eqEnabled)
-      this.eqButtonTarget.classList.toggle("text-gray-400", !this.eqEnabled)
+      this.eqButtonTarget.classList.toggle("text-primary-strong", this.eqEnabled)
+      this.eqButtonTarget.classList.toggle("text-muted", !this.eqEnabled)
     }
     if (this.hasEqMenuTarget) {
       for (const { key } of EQ_BANDS) {
