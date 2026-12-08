@@ -169,6 +169,30 @@ RSpec.describe "SmartPlaylists", type: :request do
 
       expect(Nokogiri::HTML(response.body).at_css("form[action='#{shuffle_smart_playlist_path(:deep_cuts)}'] button")&.text).to include("Shuffle")
     end
+
+    context "with two or more tracks in every smart playlist" do
+      before do
+        played = ->(title, plays) { create(:track, user: user, title: title).tap { |t| create_list(:play_history, plays, user: user, track: t) } }
+        [played.call("Hot 1", 3), played.call("Hot 2", 3)].each { create(:favorite, user: user, favorable: it) }
+        played.call("Rare 1", 1)
+        played.call("Rare 2", 2)
+        create(:track, user: user, title: "Fresh 1")
+        create(:track, user: user, title: "Fresh 2")
+      end
+
+      SmartPlaylistService::DEFINITIONS.each_key do |list|
+        it "shuffles #{list} and lists the same tracks in the saved order" do
+          members = SmartPlaylistService.call(user: user, playlist_id: list).to_a
+          expect(members.size).to be >= 2
+
+          post shuffle_smart_playlist_path(list), headers: turbo
+          get smart_playlist_path(list)
+
+          ids = user.smart_playlist_shuffles.find_by!(list: list.to_s).arrange(members.map(&:id))
+          expect(shown_titles).to eq(members.index_by(&:id).values_at(*ids).map(&:title))
+        end
+      end
+    end
   end
 
   # A track on an album of its own with a cover, so each row has its own artist, album and cover to read.
