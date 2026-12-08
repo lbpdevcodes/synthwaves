@@ -155,6 +155,13 @@ Rails.application.routes.draw do
 
   get :privacy, to: "static/privacy#show"
 
+  # The Mac app lives in object storage. Installed copies read their update
+  # feed through here, so the files can move without stranding one. 302s,
+  # because the targets change with each release.
+  mac_app = "https://lbpdev.us-mia-1.linodeobjects.com/synthwaves/latest"
+  get "/download", to: redirect("#{mac_app}/synthwaves.fm.dmg", status: 302), format: false
+  get "/appcast.xml", to: redirect("#{mac_app}/appcast.xml", status: 302), format: false
+
   namespace :static do
     resource :landing, only: [:show], controller: "landing"
   end
