@@ -33,10 +33,7 @@ class API::Subsonic::PlaylistsController < API::Subsonic::BaseController
       return
     end
 
-    playlist = current_user.playlists.includes(playlist_tracks: {track: [:album, :artist, :audio_file_attachment]}).find(params[:id])
-    render_subsonic(playlist: playlist_to_entry(playlist).merge(
-      entry: playlist.playlist_tracks.order(:position).filter_map { |pt| track_to_child(pt.track) if pt.track.audio_file.attached? }
-    ))
+    render_playlist(current_user.playlists.find(params[:id]))
   rescue ActiveRecord::RecordNotFound
     render_subsonic_error(70, "Playlist not found")
   end
@@ -81,6 +78,14 @@ class API::Subsonic::PlaylistsController < API::Subsonic::BaseController
   end
 
   private
+
+  # A stored playlist with its playable entries, in saved order.
+  def render_playlist(playlist)
+    entries = playlist.playlist_tracks.includes(track: [:album, :artist, :audio_file_attachment])
+    render_subsonic(playlist: playlist_to_entry(playlist).merge(
+      entry: entries.filter_map { |pt| track_to_child(pt.track) if pt.track.audio_file.attached? }
+    ))
+  end
 
   def all_tracks_virtual_entry
     {
