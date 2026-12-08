@@ -122,6 +122,7 @@ The app wears one color scheme, with no themes to switch. **Every color, backdro
 | `success` / `warning` | success and warning messages only |
 | `danger` / `danger-hover` / `danger-soft` / `danger-line` | errors and destructive actions: text or fill / a danger fill's hover / an error's ground / an error's border |
 | `media` | the video stage and scrims over art |
+| `scrim` | the veil under a modal (at 40%) |
 | `decor-1` … `decor-5` | decoration fills only: the landing stripes and icon tiles |
 | `headline` | a display line's accent text: the landing postcard caption |
 | `on-<fill>` | the label on that fill, for each of `primary`, `primary-strong`, `interactive`, `success`, `warning`, `danger`, `media` and `decor-N` |
@@ -137,7 +138,7 @@ The rules:
 
 `spec/design_system/` holds the scheme to these rules:
 
-- `contrast_spec` measures every role pair from `scheme.css`: copy 4.5:1, outlines and focus 3:1, every on-label on its fill, ink and `--hero-interactive` on every hero stop. A failure names the pair and its ratio. `color_spec` pins the WCAG and oklch arithmetic.
+- `contrast_spec` measures every role pair from `scheme.css`: copy 4.5:1 on surface, canvas and raised (ink and muted on raised-strong too), outlines, focus and faint icons 3:1, every on-label on its fill, ink and `--hero-interactive` on every hero stop. A failure names the pair and its ratio. `color_spec` pins the WCAG and oklch arithmetic.
 - `palette_spec` checks `app/` for:
   - no Tailwind color, white or black
   - no color value (hex, `rgb()`, `oklch()`…) outside `scheme.css` and `brand_helper.rb`

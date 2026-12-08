@@ -32,6 +32,10 @@ RSpec.describe "Design system contrast" do
     end
   end
 
+  it "draws faint icons on raised-strong, a pressed row, at #{mark_ratio}:1" do
+    expect_contrast("color-faint", "color-raised-strong", at_least: mark_ratio)
+  end
+
   %w[interactive primary-strong success warning danger headline].product(grounds).each do |role, ground|
     it "sets #{role} text on #{ground} at #{copy_ratio}:1" do
       expect_contrast("color-#{role}", "color-#{ground}", at_least: copy_ratio)

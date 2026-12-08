@@ -175,7 +175,7 @@ dialog.modal::backdrop {
 }
 
 dialog.modal[open]::backdrop {
-  background: color-mix(in srgb, var(--color-ink) 40%, transparent);
+  background: color-mix(in srgb, var(--color-scrim) 40%, transparent);
 }
 
 @starting-style {

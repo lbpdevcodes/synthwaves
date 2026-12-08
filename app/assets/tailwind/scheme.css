@@ -56,6 +56,7 @@
   --color-danger-line: oklch(88.5% 0.062 18.334); /* an error's border */
   --color-media: #000000;             /* the video stage, scrims over art */
   --color-on-media: #ffffff;
+  --color-scrim: var(--palette-navy); /* the veil under a modal, at 40% */
 
   /* Decoration: the landing stripes and icon tiles. Fills only, never copy. */
   --color-decor-1: var(--palette-flamingo);
