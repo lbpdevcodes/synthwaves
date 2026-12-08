@@ -3,7 +3,8 @@ module API
     class ProfileSerializer < Blueprinter::Base
       identifier :id
 
-      fields :name, :email_address, :theme, :created_at
+      fields :name, :email_address, :created_at
+      field(:theme) { User::API_THEME }
 
       field :stats do |user|
         {

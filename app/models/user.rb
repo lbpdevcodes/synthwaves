@@ -1,5 +1,9 @@
 class User < ApplicationRecord
-  include Themeable
+  # The app has one palette now. The iOS and Mac apps still read a `theme`
+  # from the API, so it always answers this one; the old column stays until
+  # they stop asking, and Active Record leaves it alone meanwhile.
+  API_THEME = "synthwave".freeze
+  self.ignored_columns += ["theme"]
 
   has_many :api_keys, class_name: "APIKey", dependent: :destroy
 

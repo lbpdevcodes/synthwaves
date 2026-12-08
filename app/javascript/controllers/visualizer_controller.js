@@ -9,7 +9,7 @@ export default class extends Controller {
 
     this._visible = this.element.classList.contains("translate-y-0")
     this._airplayActive = false
-    this._readThemeColors()
+    this._readPaletteColors()
 
     this._onPlay = () => this._setActive(true)
     this._onPause = () => this._setActive(false)
@@ -20,12 +20,6 @@ export default class extends Controller {
       if (this._visible) this._setupCanvas()
     })
     this._resizeObserver.observe(this.containerTarget)
-
-    this._themeObserver = new MutationObserver(() => this._readThemeColors())
-    this._themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"]
-    })
 
     this._visibilityHandler = (e) => this._onVisibilityChanged(e.detail)
     document.addEventListener("visualizer-panel:visibilityChanged", this._visibilityHandler)
@@ -49,7 +43,6 @@ export default class extends Controller {
   disconnect() {
     if (this._frameId) cancelAnimationFrame(this._frameId)
     if (this._resizeObserver) this._resizeObserver.disconnect()
-    if (this._themeObserver) this._themeObserver.disconnect()
     if (this._syncInterval) clearInterval(this._syncInterval)
 
     if (this.audio) {
@@ -226,11 +219,12 @@ export default class extends Controller {
     }
   }
 
-  _readThemeColors() {
+  // Bars rise from primary pink through lavender to interactive aqua.
+  _readPaletteColors() {
     const style = getComputedStyle(document.documentElement)
-    this._colorBase = style.getPropertyValue("--color-neon-pink").trim() || "#ff2d95"
-    this._colorMid = style.getPropertyValue("--color-neon-purple").trim() || "#b026ff"
-    this._colorTop = style.getPropertyValue("--color-neon-cyan").trim() || "#00f0ff"
+    this._colorBase = style.getPropertyValue("--color-primary").trim() || "#ff77c8"
+    this._colorMid = style.getPropertyValue("--color-gray-400").trim() || "#b3a6d6"
+    this._colorTop = style.getPropertyValue("--color-interactive").trim() || "#3ee6d4"
   }
 
   _setupCanvas() {

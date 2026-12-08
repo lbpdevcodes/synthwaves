@@ -14,7 +14,7 @@ RSpec.describe "API::V1::Native", type: :request do
         json = response.parsed_body
         expect(json["email"]).to eq(user.email_address)
         expect(json["subsonic_password"]).to eq("test_subsonic_pass")
-        expect(json["theme"]).to eq(user.theme)
+        expect(json["theme"]).to eq("synthwave")
       end
     end
 

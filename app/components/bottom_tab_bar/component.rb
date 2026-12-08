@@ -33,9 +33,9 @@ module BottomTabBar
 
     def tab_classes(tab)
       if active?(tab)
-        "text-neon-cyan"
+        "text-primary"
       else
-        "text-white"
+        "text-gray-400 hover:text-white"
       end
     end
 

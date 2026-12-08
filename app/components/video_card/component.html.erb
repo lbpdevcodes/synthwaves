@@ -6,7 +6,7 @@
       <%= actions %>
     </div>
   <% end %>
-  <%= link_to helpers.url_for(video), class: "group block h-full bg-gray-800/60 border border-gray-700 rounded-xl overflow-hidden hover:border-neon-cyan/50 hover:bg-gray-800 transition-all duration-200 collection-card", data: { turbo_frame: "_top" } do %>
+  <%= link_to helpers.url_for(video), class: "group block h-full bg-gray-800/60 border border-gray-700 rounded-xl overflow-hidden hover:border-interactive/50 hover:bg-gray-800 transition-all duration-200 collection-card", data: { turbo_frame: "_top" } do %>
     <div class="collection-card-inner">
     <div class="relative aspect-video bg-gray-900 overflow-hidden collection-card-image">
       <% if video.cover_image.attached? %>
@@ -24,7 +24,7 @@
       <% end %>
       <% if video.status == "processing" %>
         <div class="absolute inset-0 bg-black/60 flex items-center justify-center">
-          <div class="w-6 h-6 border-2 border-neon-cyan border-t-transparent rounded-full animate-spin"></div>
+          <div class="w-6 h-6 border-2 border-interactive border-t-transparent rounded-full animate-spin"></div>
         </div>
       <% elsif video.status == "failed" %>
         <div class="absolute inset-0 bg-black/60 flex items-center justify-center">
@@ -37,13 +37,13 @@
         </div>
       <% end %>
       <% if resolution_label && video.status == "ready" %>
-        <div class="absolute top-1.5 right-1.5 px-1.5 py-0.5 bg-neon-cyan/20 border border-neon-cyan/30 rounded text-[10px] text-neon-cyan font-medium">
+        <div class="absolute top-1.5 right-1.5 px-1.5 py-0.5 bg-interactive/20 border border-interactive/30 rounded text-[10px] text-interactive font-medium">
           <%= resolution_label %>
         </div>
       <% end %>
     </div>
     <div class="p-3 collection-card-body">
-      <h3 class="text-sm font-medium text-white truncate group-hover:text-neon-cyan transition-colors">
+      <h3 class="text-sm font-medium text-white truncate group-hover:text-interactive transition-colors">
         <% if show_episode_number? %><span class="text-gray-400"><%= episode_label %></span> <% end %><%= video.title %>
       </h3>
       <% if (line = second_line) %>

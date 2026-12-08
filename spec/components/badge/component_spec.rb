@@ -13,19 +13,19 @@ RSpec.describe Badge::Component, type: :component do
     expect(html.at_css("span")["class"]).to include("bg-gray-700", "text-gray-300")
   end
 
-  it "renders genre variant" do
+  it "renders a genre as a neutral chip with an interactive edge" do
     html = render_inline(described_class.new(text: "Rock", variant: :genre))
-    expect(html.at_css("span")["class"]).to include("bg-neon-cyan/20", "text-neon-cyan")
+    expect(html.at_css("span")["class"]).to include("bg-gray-700", "text-gray-100", "ring-interactive/40")
   end
 
-  it "renders mood variant" do
+  it "renders a mood as a neutral chip with a primary edge, apart from genres" do
     html = render_inline(described_class.new(text: "Chill", variant: :mood))
-    expect(html.at_css("span")["class"]).to include("bg-neon-purple/20", "text-neon-purple")
+    expect(html.at_css("span")["class"]).to include("bg-gray-700", "text-gray-100", "ring-primary/40")
   end
 
   it "renders primary variant" do
     html = render_inline(described_class.new(text: "Hot", variant: :primary))
-    expect(html.at_css("span")["class"]).to include("bg-neon-pink/20", "text-neon-pink")
+    expect(html.at_css("span")["class"]).to include("bg-primary/20", "text-primary")
   end
 
   it "renders danger variant" do

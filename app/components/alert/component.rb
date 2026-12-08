@@ -1,19 +1,19 @@
 module Alert
   class Component < ViewComponent::Base
     VARIANT_CLASSES = {
-      notice: "text-neon-cyan bg-neon-cyan/10 border-neon-cyan/20",
+      notice: "text-gray-100 bg-gray-800 border-interactive/40",
       alert: "text-red-400 bg-red-500/10 border-red-500/20",
-      success: "text-laser-green bg-laser-green/10 border-laser-green/20",
-      warning: "text-sunset-orange bg-sunset-orange/10 border-sunset-orange/20",
-      info: "text-neon-purple bg-neon-purple/10 border-neon-purple/20"
+      success: "text-success bg-success/10 border-success/20",
+      warning: "text-warning bg-warning/10 border-warning/20",
+      info: "text-gray-100 bg-gray-800 border-interactive/40"
     }.freeze
 
     DISMISS_CLASSES = {
-      notice: "text-neon-cyan/60 hover:text-neon-cyan",
+      notice: "text-gray-400 hover:text-white",
       alert: "text-red-400/60 hover:text-red-400",
-      success: "text-laser-green/60 hover:text-laser-green",
-      warning: "text-sunset-orange/60 hover:text-sunset-orange",
-      info: "text-neon-purple/60 hover:text-neon-purple"
+      success: "text-success/60 hover:text-success",
+      warning: "text-warning/60 hover:text-warning",
+      info: "text-gray-400 hover:text-white"
     }.freeze
 
     ICONS = {

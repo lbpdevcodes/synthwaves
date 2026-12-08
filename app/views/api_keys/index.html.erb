@@ -8,14 +8,14 @@
   </div>
 
   <% if flash[:api_secret].present? %>
-    <div class="bg-laser-green/10 border border-laser-green/20 rounded-lg p-4 mb-6">
-      <h3 class="text-laser-green font-medium mb-2">Your Secret Key</h3>
-      <p class="text-sm text-laser-green/80 mb-3">Copy this secret key now. It won't be displayed again.</p>
+    <div class="bg-success/10 border border-success/20 rounded-lg p-4 mb-6">
+      <h3 class="text-success font-medium mb-2">Your Secret Key</h3>
+      <p class="text-sm text-success/80 mb-3">Copy this secret key now. It won't be displayed again.</p>
       <div class="flex items-center gap-2">
-        <code class="flex-1 bg-laser-green/20 px-3 py-2 rounded font-mono text-sm text-laser-green break-all">
+        <code class="flex-1 bg-success/20 px-3 py-2 rounded font-mono text-sm text-success break-all">
           <%= flash[:api_secret] %>
         </code>
-        <button onclick="navigator.clipboard.writeText('<%= flash[:api_secret] %>')" class="px-3 py-2 bg-green-600 hover:bg-green-500 text-white rounded text-sm">
+        <button onclick="navigator.clipboard.writeText('<%= flash[:api_secret] %>')" class="px-3 py-2 bg-success text-gray-900 hover:bg-success/80 rounded text-sm font-medium">
           Copy
         </button>
       </div>

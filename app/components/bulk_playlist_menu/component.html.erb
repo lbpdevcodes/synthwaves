@@ -1,5 +1,5 @@
 <div class="relative" data-controller="playlist-menu" data-action="click@window->playlist-menu#close">
-  <button data-action="click->playlist-menu#toggle" class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-800 border border-gray-700 rounded-lg hover:bg-gray-700 hover:text-neon-cyan">
+  <button data-action="click->playlist-menu#toggle" class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-800 border border-gray-700 rounded-lg hover:bg-gray-700 hover:text-interactive">
     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
     Add All to Playlist
   </button>
@@ -10,7 +10,7 @@
       <% track_ids.each do |id| %>
         <input type="hidden" name="track_ids[]" value="<%= id %>">
       <% end %>
-      <button type="submit" class="block w-full text-left px-4 py-2 text-sm font-medium text-neon-cyan hover:bg-gray-700 rounded-t-lg">
+      <button type="submit" class="block w-full text-left px-4 py-2 text-sm font-medium text-interactive hover:bg-gray-700 rounded-t-lg">
         New Playlist
       </button>
     </form>
@@ -21,7 +21,7 @@
                data-playlist-menu-target="input"
                data-action="input->playlist-menu#filter keydown->playlist-menu#filterKeydown"
                placeholder="Search playlists…"
-               class="w-full px-2 py-1 text-sm text-gray-200 bg-gray-900 border border-gray-600 rounded focus:outline-none focus:border-neon-cyan">
+               class="w-full px-2 py-1 text-sm text-gray-200 bg-gray-900 border border-gray-600 rounded focus:outline-none focus:border-interactive">
       </div>
       <div class="max-h-64 overflow-y-auto">
         <% playlists.each do |playlist| %>
@@ -31,7 +31,7 @@
               <% track_ids.each do |id| %>
                 <input type="hidden" name="track_ids[]" value="<%= id %>">
               <% end %>
-              <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-gray-400 hover:bg-gray-700 hover:text-neon-cyan">
+              <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-gray-400 hover:bg-gray-700 hover:text-interactive">
                 <%= playlist.name %>
               </button>
             </form>

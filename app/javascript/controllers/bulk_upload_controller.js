@@ -101,19 +101,19 @@ export default class extends Controller {
         directUploadWillStoreFileWithXHR: (request) => {
           request.upload.addEventListener("progress", (event) => {
             const percent = Math.round((event.loaded / event.total) * 100)
-            this.updateStatus(index, `${percent}%`, "text-neon-cyan")
+            this.updateStatus(index, `${percent}%`, "text-interactive")
           })
         }
       })
 
-      this.updateStatus(index, "Uploading...", "text-neon-cyan")
+      this.updateStatus(index, "Uploading...", "text-interactive")
 
       upload.create((error, blob) => {
         if (error) {
           this.updateStatus(index, "Failed", "text-red-400")
           reject(error)
         } else {
-          this.updateStatus(index, "Done", "text-green-400")
+          this.updateStatus(index, "Done", "text-success")
           resolve({ signedId: blob.signed_id, filename: file.name })
         }
       })

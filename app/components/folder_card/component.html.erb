@@ -4,7 +4,7 @@
   <div aria-hidden="true" class="collection-card-stack absolute inset-x-4 -top-2 h-1 rounded-t-lg border border-b-0 border-gray-700/70 bg-gray-800/40"></div>
   <div aria-hidden="true" class="collection-card-stack absolute inset-x-2 -top-1 h-1 rounded-t-lg border border-b-0 border-gray-700 bg-gray-800/60"></div>
   <%= render "shared/card_edit_link", url: helpers.edit_folder_path(folder), name: folder.name %>
-  <%= link_to helpers.folder_path(folder), class: "relative group block h-full bg-gray-800/60 border border-gray-700 rounded-xl overflow-hidden hover:border-neon-cyan/50 hover:bg-gray-800 transition-all duration-200 collection-card", data: { turbo_frame: "_top" } do %>
+  <%= link_to helpers.folder_path(folder), class: "relative group block h-full bg-gray-800/60 border border-gray-700 rounded-xl overflow-hidden hover:border-interactive/50 hover:bg-gray-800 transition-all duration-200 collection-card", data: { turbo_frame: "_top" } do %>
     <div class="collection-card-inner">
       <div class="relative aspect-video bg-gray-900 collection-card-image">
         <% if (cover = folder.cover) %>
@@ -18,7 +18,7 @@
         <% end %>
       </div>
       <div class="p-3 collection-card-body">
-        <h3 class="text-sm font-medium text-white truncate group-hover:text-neon-cyan transition-colors"><%= folder.name %></h3>
+        <h3 class="text-sm font-medium text-white truncate group-hover:text-interactive transition-colors"><%= folder.name %></h3>
         <p class="text-xs text-gray-400 truncate mt-0.5"><%= count_line %></p>
       </div>
     </div>

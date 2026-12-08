@@ -29,7 +29,7 @@
      <%= tag.attributes(data: row_data) %>>
   <div class="flex items-center gap-3 min-w-0 flex-1">
     <%= leading if leading? %>
-    <button type="button" data-action="song-row#play" class="w-8 coarse:w-10 text-center text-gray-400 hover:text-neon-pink group/play">
+    <button type="button" data-action="song-row#play" class="w-8 coarse:w-10 text-center text-gray-400 hover:text-primary group/play">
       <% if number %>
         <span class="group-hover/play:hidden coarse:hidden" data-song-row-target="trackNumber"><%= number %></span>
       <% end %>

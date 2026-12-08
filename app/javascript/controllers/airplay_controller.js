@@ -27,10 +27,10 @@ export default class extends Controller {
       if (this.hasButtonTarget) {
         if (active) {
           this.buttonTarget.classList.remove("text-gray-400")
-          this.buttonTarget.classList.add("text-neon-cyan")
+          this.buttonTarget.classList.add("text-primary")
         } else {
           this.buttonTarget.classList.add("text-gray-400")
-          this.buttonTarget.classList.remove("text-neon-cyan")
+          this.buttonTarget.classList.remove("text-primary")
         }
       }
 

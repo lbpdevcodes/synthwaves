@@ -3,10 +3,10 @@ require "rails_helper"
 RSpec.describe Alert::Component, type: :component do
   include ViewComponent::TestHelpers
 
-  it "renders notice variant with correct classes" do
-    html = render_inline(described_class.new(text: "Success!", variant: :notice))
+  it "renders a notice as neutral copy with an interactive edge" do
+    html = render_inline(described_class.new(text: "Saved.", variant: :notice))
     alert = html.at_css("[role='alert']")
-    expect(alert["class"]).to include("text-neon-cyan", "bg-neon-cyan/10")
+    expect(alert["class"]).to include("text-gray-100", "bg-gray-800", "border-interactive/40")
   end
 
   it "renders alert variant with correct classes" do
@@ -18,19 +18,19 @@ RSpec.describe Alert::Component, type: :component do
   it "renders success variant with correct classes" do
     html = render_inline(described_class.new(text: "Done!", variant: :success))
     alert = html.at_css("[role='alert']")
-    expect(alert["class"]).to include("text-laser-green", "bg-laser-green/10")
+    expect(alert["class"]).to include("text-success", "bg-success/10")
   end
 
   it "renders warning variant with correct classes" do
     html = render_inline(described_class.new(text: "Careful!", variant: :warning))
     alert = html.at_css("[role='alert']")
-    expect(alert["class"]).to include("text-sunset-orange", "bg-sunset-orange/10")
+    expect(alert["class"]).to include("text-warning", "bg-warning/10")
   end
 
-  it "renders info variant with correct classes" do
+  it "renders info like a notice: neutral copy with an interactive edge" do
     html = render_inline(described_class.new(text: "FYI", variant: :info))
     alert = html.at_css("[role='alert']")
-    expect(alert["class"]).to include("text-neon-purple", "bg-neon-purple/10")
+    expect(alert["class"]).to include("text-gray-100", "bg-gray-800", "border-interactive/40")
   end
 
   it "renders the text" do

@@ -2,7 +2,7 @@ module Button
   class Component < ViewComponent::Base
     LAYOUTS = {
       button: {
-        base: "inline-flex items-center justify-center font-medium transition-all cursor-pointer",
+        base: "inline-flex items-center justify-center font-medium transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive",
         include_size: true,
         include_rounded: true
       },
@@ -31,21 +31,22 @@ module Button
     }.freeze
 
     STYLE_CLASSES = {
-      primary: "bg-neon-pink text-white hover:shadow-neon-pink",
-      secondary: "bg-gray-700 text-neon-cyan hover:bg-gray-600",
+      primary: "bg-primary text-gray-900 hover:glow-primary",
+      secondary: "bg-gray-700 text-white hover:bg-gray-600",
       danger: "bg-gray-700 text-red-400 hover:bg-gray-600",
-      ghost: "border border-gray-600 text-gray-400 hover:border-neon-cyan hover:text-neon-cyan",
-      link: "text-neon-cyan hover:underline",
-      gradient: "bg-sunset-gradient text-white hover:shadow-neon-pink",
-      menu_item: "block w-full text-left text-white hover:bg-gray-700 hover:text-neon-cyan",
-      inline_link: "hover:text-neon-cyan hover:underline",
-      nav_link: "text-white hover:text-neon-cyan"
+      ghost: "border border-gray-600 text-gray-400 hover:border-interactive hover:text-interactive",
+      link: "text-interactive hover:underline",
+      gradient: "bg-sunset-gradient text-gray-900 hover:glow-primary",
+      menu_item: "block w-full text-left text-white hover:bg-gray-700 hover:text-interactive",
+      inline_link: "hover:text-interactive hover:underline",
+      nav_link: "text-white hover:text-interactive"
     }.freeze
 
     SIZE_CLASSES = {
       default: "px-4 py-2 text-sm",
       small: "px-3 py-1.5 text-sm",
-      extra_small: "px-2 py-1 text-xs"
+      extra_small: "px-2 py-1 text-xs",
+      large: "px-6 py-3 text-base"
     }.freeze
 
     ROUNDED_CLASSES = {

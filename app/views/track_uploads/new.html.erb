@@ -20,7 +20,7 @@
       <div>
         <%= label_tag :album_title, "Album by #{@upload.artist.name}", class: "block text-sm font-medium text-gray-400 mb-1" %>
         <%= text_field_tag :album_title, @upload.album_title, list: "artist-album-titles", autocomplete: "off",
-              class: "w-full rounded-lg bg-gray-800 border border-gray-700 px-3 py-2 text-white focus:outline-neon-cyan" %>
+              class: "w-full rounded-lg bg-gray-800 border border-gray-700 px-3 py-2 text-white focus:outline-interactive" %>
         <datalist id="artist-album-titles">
           <% @upload.artist_album_titles.each do |title| %>
             <option value="<%= title %>"></option>
@@ -35,7 +35,7 @@
       <input type="file" accept="audio/*,.flac,.m4a,.ogg,.wav" multiple required
              data-bulk-upload-target="input"
              data-action="change->bulk-upload#filesChanged"
-             class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-neon-cyan/10 file:text-neon-cyan hover:file:bg-neon-cyan/20">
+             class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-interactive/10 file:text-interactive hover:file:bg-interactive/20">
       <p class="mt-1 text-xs text-gray-500">Titles, track numbers and durations are read from each file's tags.</p>
     </div>
 
@@ -45,7 +45,7 @@
     </div>
 
     <div class="flex items-center gap-3">
-      <%= f.submit "Upload", class: "px-4 py-2 bg-neon-pink text-white rounded-lg hover:shadow-neon-pink cursor-pointer disabled:opacity-60",
+      <%= f.submit "Upload", class: "px-4 py-2 bg-primary text-gray-900 rounded-lg hover:glow-primary cursor-pointer disabled:opacity-60",
             data: { bulk_upload_target: "submit" } %>
       <% if turbo_frame_request? %>
         <button type="button" data-action="modal#close" class="px-4 py-2 text-gray-300 hover:text-white rounded-lg">Cancel</button>

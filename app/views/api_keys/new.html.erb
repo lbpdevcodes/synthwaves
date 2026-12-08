@@ -19,19 +19,19 @@
 
       <div>
         <%= form.label :name, class: "block text-sm font-medium text-gray-400 mb-1" %>
-        <%= form.text_field :name, class: "w-full rounded-md border-gray-700 bg-gray-800 text-white shadow-sm focus:border-neon-cyan focus:ring-neon-cyan", placeholder: "e.g., Production Server, Mobile App" %>
+        <%= form.text_field :name, class: "w-full rounded-md border-gray-700 bg-gray-800 text-white shadow-sm focus:border-interactive focus:ring-interactive", placeholder: "e.g., Production Server, Mobile App" %>
         <p class="mt-1 text-sm text-gray-400">A descriptive name to identify this key</p>
       </div>
 
       <div>
         <%= form.label :expires_at, "Expiration (optional)", class: "block text-sm font-medium text-gray-400 mb-1" %>
-        <%= form.datetime_local_field :expires_at, class: "w-full rounded-md border-gray-700 bg-gray-800 text-white shadow-sm focus:border-neon-cyan focus:ring-neon-cyan" %>
+        <%= form.datetime_local_field :expires_at, class: "w-full rounded-md border-gray-700 bg-gray-800 text-white shadow-sm focus:border-interactive focus:ring-interactive" %>
         <p class="mt-1 text-sm text-gray-400">Leave blank for a key that never expires</p>
       </div>
 
       <div class="flex justify-end gap-3">
         <%= render Button::Component.new(label: "Cancel", behavior: :navigation, link_url: api_keys_path, style: :ghost) %>
-        <%= form.submit "Create API Key", class: "rounded-md px-4 py-2 bg-neon-pink hover:shadow-neon-pink text-white font-medium cursor-pointer" %>
+        <%= form.submit "Create API Key", class: "rounded-md px-4 py-2 bg-primary hover:glow-primary text-gray-900 font-medium cursor-pointer" %>
       </div>
     <% end %>
   </div>

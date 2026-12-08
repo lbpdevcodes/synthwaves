@@ -11,7 +11,12 @@ RSpec.describe "Static::Landing", type: :request do
 
       it "displays the six feature cards" do
         features = Nokogiri::HTML(response.body).css("#features h3").map { |h3| h3.text.strip }
-        expect(features).to eq(["Music Library", "Playlists", "Stream Anywhere", "Podcasts", "Internet Radio", "Themes"])
+        expect(features).to eq(["Music Library", "Playlists", "Stream Anywhere", "Podcasts", "Internet Radio", "Videos"])
+      end
+
+      it "headlines the page with the thesis, not the wordmark" do
+        headings = Nokogiri::HTML(response.body).css("h1").map { |h1| h1.text.strip }
+        expect(headings).to eq(["Stop renting your music."])
       end
 
       it "no longer pitches live TV" do
@@ -24,7 +29,7 @@ RSpec.describe "Static::Landing", type: :request do
       end
 
       it "shows the true cost of renting as an itemized receipt" do
-        expect(response.body).to include("The math of renting")
+        expect(response.body).to include("Ten years of streaming, itemized.")
         expect(response.body).to include("$1,318.80")
         expect(response.body).to include("Songs you own")
         expect(response.body).to include("Take nothing with you")
@@ -45,6 +50,38 @@ RSpec.describe "Static::Landing", type: :request do
         expect(response.body).not_to include("Download on the App Store")
         expect(response.body).not_to include("Coming Soon")
         expect(response.body).not_to include("Built with")
+      end
+    end
+
+    context "when sign-up is closed" do
+      before do
+        Flipper.disable(:open_registration)
+        get root_path
+      end
+
+      it "offers to host your own copy from GitHub" do
+        links = Nokogiri::HTML(response.body).css("a").select { |a| a.text.strip == "Host your own" }
+        expect(links.map { |a| a["href"] }.uniq).to eq(["https://github.com/lbpdevcodes/synthwaves"])
+      end
+
+      it "offers no sign-up link" do
+        expect(response.body).not_to include(new_registration_path)
+      end
+    end
+
+    context "when sign-up is open" do
+      before do
+        Flipper.enable(:open_registration)
+        get root_path
+      end
+
+      it "sends the main button to sign-up" do
+        link = Nokogiri::HTML(response.body).css("a").find { |a| a.text.strip == "Start your collection" }
+        expect(link["href"]).to eq(new_registration_path)
+      end
+
+      it "doesn't offer to host your own" do
+        expect(response.body).not_to include("Host your own")
       end
     end
 

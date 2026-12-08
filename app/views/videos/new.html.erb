@@ -15,24 +15,24 @@
     <div>
       <label class="block text-sm font-medium text-gray-400 mb-1">Video File</label>
       <input type="file" name="video_file" accept="video/*,.mkv" required
-             class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-neon-cyan/10 file:text-neon-cyan hover:file:bg-neon-cyan/20">
+             class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-interactive/10 file:text-interactive hover:file:bg-interactive/20">
       <p class="mt-1 text-sm text-gray-400">MP4, MKV, WebM, or other video formats. Non-MP4 formats will be converted automatically.</p>
     </div>
 
     <div>
       <label class="block text-sm font-medium text-gray-400 mb-1">Title <span class="text-gray-400">(optional)</span></label>
       <input type="text" name="title" placeholder="Extracted from filename if blank"
-             class="w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-neon-cyan px-3 py-2 text-sm border">
+             class="w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border">
     </div>
 
     <div>
       <label class="block text-sm font-medium text-gray-400 mb-1">Description <span class="text-gray-400">(optional)</span></label>
       <textarea name="description" rows="3" placeholder="Add a description..."
-                class="w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-neon-cyan px-3 py-2 text-sm border"></textarea>
+                class="w-full rounded-lg bg-gray-800 border-gray-700 text-white focus:outline-interactive px-3 py-2 text-sm border"></textarea>
     </div>
 
     <div>
-      <%= f.submit "Upload", class: "px-4 py-2 bg-neon-pink text-white rounded-lg hover:shadow-neon-pink cursor-pointer" %>
+      <%= f.submit "Upload", class: "px-4 py-2 bg-primary text-gray-900 rounded-lg hover:glow-primary cursor-pointer" %>
     </div>
   <% end %>
 </div>

@@ -3,15 +3,15 @@
     <div class="min-w-0 flex-1">
       <p class="text-sm font-medium text-white truncate"><%= download.filename %></p>
       <% if download.pending? %>
-        <span class="text-xs text-yellow-400">Queued...</span>
+        <span class="text-xs text-warning">Queued...</span>
       <% elsif download.processing? %>
-        <span class="text-xs text-neon-cyan">Preparing...</span>
+        <span class="text-xs text-interactive">Preparing...</span>
         <div class="mt-2 w-full bg-gray-700 rounded-full h-2">
-          <div class="bg-neon-cyan h-2 rounded-full transition-all duration-300" style="width: <%= download.progress_percentage %>%"></div>
+          <div class="bg-interactive h-2 rounded-full transition-all duration-300" style="width: <%= download.progress_percentage %>%"></div>
         </div>
         <p class="text-xs text-gray-400 mt-1"><%= download.processed_tracks %>/<%= download.total_tracks %> tracks</p>
       <% elsif download.ready? %>
-        <span class="text-xs text-green-400">Ready</span>
+        <span class="text-xs text-success">Ready</span>
         <%= render Button::Component.new(label: "Download", behavior: :navigation, link_url: file_download_path(download), size: :extra_small, extra_classes: "mt-2") %>
       <% elsif download.failed? %>
         <span class="text-xs text-red-400">Failed</span>

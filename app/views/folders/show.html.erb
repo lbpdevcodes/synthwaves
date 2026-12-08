@@ -26,7 +26,7 @@
         <% end %>
         <span><%= @folder.videos.count %> video(s)</span>
         <% if @processing_count > 0 %>
-          <span class="text-neon-cyan"><%= @processing_count %> processing</span>
+          <span class="text-interactive"><%= @processing_count %> processing</span>
         <% end %>
         <% if @failed_count > 0 %>
           <span class="text-red-400"><%= @failed_count %> failed</span>

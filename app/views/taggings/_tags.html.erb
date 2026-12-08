@@ -17,16 +17,16 @@
         <%= f.hidden_field :taggable_type, name: "tagging[taggable_type]", value: taggable.class.name %>
         <%= f.hidden_field :taggable_id, name: "tagging[taggable_id]", value: taggable.id %>
         <input type="text" name="tagging[name]" placeholder="Tag name..." required
-               class="w-full px-2 py-1 text-xs rounded border border-gray-600 bg-gray-900 text-white focus:outline-none focus:ring-1 focus:ring-neon-cyan">
+               class="w-full px-2 py-1 text-xs rounded border border-gray-600 bg-gray-900 text-white focus:outline-none focus:ring-1 focus:ring-interactive">
         <div class="flex gap-2">
           <label class="flex items-center gap-1 text-xs text-gray-400">
-            <input type="radio" name="tagging[tag_type]" value="genre" checked class="text-neon-cyan"> Genre
+            <input type="radio" name="tagging[tag_type]" value="genre" checked class="accent-primary"> Genre
           </label>
           <label class="flex items-center gap-1 text-xs text-gray-400">
-            <input type="radio" name="tagging[tag_type]" value="mood" class="text-neon-purple"> Mood
+            <input type="radio" name="tagging[tag_type]" value="mood" class="accent-primary"> Mood
           </label>
         </div>
-        <button type="submit" class="w-full px-2 py-1 text-xs font-medium rounded bg-neon-cyan/20 text-neon-cyan hover:bg-neon-cyan/30 transition-colors">
+        <button type="submit" class="w-full px-2 py-1 text-xs font-medium rounded bg-interactive/20 text-interactive hover:bg-interactive/30 transition-colors">
           Add
         </button>
       <% end %>
