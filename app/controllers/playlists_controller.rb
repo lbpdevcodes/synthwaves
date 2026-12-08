@@ -3,7 +3,7 @@ class PlaylistsController < ApplicationController
   include ModalForm
   include DestroyRedirect
 
-  before_action :set_playlist, only: [:show, :edit, :update, :destroy, :merge]
+  before_action :set_playlist, only: [:show, :edit, :update, :destroy, :merge, :shuffle]
 
   def index
     @query = params[:q]
@@ -62,6 +62,13 @@ class PlaylistsController < ApplicationController
     redirect_to @playlist, alert: e.message
   rescue ActiveRecord::RecordNotFound
     redirect_to @playlist, alert: "Source playlist not found."
+  end
+
+  # Saves a new random order, so the list itself reads 1..N in shuffled
+  # order. The play queue is left alone.
+  def shuffle
+    @playlist.shuffle!
+    respond_in_place "Shuffled #{@playlist.name}.", fallback: @playlist
   end
 
   def destroy
