@@ -56,6 +56,34 @@ RSpec.describe "SmartPlaylists", type: :request do
       expect(form&.at_css("input[name='_method'][value='delete']")).to be_present
     end
 
+    it "reads a page of favorites in the same number of queries however many tracks it shows" do
+      create(:favorite, user: user, favorable: track_with_cover)
+      one_track = queries_during { get smart_playlist_path(:favorites) }
+      2.times { create(:favorite, user: user, favorable: track_with_cover) }
+      three_tracks = queries_during { get smart_playlist_path(:favorites) }
+
+      expect(three_tracks).to eq(one_track)
+    end
+
+    it "reads Most Played in the same number of queries however many tracks it shows" do
+      create(:play_history, user: user, track: track_with_cover)
+      one_track = queries_during { get smart_playlist_path(:most_played) }
+      2.times { create(:play_history, user: user, track: track_with_cover) }
+      three_tracks = queries_during { get smart_playlist_path(:most_played) }
+
+      expect(three_tracks).to eq(one_track)
+    end
+
+    it "shows favorites 50 at a time, numbered on from the page before" do
+      51.times { |i| create(:favorite, user: user, favorable: create(:track, user: user, title: format("Song %02d", i))) }
+
+      get smart_playlist_path(:favorites)
+      expect(row_numbers).to eq((1..50).to_a)
+
+      get smart_playlist_path(:favorites, page: 2)
+      expect(row_numbers).to eq([51])
+    end
+
     it "shows empty state when no tracks match" do
       get smart_playlist_path(:heavy_rotation)
       expect(response.body).to include("No tracks match this playlist yet")
@@ -73,5 +101,22 @@ RSpec.describe "SmartPlaylists", type: :request do
         expect(response).to redirect_to(new_session_path)
       end
     end
+  end
+
+  # A track on an album of its own with a cover, so each row has its own artist, album and cover to read.
+  def track_with_cover
+    album = create(:album, :with_cover_image, user: user)
+    create(:track, user: user, album: album, artist: album.artist)
+  end
+
+  def row_numbers
+    Nokogiri::HTML(response.body).css("[data-song-row-target='trackNumber']").map { |n| n.text.to_i }
+  end
+
+  def queries_during(&request)
+    queries = 0
+    counter = ->(*, payload) { queries += 1 unless payload[:cached] || payload[:name] == "SCHEMA" }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &request)
+    queries
   end
 end

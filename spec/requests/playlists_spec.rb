@@ -411,6 +411,34 @@ RSpec.describe "Playlists", type: :request do
       }.to change(Playlist, :count).by(-1)
     end
   end
+
+  describe "reading a playlist page" do
+    let(:playlist) { create(:playlist, user: user) }
+
+    it "takes the same number of queries however many tracks the page shows" do
+      add_track_with_cover
+      one_track = queries_during { get playlist_path(playlist) }
+      2.times { add_track_with_cover }
+      three_tracks = queries_during { get playlist_path(playlist) }
+
+      expect(three_tracks).to eq(one_track)
+    end
+
+    # A favorite on an album of its own with a cover, so each row has its own artist, album, cover and star to read.
+    def add_track_with_cover
+      album = create(:album, :with_cover_image, user: user)
+      track = create(:track, user: user, album: album, artist: album.artist)
+      create(:favorite, user: user, favorable: track)
+      playlist.add_track(track)
+    end
+
+    def queries_during(&request)
+      queries = 0
+      counter = ->(*, payload) { queries += 1 unless payload[:cached] || payload[:name] == "SCHEMA" }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &request)
+      queries
+    end
+  end
 end
 
 RSpec.describe "Playlists in the modal", type: :request do

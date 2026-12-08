@@ -13,7 +13,7 @@
     <% @tracks.each_with_index do |track, i| %>
       <%= render TrackRow::Component.new(
         track: track,
-        number: i + 1,
+        number: @pagy.offset + i + 1,
         link_title: true,
         link_subtitle: true,
         show_album: true,
@@ -28,4 +28,9 @@
       <div class="px-4 py-8 text-center text-muted text-sm">No tracks match this playlist yet</div>
     <% end %>
   </div>
+  <% if @pagy.pages > 1 %>
+    <div class="mt-6 flex justify-center">
+      <%== @pagy.series_nav %>
+    </div>
+  <% end %>
 </div>

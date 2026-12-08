@@ -2,6 +2,10 @@ module TrackRow
   class Component < ViewComponent::Base
     include TracksHelper
 
+    # What a row and its TrackActions read from each track. A list preloads these, so its rows cost the same
+    # number of queries however many there are.
+    PRELOAD = [:artist, :audio_file_attachment, {album: {cover_image_attachment: :blob}}].freeze
+
     renders_one :leading
     renders_one :trailing
 

@@ -55,7 +55,7 @@ class SmartPlaylistService
   private
 
   def favorites
-    @user.favorite_tracks.includes(:artist, :album)
+    @user.favorite_tracks
   end
 
   def most_played
