@@ -8,8 +8,8 @@
   <div class="bg-surface rounded-lg border border-line p-6">
     <%= form_with model: @external_stream, class: "space-y-4", data: { controller: "external-stream-form", action: "submit->external-stream-form#submit" } do |f| %>
       <% if @external_stream.errors.any? %>
-        <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-          <ul class="text-sm text-red-700 list-disc list-inside">
+        <div class="bg-danger-soft border border-danger-line rounded-lg p-4">
+          <ul class="text-sm text-danger list-disc list-inside">
             <% @external_stream.errors.full_messages.each do |message| %>
               <li><%= message %></li>
             <% end %>
@@ -22,7 +22,7 @@
         <div class="grid grid-cols-2 gap-3" data-external-stream-form-target="tabs">
           <label class="relative flex flex-col items-center gap-2 p-4 rounded-lg border-2 cursor-pointer transition-colors has-[:checked]:border-primary-strong has-[:checked]:bg-primary/10 border-line-strong hover:border-line-strong">
             <%= f.radio_button :source_type, "youtube", checked: @external_stream.source_type != "stream", data: { action: "external-stream-form#toggle" }, class: "sr-only" %>
-            <svg class="w-6 h-6 text-red-700" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.546 12 3.546 12 3.546s-7.505 0-9.377.504A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.504 9.376.504 9.376.504s7.505 0 9.377-.504a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            <svg class="w-6 h-6 text-danger" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.546 12 3.546 12 3.546s-7.505 0-9.377.504A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.504 9.376.504 9.376.504s7.505 0 9.377-.504a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
             <span class="text-sm font-medium text-ink">YouTube</span>
           </label>
           <label class="relative flex flex-col items-center gap-2 p-4 rounded-lg border-2 cursor-pointer transition-colors has-[:checked]:border-primary-strong has-[:checked]:bg-primary/10 border-line-strong hover:border-line-strong">
@@ -56,7 +56,7 @@
       </div>
 
       <div class="pt-2">
-        <%= f.submit "Add Station", class: "px-4 py-2 bg-primary text-ink rounded-lg cursor-pointer" %>
+        <%= f.submit "Add Station", class: "px-4 py-2 bg-primary text-on-primary rounded-lg cursor-pointer" %>
       </div>
     <% end %>
   </div>

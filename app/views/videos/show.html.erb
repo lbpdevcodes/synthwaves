@@ -8,7 +8,7 @@
   </div>
 
   <% if @video.status == "ready" && @video.file.attached? %>
-    <div class="mb-6 relative bg-black rounded-xl overflow-hidden aspect-video"
+    <div class="mb-6 relative bg-media rounded-xl overflow-hidden aspect-video"
          data-controller="video-player"
          data-video-native-type="uploaded_video"
          data-video-native-title="<%= @video.title %>"
@@ -40,10 +40,10 @@
   <% elsif @video.status == "failed" %>
     <div class="mb-6 bg-surface rounded-xl aspect-video flex items-center justify-center">
       <div class="text-center">
-        <svg class="w-10 h-10 text-red-700 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-10 h-10 text-danger mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
         </svg>
-        <p class="text-red-700">Processing failed</p>
+        <p class="text-danger">Processing failed</p>
         <% if @video.error_message.present? %>
           <p class="text-xs text-muted mt-1"><%= @video.error_message %></p>
         <% end %>
@@ -90,7 +90,7 @@
         <%= render "favorites/button", favorable: @video, favorited: Current.user.favorites.exists?(favorable: @video) %>
         <%= render FolderMenu::Component.new(video: @video, folders: current_folder_tree) %>
         <%= render Button::Component.new(label: "Edit", behavior: :navigation, link_url: edit_video_path(@video), style: :secondary) %>
-        <%= button_to "Delete", video_path(@video), method: :delete, data: { turbo_confirm: "Are you sure?" }, class: "px-4 py-2 bg-red-700 text-white rounded-lg hover:bg-red-800" %>
+        <%= button_to "Delete", video_path(@video), method: :delete, data: { turbo_confirm: "Are you sure?" }, class: "px-4 py-2 bg-danger text-on-danger rounded-lg hover:bg-danger-hover" %>
       </div>
     </div>
   </div>

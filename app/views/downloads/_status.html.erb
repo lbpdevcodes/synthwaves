@@ -14,7 +14,7 @@
         <span class="text-xs text-success">Ready</span>
         <%= render Button::Component.new(label: "Download", behavior: :navigation, link_url: file_download_path(download), size: :extra_small, extra_classes: "mt-2") %>
       <% elsif download.failed? %>
-        <span class="text-xs text-red-700">Failed</span>
+        <span class="text-xs text-danger">Failed</span>
         <% if download.error_message.present? %>
           <p class="text-xs text-muted mt-1"><%= download.error_message %></p>
         <% end %>
@@ -23,7 +23,7 @@
       <% end %>
     </div>
     <% if download.pending? || download.processing? %>
-      <%= button_to download_path(download), method: :delete, class: "text-muted hover:text-red-700", title: "Cancel download" do %>
+      <%= button_to download_path(download), method: :delete, class: "text-muted hover:text-danger", title: "Cancel download" do %>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       <% end %>
     <% elsif download.ready? || download.failed? || download.cancelled? %>

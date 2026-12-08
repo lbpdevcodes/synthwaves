@@ -2,7 +2,7 @@ module Alert
   class Component < ViewComponent::Base
     VARIANT_CLASSES = {
       notice: "text-ink bg-surface border-interactive/40",
-      alert: "text-red-700 bg-red-50 border-red-200",
+      alert: "text-danger bg-danger-soft border-danger-line",
       success: "text-success bg-success/10 border-success/20",
       warning: "text-warning bg-warning/10 border-warning/20",
       info: "text-ink bg-surface border-interactive/40"
@@ -10,7 +10,7 @@ module Alert
 
     DISMISS_CLASSES = {
       notice: "text-muted hover:text-ink",
-      alert: "text-red-700 hover:text-red-700",
+      alert: "text-danger hover:text-danger",
       success: "text-success/60 hover:text-success",
       warning: "text-warning/60 hover:text-warning",
       info: "text-muted hover:text-ink"

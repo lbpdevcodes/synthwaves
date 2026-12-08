@@ -110,7 +110,7 @@ export default class extends Controller {
 
       upload.create((error, blob) => {
         if (error) {
-          this.updateStatus(index, "Failed", "text-red-700")
+          this.updateStatus(index, "Failed", "text-danger")
           reject(error)
         } else {
           this.updateStatus(index, "Done", "text-success")

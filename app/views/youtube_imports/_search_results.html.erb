@@ -1,6 +1,6 @@
 <turbo-frame id="youtube-search-results">
   <% if @error.present? %>
-    <p class="text-red-700 text-sm mt-2"><%= @error %></p>
+    <p class="text-danger text-sm mt-2"><%= @error %></p>
   <% elsif @query.present? && @results.empty? %>
     <p class="text-muted text-sm mt-2">No results found for "<%= @query %>".</p>
   <% elsif @results.any? %>

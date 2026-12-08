@@ -16,7 +16,7 @@
     <%= render Button::Component.new(label: "Edit", behavior: :navigation, link_url: edit_artist_path(@artist), style: :secondary, size: :small, turbo_frame: "modal") %>
     <%= render Button::Component.new(label: "New album", behavior: :navigation, link_url: new_album_path(artist_id: @artist.id), style: :secondary, size: :small, turbo_frame: "modal") %>
     <%= render Button::Component.new(label: "Upload tracks", behavior: :navigation, link_url: new_track_upload_path(artist_id: @artist.id), style: :secondary, size: :small, turbo_frame: "modal") %>
-    <%= button_to "Delete", artist_path(@artist), method: :delete, class: "inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-red-700 bg-raised hover:bg-raised-strong rounded-lg transition-colors", data: { turbo_confirm: artist_delete_confirmation(@artist) } %>
+    <%= button_to "Delete", artist_path(@artist), method: :delete, class: "inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-danger bg-raised hover:bg-raised-strong rounded-lg transition-colors", data: { turbo_confirm: artist_delete_confirmation(@artist) } %>
   </div>
 
   <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">

@@ -26,7 +26,7 @@
     <div class="flex gap-2">
       <% %i[week month year all_time].each do |range| %>
         <%= link_to stats_path(range: range),
-            class: "px-3 py-1.5 rounded-full text-sm font-medium transition-colors #{@time_range == range ? 'bg-primary text-ink' : 'bg-raised text-muted hover:text-ink'}",
+            class: "px-3 py-1.5 rounded-full text-sm font-medium transition-colors #{@time_range == range ? 'bg-primary text-on-primary' : 'bg-raised text-muted hover:text-ink'}",
             data: { turbo_frame: "stats-content" } do %>
           <%= range.to_s.titleize %>
         <% end %>

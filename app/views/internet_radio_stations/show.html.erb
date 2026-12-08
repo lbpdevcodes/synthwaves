@@ -72,7 +72,7 @@
 
       <div class="ml-auto flex items-center gap-2">
         <%= render Button::Component.new(label: "Edit", behavior: :navigation, link_url: edit_internet_radio_station_path(@station), style: :secondary) %>
-        <%= button_to "Delete", internet_radio_station_path(@station), method: :delete, data: { turbo_confirm: "Remove this station?" }, class: "px-4 py-2 text-sm font-medium text-red-700 bg-raised rounded-lg hover:bg-raised-strong transition-colors" %>
+        <%= button_to "Delete", internet_radio_station_path(@station), method: :delete, data: { turbo_confirm: "Remove this station?" }, class: "px-4 py-2 text-sm font-medium text-danger bg-raised rounded-lg hover:bg-raised-strong transition-colors" %>
       </div>
     </div>
   </div>
