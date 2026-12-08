@@ -167,6 +167,6 @@ Returned by `getVideos`, `getVideo`, and in a folder's `video` list (`getFolder`
 - [Media](media.md) — `stream`, `download`, `getCoverArt`
 - [Search](search.md) — `search3`
 - [Lists](lists.md) — `getAlbumList2`, `getRandomSongs`
-- [Playlists](playlists.md) — `getPlaylists`, `getPlaylist`, `createPlaylist`, `deletePlaylist`
+- [Playlists](playlists.md) — `getPlaylists`, `getPlaylist`, `createPlaylist`, `deletePlaylist`, `shufflePlaylist`
 - [Interaction](interaction.md) — `star`, `unstar`, `getStarred2`, `scrobble`
 - [Video](video.md) — `getVideos`, `getVideo`, `getVideoSubtitle`, `videoStream`, `getVideoThumbnail`, `savePlaybackPosition`, `getPlaybackPosition`, `getFolders`, `getFolder`, `createFolder`, `updateFolder`, `deleteFolder`, `getFolderCover`

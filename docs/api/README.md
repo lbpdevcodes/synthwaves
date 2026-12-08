@@ -50,7 +50,7 @@ Tracks, albums, artists, playlists, merging, and genre tags are listed under [Li
 | ------ | ----- | ------------------------------------------ | ------------------- |
 | POST   | `/mcp` | JSON-RPC 2.0 MCP endpoint for AI agents   | [mcp.md](mcp.md)    |
 
-### Subsonic API (36 endpoints)
+### Subsonic API (37 endpoints)
 
 | Endpoint               | Description                    | Doc                                       |
 | ---------------------- | ------------------------------ | ----------------------------------------- |
@@ -72,6 +72,7 @@ Tracks, albums, artists, playlists, merging, and genre tags are listed under [Li
 | `getPlaylist`          | Get playlist with tracks       | [playlists.md](subsonic/playlists.md)     |
 | `createPlaylist`       | Create or update playlist      | [playlists.md](subsonic/playlists.md)     |
 | `deletePlaylist`       | Delete a playlist              | [playlists.md](subsonic/playlists.md)     |
+| `shufflePlaylist`      | Save a playlist in a new random order | [playlists.md](subsonic/playlists.md) |
 | `star`                 | Favorite an item               | [interaction.md](subsonic/interaction.md) |
 | `unstar`               | Unfavorite an item             | [interaction.md](subsonic/interaction.md) |
 | `getStarred2`          | List favorites                 | [interaction.md](subsonic/interaction.md) |

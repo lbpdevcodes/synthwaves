@@ -265,6 +265,7 @@ curl -X POST https://your-server/api/v1/device_sign_in_claim \
 | POST | `/api/v1/playlists/:id/tracks` | `{"track_ids": [1, 2]}` | `{"added": 2, "tracks_count": 9}` |
 | DELETE | `/api/v1/playlists/:id/tracks/:playlist_track_id` | | 204 |
 | PATCH | `/api/v1/playlists/:id/track_order` | `{"playlist_track_ids": [5, 4, 6]}` | `{"reordered": 3}` |
+| POST | `/api/v1/playlists/:id/shuffle` | | `{"shuffled": 3}` |
 | POST | `/api/v1/playlists/:id/merge` | `{"source_playlist_id": 8}` | The surviving playlist |
 
 `GET` returns up to 100 rows per page through `page` and `per_page`. Each row has `position`, `playlist_track_id`, and a `track` with `id`, `title`, `duration`, `has_audio`, `artist`, and `album`.
@@ -272,6 +273,8 @@ curl -X POST https://your-server/api/v1/device_sign_in_claim \
 `POST .../tracks` skips tracks already in the playlist.
 
 `track_order` must list every entry in the playlist exactly once. Anything else is a 422, which also means the playlist changed since it was read.
+
+`shuffle` saves the playlist's entries in a new random order, numbered from 1. With two or more entries the order always changes. It doesn't touch anyone's play queue; read the playlist again to see the new order.
 
 ### Merging
 
