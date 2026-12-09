@@ -17,6 +17,12 @@ RSpec.describe TrackList::Component, type: :component do
     expect(headings(render_list(album_column: true))).to eq(["#", "Title", "Album", ""])
   end
 
+  it "hides the clock on a phone, where the rows hide their durations" do
+    clock = render_list.at_css("[data-track-list-headings] [aria-label='Duration']")
+
+    expect(clock["class"].split).to include("hidden", "sm:inline-block")
+  end
+
   it "names the duration column for screen readers" do
     expect(render_list.at_css("[data-track-list-headings] [aria-label='Duration']")).to be_present
   end

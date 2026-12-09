@@ -244,7 +244,7 @@ Constraints that shape the design:
 
 Owners edit their own artists, albums and tracks in a modal over the current page:
 
-- The layout carries an empty `<turbo-frame id="modal">`. Edit links target it with `data-turbo-frame="modal"` (the pencil in `TrackActions::Component`, `shared/_card_edit_link` on cards, the show-page Edit buttons).
+- The layout carries an empty `<turbo-frame id="modal">`. Edit links target it with `data-turbo-frame="modal"` (Edit in `TrackActions::Component`'s More menu, `shared/_card_edit_link` on cards, Edit in a show page's More menu).
 - An edit view renders through `shared/_modal_or_page`: inside `Modal::Component` when `turbo_frame_request?`, as a plain page when visited directly. `shared/_form_actions` makes Cancel close the modal; `shared/_delete_record` submits Delete as a full page (`data-turbo-frame="_top"`).
 - `ModalForm#respond_saved` answers a save from the modal with `turbo_stream.refresh(request_id: nil)`, so the page under the modal morphs and the empty frame closes it. The `request_id: nil` matters: Turbo ignores a refresh carrying the id of its own request.
 - `DestroyRedirect#redirect_after_destroy` returns to the referring page, or to the parent when the delete came from the record's own page.
@@ -324,7 +324,7 @@ Every list of rows sits in a `TrackList::Component` (`album_column:`, `headings:
 
 - **One grid** holds the headings (#, Title, Album, a clock) and the rows. Each row is a CSS subgrid of it, so every cell lines up under its heading, and a row renders only inside a TrackList.
 - **The rows stay siblings** in one container. A row's play queues its siblings (`song_row#playTracks` reads `parentElement`), and the playlist page's `sortable` controller rides on `rows_data`.
-- **On a phone** the row's play button is visually hidden but stays for screen readers. A tap on the row plays.
+- **A tap on a row's body plays** from that row; its links and buttons keep their own jobs, so the play button stays in sight on a phone.
 
 `TrackActions::Component` draws favorite and add to playlist, then a More menu: Add to queue (`song-row#addToQueue`), Go to album, Go to artist, Download and Edit. A page adds its own items through `menu_items`: a playlist adds Remove from this playlist.
 

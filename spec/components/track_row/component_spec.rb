@@ -247,6 +247,14 @@ RSpec.describe TrackRow::Component, type: :component do
     end
   end
 
+  describe "on a phone" do
+    it "keeps the play button in sight, since the title is a link and a tap on it leaves the page" do
+      play = render_component(link_title: true).at_css("button[data-action='song-row#play']")
+
+      expect(play["class"].split.grep(/sr-only|hidden/)).to be_empty
+    end
+  end
+
   describe "columns" do
     def row(html) = html.at_css("[data-controller~='song-row']")
 
