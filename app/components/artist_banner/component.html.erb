@@ -1,0 +1,28 @@
+<header class="relative -mx-5 lg:-mx-8 -mt-6 lg:-mt-8 mb-8 h-80 lg:h-96 <%= band_ground %>" data-artist-banner>
+  <div class="absolute inset-0 overflow-hidden" data-banner-art aria-hidden="true">
+    <% if cover %>
+      <%= image_tag cover, alt: "", class: "w-full h-full object-cover blur-2xl scale-125" %>
+      <div class="absolute inset-0 bg-media/40"></div>
+      <div class="absolute inset-0 hero-fade"></div>
+    <% end %>
+  </div>
+  <%= link_to helpers.artists_path, class: "absolute top-4 left-5 lg:left-8 inline-flex items-center gap-1 rounded-full bg-media/60 text-on-media hover:bg-media/80 pl-2 pr-3 py-1 text-sm" do %>
+    <%= helpers.icon(:chevron_left, css: "w-4 h-4") %>
+    Artists
+  <% end %>
+  <div class="absolute inset-x-0 bottom-0 px-5 lg:px-8 pb-6">
+    <h1 class="text-4xl sm:text-6xl font-bold font-display text-ink break-words"><%= artist.name %></h1>
+    <div class="mt-4 flex flex-wrap items-center gap-3" data-banner-actions>
+      <%= render PlayButtons::Component.new(title: artist.name) %>
+      <%= actions %>
+      <% if menu? %>
+        <%= render Dropdown::Component.new(position: :left, width: "w-56", label: "More options for #{artist.name}") do |dropdown| %>
+          <% dropdown.with_trigger do %>
+            <span class="w-10 h-10 rounded-full text-ink hover:bg-raised flex items-center justify-center"><%= helpers.icon(:more, css: "w-6 h-6") %></span>
+          <% end %>
+          <%= menu %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</header>

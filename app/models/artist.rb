@@ -56,9 +56,10 @@ class Artist < ApplicationRecord
 
   # The artist's picture: the cover of their most recently added album that
   # has one. Read from the albums in memory, so a list that preloads
-  # albums: {cover_image_attachment: :blob} pays nothing per artist.
-  def cover
-    albums.select { |album| album.cover_image.attached? }.max_by(&:created_at)&.cover_image
+  # albums: {cover_image_attachment: :blob} pays nothing per artist. A page
+  # that has already loaded the albums its own way passes them in.
+  def cover(among: albums)
+    among.select { |album| album.cover_image.attached? }.max_by(&:created_at)&.cover_image
   end
 
   # The letter the A–Z list files the artist under: the name's first letter

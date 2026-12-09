@@ -191,10 +191,22 @@ RSpec.describe "Artists", type: :request do
         get artist_path(artist)
       end
 
-      it_behaves_like "a page with a collection hero"
+      it "opens with a banner naming the artist" do
+        expect(page_content.at_css("[data-artist-banner] h1").text.strip).to eq("Kavinsky")
+      end
 
-      it "frames the artist in a circle" do
-        expect(page_content.at_css("[data-collection-art]")["class"].split).to include("rounded-full")
+      it "plays and shuffles the top songs from the banner's pills" do
+        player = page_content.at_css("[data-controller~='play-all']")
+
+        expect(player.at_css("[data-artist-banner] button[data-action='play-all#playAll']")).to be_present
+        expect(player.at_css("[data-artist-banner] button[data-action='play-all#shufflePlay']")).to be_present
+        expect(player.css("[data-top-songs] [data-controller~='song-row']").size).to eq(3)
+      end
+
+      it "keeps the top songs in one container, so a tap on any queues them all" do
+        tiles = page_content.css("[data-top-songs] [data-controller~='song-row']")
+
+        expect(tiles.map(&:parent).uniq.size).to eq(1)
       end
 
       it "leads with the artist's top songs, above the albums" do
@@ -202,6 +214,41 @@ RSpec.describe "Artists", type: :request do
 
         expect(headings.index("Top Songs")).to be < headings.index("Albums")
       end
+    end
+
+    it "ranks the top songs by plays" do
+      artist = create(:artist, user: user)
+      album = create(:album, artist: artist)
+      quiet = create(:track, title: "Quiet", artist: artist, album: album, user: user, track_number: 1)
+      hit = create(:track, title: "Hit", artist: artist, album: album, user: user, track_number: 2)
+      create_list(:play_history, 2, user: user, track: hit)
+      create(:play_history, user: user, track: quiet)
+
+      get artist_path(artist)
+
+      expect(page_content.css("[data-top-songs] [data-controller~='song-row']").map { |tile| tile["data-song-row-title-value"] }).to eq(["Hit", "Quiet"])
+    end
+
+    it "shelves the albums, newest first" do
+      artist = create(:artist, user: user)
+      create(:album, title: "Debut", year: 2010, artist: artist)
+      create(:album, title: "Latest", year: 2022, artist: artist)
+
+      get artist_path(artist)
+
+      expect(page_content.css("[data-artist-albums] [data-album-card-title]").map { |title| title.text.strip }).to eq(["Latest", "Debut"])
+    end
+
+    it "costs the same queries for one album as for several" do
+      artist = create(:artist, user: user)
+      create(:album, :with_cover_image, artist: artist)
+      get artist_path(artist)
+      one = queries_during { get artist_path(artist) }
+
+      create_list(:album, 2, :with_cover_image, artist: artist)
+      several = queries_during { get artist_path(artist) }
+
+      expect(several).to eq(one)
     end
 
     it "costs the same queries for one top song as for several" do

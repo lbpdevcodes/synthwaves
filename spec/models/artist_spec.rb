@@ -142,6 +142,13 @@ RSpec.describe Artist, type: :model do
       expect(artist.cover.record).to eq(covered)
     end
 
+    it "chooses among the albums it is given" do
+      covered = album(added: 2.days.ago, cover: true)
+      album(added: 1.day.ago, cover: true)
+
+      expect(artist.cover(among: [covered]).record).to eq(covered)
+    end
+
     it "is nil when no album has a cover" do
       album(added: 1.day.ago, cover: false)
 

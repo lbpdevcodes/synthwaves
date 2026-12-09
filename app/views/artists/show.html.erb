@@ -6,19 +6,11 @@
 <% content_for :meta_type, "music.musician" %>
 
 <div class="w-full" data-controller="play-all">
-  <%= render "shared/back_link", label: "Artists", path: artists_path %>
-  <%= render CollectionHero::Component.new(
-        title: @artist.name,
-        meta: [pluralize(@albums.size, "album"), pluralize(@albums.sum { |album| album.tracks.size }, "song")],
-        round: true
-      ) do |hero| %>
-    <% hero.with_art do %>
-      <%= cover_image_or_placeholder(@albums.reverse.find { |album| album.cover_image.attached? }&.cover_image, size: :fill, rounded: "", lazy: false) %>
-    <% end %>
-    <% hero.with_actions do %>
+  <%= render ArtistBanner::Component.new(artist: @artist, cover: @artist.cover(among: @albums)) do |banner| %>
+    <% banner.with_actions do %>
       <%= render "favorites/button", favorable: @artist, favorited: Current.user.favorites.exists?(favorable: @artist) %>
     <% end %>
-    <% hero.with_menu do %>
+    <% banner.with_menu do %>
       <%= render Button::Component.new(label: "New album", behavior: :navigation, link_url: new_album_path(artist_id: @artist.id), style: :menu_item, turbo_frame: "modal") %>
       <%= render Button::Component.new(label: "Upload tracks", behavior: :navigation, link_url: new_track_upload_path(artist_id: @artist.id), style: :menu_item, turbo_frame: "modal") %>
       <%= render Button::Component.new(label: "Edit", behavior: :navigation, link_url: edit_artist_path(@artist), style: :menu_item, turbo_frame: "modal") %>
@@ -29,24 +21,27 @@
   <% if @top_tracks.any? %>
     <section class="mb-10">
       <h2 class="text-xl font-semibold text-ink mb-3">Top Songs</h2>
-      <%= render TrackList::Component.new do %>
-        <% @top_tracks.each_with_index do |track, i| %>
-          <%= render TrackRow::Component.new(track: track, number: i + 1, link_title: true, link_subtitle: true, hide_artist_if: @artist, show_art: true) do |c| %>
-            <% c.with_trailing do %>
+      <%# One container for every tile, so a tap on any queues all ten (song_row#playTracks). The ranks run down
+          the columns: auto rows, so a short list leaves no empty rows. %>
+      <div class="grid gap-x-6 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-[repeat(5,auto)] xl:grid-cols-3 xl:grid-rows-[repeat(4,auto)]" data-top-songs>
+        <% @top_tracks.each do |track| %>
+          <%= render TrackTile::Component.new(track: track) do |tile| %>
+            <% tile.with_trailing do %>
               <%= render TrackActions::Component.new(track: track, favorited: @favorited_track_ids.include?(track.id)) %>
             <% end %>
           <% end %>
         <% end %>
-      <% end %>
+      </div>
     </section>
   <% end %>
 
-  <section>
-    <h2 class="text-xl font-semibold text-ink mb-3">Albums</h2>
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-      <% @albums.each do |album| %>
-        <%= render "albums/card", album: album, subtitle: album.year, editable: true %>
+  <% if @albums.any? %>
+    <div data-artist-albums>
+      <%= render "library/section", title: "Albums" do %>
+        <% @albums.each do |album| %>
+          <%= render "albums/card", album: album, subtitle: album.year, css: "w-40 flex-shrink-0", editable: true %>
+        <% end %>
       <% end %>
     </div>
-  </section>
+  <% end %>
 </div>

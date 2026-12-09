@@ -1,0 +1,14 @@
+<div class="flex items-center gap-3 px-2 py-2 min-w-0 border-b border-line rounded-md hover:bg-raised cursor-pointer active:bg-raised-strong"
+     data-controller="song-row now-playing"
+     data-action="click->song-row#playFromRow"
+     data-now-playing-track-id-value="<%= track.id %>"
+     <%= tag.attributes(data: helpers.song_row_data(track)) %>>
+  <div class="flex-shrink-0" data-track-art><%= helpers.cover_image_or_placeholder(track.album.cover_image, size: :thumb, rounded: "rounded") %></div>
+  <div class="min-w-0 flex-1">
+    <div class="font-medium text-ink truncate">
+      <%= render Button::Component.new(label: track.title, behavior: :navigation, link_url: track_path(track), style: :inline_link, turbo_frame: "_top") %>
+    </div>
+    <div class="text-sm text-muted truncate" data-track-subtitle><%= subtitle %></div>
+  </div>
+  <%= trailing %>
+</div>

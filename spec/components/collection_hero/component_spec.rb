@@ -18,14 +18,6 @@ RSpec.describe CollectionHero::Component, type: :component do
     expect(render_hero.at_css("[data-collection-art] #cover")).to be_present
   end
 
-  it "frames the art in a circle when asked, as for an artist" do
-    expect(render_hero(round: true).at_css("[data-collection-art]")["class"].split).to include("rounded-full")
-  end
-
-  it "frames the art square otherwise" do
-    expect(render_hero.at_css("[data-collection-art]")["class"].split).not_to include("rounded-full")
-  end
-
   it "joins the meta line with middots" do
     expect(render_hero(meta: ["Kavinsky", "2013", "13 songs"]).at_css("[data-collection-meta]").text.strip).to eq("Kavinsky · 2013 · 13 songs")
   end

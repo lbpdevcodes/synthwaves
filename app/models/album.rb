@@ -23,6 +23,8 @@ class Album < ApplicationRecord
 
   scope :music, -> { joins(:artist).merge(Artist.music) }
   scope :podcast, -> { joins(:artist).merge(Artist.podcast) }
+  # Release order, newest first, as Apple Music shelves an artist's albums.
+  scope :newest_first, -> { order(year: :desc, created_at: :desc) }
   scope :with_streamable_tracks, -> { joins(:tracks).merge(Track.streamable).distinct }
   scope :search, ->(query) {
     where("albums.title LIKE :q", q: "%#{query}%") if query.present?
@@ -47,7 +49,7 @@ class Album < ApplicationRecord
   # The shelf under an album page, as on Apple Music: the artist's other
   # albums, newest first.
   def more_by_artist
-    artist.albums.where.not(id: id).order(year: :desc, created_at: :desc)
+    artist.albums.where.not(id: id).newest_first
       .includes(cover_image_attachment: :blob).limit(MORE_BY_ARTIST)
   end
 

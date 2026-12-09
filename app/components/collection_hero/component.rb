@@ -8,7 +8,7 @@ module CollectionHero
   # around both the hero and its TrackList. A page that plays some other way
   # (the song page) passes its own button as play_buttons.
   class Component < ViewComponent::Base
-    ART_FRAME = "w-56 h-56 sm:w-48 sm:h-48 lg:w-60 lg:h-60 flex-shrink-0 overflow-hidden art-lift"
+    ART_FRAME = "w-56 h-56 sm:w-48 sm:h-48 lg:w-60 lg:h-60 flex-shrink-0 overflow-hidden rounded-lg art-lift"
 
     renders_one :art
     renders_one :byline
@@ -16,17 +16,14 @@ module CollectionHero
     renders_one :actions
     renders_one :menu
 
-    def initialize(title:, meta: [], round: false)
+    def initialize(title:, meta: [])
       @title = title
       @meta = meta
-      @round = round
     end
 
     private
 
     attr_reader :title, :meta
-
-    def art_frame_classes = "#{ART_FRAME} #{@round ? "rounded-full" : "rounded-lg"}"
 
     def meta_line = meta.compact_blank.join(" · ")
   end
