@@ -60,7 +60,8 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
+gem "ruby-vips", "~> 2.3" # image_processing 2.x no longer pulls in its backend
 
 gem "pagy"
 
@@ -92,10 +93,10 @@ gem "aws-sdk-s3", require: false
 
 gem "http"
 
-gem "rubyzip", "~> 2.3"
+gem "rubyzip", "~> 3.4"
 
 gem "blueprinter", "~> 1.2"
 
-# Remote MCP surface (POST /mcp) for LLM agents. 0.x with frequent
-# releases — keep pinned to the tested minor.
-gem "mcp", "~> 0.25.0"
+# Remote MCP surface (POST /mcp) for LLM agents. It releases often,
+# so keep it pinned to the tested minor.
+gem "mcp", "~> 1.13.1"

@@ -147,4 +147,15 @@ RSpec.describe Album, type: :model do
       expect(album.reload.cover_art_id).not_to eq(before)
     end
   end
+
+  describe "cover image variants" do
+    it "processes a resized cover through the image processor" do
+      album = create(:album)
+      album.cover_image.attach(io: file_fixture("test.png").open, filename: "cover.png", content_type: "image/png")
+
+      variant = album.cover_image.variant(resize_to_limit: [1200, 1200]).processed
+
+      expect(variant.image).to be_attached
+    end
+  end
 end

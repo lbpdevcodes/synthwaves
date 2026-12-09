@@ -6,7 +6,7 @@ RSpec.describe CollectionLayout::Component, type: :component do
 
   let(:items) { %w[item1 item2] }
   let(:no_items) { [] }
-  let(:pagy) { instance_double(Pagy, series_nav: '<nav class="pagy">Pages</nav>') }
+  let(:pagy) { instance_double(Pagy::Offset, series_nav: '<nav class="pagy">Pages</nav>') }
   let(:sort_options) { {"name" => "Name", "created_at" => "Date Added"} }
 
   let(:default_params) do
