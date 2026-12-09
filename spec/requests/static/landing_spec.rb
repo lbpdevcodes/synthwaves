@@ -82,10 +82,11 @@ RSpec.describe "Static::Landing", type: :request do
         expect(titles.map { |h3| h3["class"].split }).to all(include("font-display", "text-ink"))
       end
 
-      it "puts every feature's icon on the same tile" do
-        tiles = Nokogiri::HTML(response.body).css("[data-feature-tile]").map { |tile| tile["class"] }
+      it "puts every feature's icon on the same cyan tile" do
+        tiles = Nokogiri::HTML(response.body).css("[data-feature-tile]").map { |tile| tile["class"].split }
         expect(tiles.size).to eq(12)
         expect(tiles.uniq.size).to eq(1)
+        expect(tiles.first).to include("bg-decor-3", "text-on-decor-3")
       end
 
       it "no longer announces apps as coming soon, or lists the tech stack" do

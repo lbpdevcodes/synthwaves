@@ -10,7 +10,8 @@
 
 /* The palette: synthwave at night, named for what each color looks like. They
    are not --color-* tokens, so no bg-violet utility exists; only roles reach a
-   template. Pink acts, cyan links, violet only tints. */
+   template. Pink acts; cyan links, and fills the landing's icon tiles; violet
+   only tints. */
 :root {
   --palette-night: #0a0a1a;
   --palette-midnight: #14132b;
@@ -20,7 +21,7 @@
   --palette-hot-pink: #ff2d95;
   --palette-bubblegum: #ff4fa3; /* hot pink lifted to read as text on dusk */
   --palette-electric-cyan: #00f0ff;
-  --palette-violet: #b026ff; /* the grid, the glow, decoration: never text (3.2:1 on midnight) */
+  --palette-violet: #b026ff; /* the grid, the glow, the visualizer: never text (3.2:1 on midnight) */
   --palette-sunset: #ff6b35;
   --palette-sun: #ffd319;
 }
@@ -64,7 +65,8 @@
   --color-on-media: #ffffff;
   --color-scrim: #000000;               /* the veil under a modal, at 40% */
 
-  /* Decoration: the landing stripes and icon tiles. Fills only, never copy. */
+  /* Decoration: fills only, never copy. decor-3 is the landing's icon tile,
+     decor-2 the visualizer's middle color; the others are spare. */
   --color-decor-1: var(--palette-hot-pink);
   --color-on-decor-1: var(--palette-night);
   --color-decor-2: var(--palette-violet);

@@ -104,7 +104,7 @@ Four authentication layers:
 
 The app wears one color scheme, with no themes to switch. **Every color, backdrop, shadow and font value lives in `app/assets/tailwind/scheme.css`**, and nothing else in `app/` names a color. Templates name roles (`bg-surface text-ink`), so a new scheme is an edit to that one file.
 
-The scheme is synthwave at night (card SYN-109): night grounds under a violet grid, off-white and lavender-gray copy, and Orbitron for display type. Each accent has one job: hot pink acts, electric cyan links, and violet only tints (the grid, the glow, the icon tiles), since violet text reads 3.2:1 on midnight.
+The scheme is synthwave at night (card SYN-109): night grounds under a violet grid, off-white and lavender-gray copy, and Orbitron for display type. Each accent has one job: hot pink acts, electric cyan links (and fills the landing's icon tiles), and violet only tints (the grid, the glow, the visualizer), since violet text reads 3.2:1 on midnight.
 
 `scheme.css` has three tiers:
 
@@ -125,7 +125,7 @@ The scheme is synthwave at night (card SYN-109): night grounds under a violet gr
 | `danger` / `danger-hover` / `danger-soft` / `danger-line` | errors and destructive actions: text or fill / a danger fill's hover / an error's ground / an error's border |
 | `media` | the video stage and scrims over art |
 | `scrim` | the veil under a modal (at 40%) |
-| `decor-1` … `decor-5` | decoration fills only. `decor-2` is the one tile every landing feature icon sits on, and the visualizer's middle color; the others are spare |
+| `decor-1` … `decor-5` | decoration fills only. `decor-3` is the one tile every landing feature icon sits on, `decor-2` the visualizer's middle color; the others are spare |
 | `headline` | a display line's accent text: the eyebrow line above each landing section heading (`static/landing/_heading`) |
 | `on-<fill>` | the label on that fill, for each of `primary`, `primary-strong`, `interactive`, `success`, `warning`, `danger`, `media` and `decor-N` |
 
