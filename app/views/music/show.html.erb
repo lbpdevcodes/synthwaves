@@ -1,22 +1,31 @@
 <div class="w-full">
-  <div class="flex items-center justify-between mb-6">
-    <h1 class="text-3xl font-bold font-display">Music</h1>
-    <%= render Button::Component.new(label: "Upload", behavior: :navigation, link_url: new_track_path) %>
-  </div>
+  <%= render PageHeader::Component.new(title: "Library") do |header| %>
+    <% header.with_actions do %>
+      <%= render Button::Component.new(label: "Upload", behavior: :navigation, link_url: new_track_path, style: :secondary, size: :small) %>
+      <%= render Button::Component.new(label: "Import from YouTube", behavior: :navigation, link_url: new_youtube_import_path, style: :secondary, size: :small) %>
+    <% end %>
+  <% end %>
 
-  <% tab_labels = { "artists" => "Artists", "albums" => "Albums", "tracks" => "Tracks",
-                    "playlists" => "Playlists",
-                    "radio" => "Radio", "internet_radio" => "Internet Radio" } %>
+  <nav aria-label="Library" data-library-categories class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-8 mb-10">
+    <% @overview.categories.each do |category| %>
+      <%= link_to category.path, class: "group flex items-center gap-4 px-2 py-3.5 border-b border-line rounded-md hover:bg-raised transition-colors" do %>
+        <span class="text-interactive"><%= icon(category.icon) %></span>
+        <span class="flex-1 text-lg font-medium text-ink" data-category-label><%= category.label %></span>
+        <% if category.count %>
+          <span class="text-sm text-muted tabular-nums" data-category-count><%= category.count %></span>
+        <% end %>
+        <span class="text-muted group-hover:text-ink"><%= icon(:chevron_right, css: "w-5 h-5") %></span>
+      <% end %>
+    <% end %>
+  </nav>
 
-  <turbo-frame id="music-content" data-turbo-action="advance">
-    <%# Tabs %>
-    <div class="flex gap-1 mb-6 border-b border-line overflow-x-auto flex-nowrap">
-      <% @available_tabs.each do |key| %>
-        <%= link_to tab_labels[key], music_path(tab: key),
-              class: "px-4 py-2.5 text-sm font-medium transition-colors whitespace-nowrap #{@tab == key ? 'text-ink border-b-2 border-primary-strong' : 'text-muted hover:text-ink'}" %>
+  <% if @overview.recently_added_albums.any? %>
+    <div data-recently-added>
+      <%= render "library/section", title: "Recently Added", see_all_path: albums_path do %>
+        <% @overview.recently_added_albums.each do |album| %>
+          <%= render "library/album_card", album: album %>
+        <% end %>
       <% end %>
     </div>
-
-    <%= render "music/#{@tab}" %>
-  </turbo-frame>
+  <% end %>
 </div>

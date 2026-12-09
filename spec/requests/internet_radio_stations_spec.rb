@@ -13,6 +13,40 @@ RSpec.describe "InternetRadioStations", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
+    it "is the Radio page" do
+      get internet_radio_stations_path
+
+      expect(page_content.at_css("h1").text.strip).to eq("Radio")
+    end
+
+    it "shows the user's own stations above the directory" do
+      create(:external_stream, user: user, name: "Lofi Beats")
+      create(:external_stream, name: "Someone Else's")
+
+      get internet_radio_stations_path
+
+      shelf = page_content.at_css("[data-your-stations]")
+      expect(shelf.text).to include("Lofi Beats")
+      expect(shelf.text).not_to include("Someone Else's")
+      expect(shelf.css("a").map { |a| a["href"] }).to include(external_streams_path, new_external_stream_path)
+    end
+
+    it "offers to add a station when the user has none of their own" do
+      get internet_radio_stations_path
+
+      expect(page_content.at_css("[data-your-stations] a[href='#{new_external_stream_path}']")).to be_present
+    end
+
+    it "filters the directory as the user types and picks, into its own list" do
+      get internet_radio_stations_path
+
+      form = page_content.at_css("[data-controller~='search'] form")
+      expect(form["action"]).to eq(internet_radio_stations_path)
+      expect(form["data-turbo-frame"]).to eq("stations-list")
+      expect(form.at_css("select[name='country']")["data-action"]).to eq("change->search#submit")
+      expect(page_content.at_css("turbo-frame#stations-list")).to be_present
+    end
+
     it "lists active stations" do
       create(:internet_radio_station, name: "Cool Jazz FM")
       create(:internet_radio_station, :inactive, name: "Dead Station")

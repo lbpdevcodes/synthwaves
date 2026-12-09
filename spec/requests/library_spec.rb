@@ -159,6 +159,14 @@ RSpec.describe "Library", type: :request do
         expect(page_html).to include("Tracks")
         expect(page_html).to include("Podcasts")
       end
+
+      it "sends Artists, Albums and Tracks to their own pages" do
+        get library_path
+
+        hrefs = page_content.css("a").map { |a| a["href"] }
+        expect(hrefs).to include(artists_path, albums_path, tracks_path)
+        expect(hrefs.grep(/tab=/)).to eq([tv_path(tab: "podcasts")] * hrefs.grep(/tab=/).size)
+      end
     end
   end
 end

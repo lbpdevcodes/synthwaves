@@ -18,6 +18,14 @@ RSpec.describe "ExternalStreams", type: :request do
       get external_streams_path
       expect(response.body).to include("Lo-Fi Beats")
     end
+
+    it "switches between grid and list views, as the other library pages do" do
+      create(:external_stream, user: user, name: "Lo-Fi Beats")
+
+      get external_streams_path
+
+      expect(page_content.at_css("[data-controller~='view-toggle'] .collection-grid .collection-card")).to be_present
+    end
   end
 
   describe "GET /external_streams/new" do

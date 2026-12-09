@@ -19,13 +19,7 @@ class LibraryController < ApplicationController
 
     @external_streams = Current.user.external_streams.order(created_at: :desc).limit(10)
 
-    @recently_added_albums = Current.user.albums.music
-      .joins(:tracks)
-      .includes(:artist)
-      .select("albums.*, MAX(tracks.created_at) AS latest_track_at")
-      .group("albums.id")
-      .order("latest_track_at DESC")
-      .limit(10)
+    @recently_added_albums = Current.user.albums.music.recently_added.includes(:artist).limit(10)
 
     @podcasts = Current.user.artists.podcast.limit(10)
 
