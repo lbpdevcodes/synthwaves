@@ -104,11 +104,13 @@ Four authentication layers:
 
 The app wears one color scheme, with no themes to switch. **Every color, backdrop, shadow and font value lives in `app/assets/tailwind/scheme.css`**, and nothing else in `app/` names a color. Templates name roles (`bg-surface text-ink`), so a new scheme is an edit to that one file.
 
+The scheme is synthwave at night (card SYN-109): night grounds under a violet grid, off-white and lavender-gray copy, and Orbitron for display type. Each accent has one job: hot pink acts, electric cyan links, and violet only tints (the grid, the glow, the icon tiles), since violet text reads 3.2:1 on midnight.
+
 `scheme.css` has three tiers:
 
 - **Palette** (`--palette-*` in `:root`): the scheme's own colors, named for how they look. These aren't `--color-*` tokens, so no utility like `bg-sky` exists. Only roles reach a template.
 - **Roles** (`@theme static`): named for their job. `--color-*: initial` drops Tailwind's own palette (gray, red, white, black…), so the roles are the only color utilities. `static` emits every token, so scripts can read one no utility uses.
-- **Backdrops and lifts** (`:root`): `--backdrop-app`, `--backdrop-hero`, `--hero-interactive`, `--art-lift`, `--receipt-lift`, `--brand-chrome`. The `app-backdrop`, `hero-backdrop`, `art-lift` and `receipt-lift` utilities in `application.css` read them. `application.css` holds structure only.
+- **Backdrops and lifts** (`:root`): `--backdrop-app`, `--backdrop-hero`, `--hero-interactive`, `--art-lift`, `--receipt-lift`, `--brand-gradient`, `--brand-glow`, `--brand-chrome`. The `app-backdrop`, `hero-backdrop`, `art-lift`, `receipt-lift` and `brand-wordmark` utilities in `application.css` read them. Both layouts put `app-backdrop` on the body. `application.css` holds structure only.
 
 | Role | Job |
 | --- | --- |
@@ -123,8 +125,8 @@ The app wears one color scheme, with no themes to switch. **Every color, backdro
 | `danger` / `danger-hover` / `danger-soft` / `danger-line` | errors and destructive actions: text or fill / a danger fill's hover / an error's ground / an error's border |
 | `media` | the video stage and scrims over art |
 | `scrim` | the veil under a modal (at 40%) |
-| `decor-1` … `decor-5` | decoration fills only: the landing stripes and icon tiles |
-| `headline` | a display line's accent text: the landing postcard caption |
+| `decor-1` … `decor-5` | decoration fills only. `decor-2` is the one tile every landing feature icon sits on, and the visualizer's middle color; the others are spare |
+| `headline` | a display line's accent text: the eyebrow line above each landing section heading (`static/landing/_heading`) |
 | `on-<fill>` | the label on that fill, for each of `primary`, `primary-strong`, `interactive`, `success`, `warning`, `danger`, `media` and `decor-N` |
 
 The rules:
@@ -132,7 +134,10 @@ The rules:
 - **A fill's label is its `on-` role:** `bg-primary text-on-primary`, `bg-danger text-on-danger`. A template never decides whether a fill is light or dark.
 - **Copy is `ink`, `muted` or `faint`.** `primary` and `decor-N` are fills, never text; a mark or text in the primary hue is `primary-strong`.
 - **Focus rings are `interactive`.** A ring inset on a primary fill is `on-primary` (the TV filter's selected segment).
-- **Under `hero-backdrop`,** `--color-interactive` is the scheme's `--hero-interactive`, for a hero where the usual interactive color reads under 3:1. Copy on the hero is `ink`, or sits on a `surface` card, as fullscreen now playing's does.
+- **Under `hero-backdrop`** (fullscreen now playing and the screensaver), `--color-interactive` is the scheme's `--hero-interactive`, for a hero where the usual interactive color reads under 3:1. Copy on the hero is `ink`, or sits on a `surface` card, as fullscreen now playing's does.
+- **The landing hero is the skyline image** (`hero2.webp`, full-bleed), not `hero-backdrop`. Its copy sits on a `bg-canvas/80` card, so it reads on any part of the picture.
+- **The brand gradient and glow have one home:** the hero's wordmark (`Logo::Component` at size `:lg`, through the `brand-wordmark` utility). Every other wordmark is `ink`.
+- **Landing sections open as the original page did:** an eyebrow in `headline` over a centered Orbitron heading, through `static/landing/_heading`. Feature and pillar titles are Orbitron, in `ink`.
 - **Alpha tints** stay Tailwind opacity modifiers on roles (`bg-success/10`, `border-interactive/40`).
 - **`BrandHelper`** repeats two things the page head can't read from CSS: the font stylesheet (`FONT_URL`, for `--font-display` and `--font-body`) and `META_COLOR`, the scheme's `--brand-chrome`. The layouts and the PWA manifest read them.
 
@@ -145,6 +150,7 @@ The rules:
   - each fill wearing its own on- label
   - no copy in a fill-only role
   - no retired names (`neon-*`, `data-theme`, `sky-wash`…)
+  - `brand-wordmark` nowhere but `Logo::Component`
 - `scheme_consumers_spec` checks the code outside the stylesheets: every custom property a script reads exists, the plain stylesheets' `--color-*` reads exist, and `BrandHelper` agrees with the scheme.
 
 ### Changing the scheme
@@ -162,9 +168,9 @@ The rules:
 - Don't put a static `404.html` or `500.html` back in `public/`: `PublicExceptions` would serve it instead, and `palette_spec` fails on its colors.
 - If the page itself raises, Rails answers with its plain-text 500.
 
-App icons (`public/icon*.png`, `app/assets/images/icon.svg`) are brand art, outside the scheme.
+App icons (`public/icon*.png`, `app/assets/images/icon.svg`) are brand art, outside the scheme: the striped synthwave sun in the brand gradient, on night.
 
-The iOS and Mac apps still read `theme` from the API, so `User::API_THEME` answers `"synthwave"` everywhere. The `users.theme` column stays, ignored by Active Record, until the apps stop asking. Their native chrome is still dark (card SYN-94).
+The iOS and Mac apps still read `theme` from the API, so `User::API_THEME` answers `"synthwave"` everywhere. The `users.theme` column stays, ignored by Active Record, until the apps stop asking. Their native chrome is dark, like the web scheme.
 
 ## Key Patterns
 
