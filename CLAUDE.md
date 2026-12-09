@@ -110,7 +110,7 @@ The scheme is synthwave at night (card SYN-109): night grounds under a violet gr
 
 - **Palette** (`--palette-*` in `:root`): the scheme's own colors, named for how they look. These aren't `--color-*` tokens, so no utility like `bg-sky` exists. Only roles reach a template.
 - **Roles** (`@theme static`): named for their job. `--color-*: initial` drops Tailwind's own palette (gray, red, white, black…), so the roles are the only color utilities. `static` emits every token, so scripts can read one no utility uses.
-- **Backdrops and lifts** (`:root`): `--backdrop-app`, `--backdrop-hero`, `--hero-interactive`, `--art-lift`, `--receipt-lift`, `--brand-gradient`, `--brand-glow`, `--brand-chrome`. The `app-backdrop`, `hero-backdrop`, `art-lift`, `receipt-lift` and `brand-wordmark` utilities in `application.css` read them. Both layouts put `app-backdrop` on the body. `application.css` holds structure only.
+- **Backdrops and lifts** (`:root`): `--backdrop-app`, `--backdrop-hero`, `--hero-interactive`, `--art-lift`, `--receipt-lift`, `--brand-gradient`, `--brand-glow`, `--hero-fade`, `--brand-chrome`. The `app-backdrop`, `hero-backdrop`, `hero-fade`, `art-lift`, `receipt-lift` and `brand-wordmark` utilities in `application.css` read them. Both layouts put `app-backdrop` on the body. `application.css` holds structure only.
 
 | Role | Job |
 | --- | --- |
@@ -135,7 +135,7 @@ The rules:
 - **Copy is `ink`, `muted` or `faint`.** `primary` and `decor-N` are fills, never text; a mark or text in the primary hue is `primary-strong`.
 - **Focus rings are `interactive`.** A ring inset on a primary fill is `on-primary` (the TV filter's selected segment).
 - **Under `hero-backdrop`** (fullscreen now playing and the screensaver), `--color-interactive` is the scheme's `--hero-interactive`, for a hero where the usual interactive color reads under 3:1. Copy on the hero is `ink`, or sits on a `surface` card, as fullscreen now playing's does.
-- **The landing hero is the skyline image** (`hero2.webp`, full-bleed), not `hero-backdrop`. Its copy sits on a `bg-canvas/80` card, so it reads on any part of the picture.
+- **The landing hero is the skyline image** (`hero2.webp`, full-bleed), not `hero-backdrop`. Only the wordmark (the page's h1), one line and the two buttons sit on it, at its foot, where `hero-fade` turns the picture into night, so the sun and the city stay clear (card SYN-110). The pitch is the first band under the hero.
 - **The brand gradient and glow have one home:** the hero's wordmark (`Logo::Component` at size `:lg`, through the `brand-wordmark` utility). Every other wordmark is `ink`.
 - **Landing sections open as the original page did:** an eyebrow in `headline` over a centered Orbitron heading, through `static/landing/_heading`. Feature and pillar titles are Orbitron, in `ink`.
 - **Alpha tints** stay Tailwind opacity modifiers on roles (`bg-success/10`, `border-interactive/40`).

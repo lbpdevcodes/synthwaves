@@ -36,6 +36,11 @@
 /* The hero wordmark: the scheme's brand gradient as the letters' fill, with
    its glow. A drop-shadow filter, because text-shadow can't follow
    gradient-clipped text. Logo::Component is its only home (palette_spec). */
+/* The landing hero's fade from the skyline into the page (scheme.css). */
+@utility hero-fade {
+  background: var(--hero-fade);
+}
+
 @utility brand-wordmark {
   background: var(--brand-gradient);
   -webkit-background-clip: text;

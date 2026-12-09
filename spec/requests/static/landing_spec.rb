@@ -14,18 +14,28 @@ RSpec.describe "Static::Landing", type: :request do
         expect(features).to eq(["Music Library", "Playlists", "Stream Anywhere", "Podcasts", "Internet Radio", "Videos"])
       end
 
-      it "headlines the page with the thesis, not the wordmark" do
+      it "headlines the page with the wordmark" do
         headings = Nokogiri::HTML(response.body).css("h1").map { |h1| h1.text.strip }
-        expect(headings).to eq(["Stop renting your music."])
+        expect(headings).to eq(["synthwaves.fm"])
       end
 
       it "no longer pitches live TV" do
         expect(response.body).not_to match(/live TV|TV Guide|DVR/i)
       end
 
-      it "pitches the hero to someone who would run their own server" do
-        expect(response.body).to include("Stop renting your music")
-        expect(response.body).to include("an open-source streaming server")
+      it "says what it is in one line under the wordmark" do
+        hero = Nokogiri::HTML(response.body).at("[data-hero]").text.squish
+        expect(hero).to include("synthwaves.fm Self-hosted streaming for the music and videos you own.")
+      end
+
+      it "no longer headlines the page with renting" do
+        expect(response.body).not_to include("Stop renting your music")
+      end
+
+      it "opens the page under the hero with the pitch to someone who would run their own server" do
+        page = Nokogiri::HTML(response.body)
+        expect(page.at("[data-hero]").text).not_to include("an open-source streaming server")
+        expect(page.at("main > section:first-child").text.squish).to start_with("synthwaves.fm is an open-source streaming server")
       end
 
       it "describes the page as self-hosted in the title and meta description" do
@@ -59,9 +69,15 @@ RSpec.describe "Static::Landing", type: :request do
         expect(skylines.first["alt"]).to eq("")
       end
 
-      it "sets the wordmark above the thesis on a card over the skyline" do
-        card = Nokogiri::HTML(response.body).at("[data-hero] [data-hero-card]")
-        expect(card.text.squish).to start_with("synthwaves.fm Stop renting your music.")
+      it "sets the hero's words on a fade from the skyline into the page, not on a card" do
+        hero = Nokogiri::HTML(response.body).at("[data-hero]")
+        expect(hero.css(".hero-fade").size).to eq(1)
+        expect(hero.css("[data-hero-card]")).to be_empty
+      end
+
+      it "keeps both calls to action in the hero" do
+        links = Nokogiri::HTML(response.body).css("[data-hero] a").map { |a| a.text.strip }
+        expect(links).to include("Host your own", "See what it does")
       end
 
       it "opens each section with an eyebrow line in the headline accent" do

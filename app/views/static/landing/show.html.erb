@@ -4,6 +4,7 @@
 <% source_url = "https://github.com/lbpdevcodes/synthwaves" %>
 <section data-hero class="relative min-h-screen flex flex-col overflow-hidden bg-canvas">
   <%= image_tag "hero2.webp", alt: "", width: 1408, height: 768, class: "absolute inset-0 w-full h-full object-cover object-center" %>
+  <div class="absolute inset-0 hero-fade" aria-hidden="true"></div>
   <header class="relative">
     <nav class="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
       <%= render Logo::Component.new(size: :md, icon: true, text: false) %>
@@ -20,15 +21,14 @@
       </div>
     </nav>
   </header>
-  <%# The card reads on any part of the skyline: ink on the canvas at 80%. %>
-  <div class="relative flex-1 flex flex-col items-center px-4 sm:px-6 pt-[8vh] sm:pt-[12vh] pb-16">
-    <div data-hero-card class="w-full max-w-3xl bg-canvas/80 backdrop-blur-sm rounded-2xl px-6 py-8 sm:px-12 sm:py-12 text-center">
-      <div class="mb-5"><%= render Logo::Component.new(size: :lg) %></div>
-      <h1 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl leading-tight text-ink">Stop renting your music.</h1>
-      <p class="mt-6 text-lg sm:text-xl leading-relaxed text-ink">
-        synthwaves.fm is an open-source streaming server for the music and videos you already own. Run it on your own hardware, connect the apps, and play your library anywhere. No subscription, no algorithm, no takedowns.
-      </p>
-      <div class="mt-9 flex flex-col sm:flex-row justify-center gap-4">
+  <%# Only the wordmark, one line and the two buttons sit on the picture, at
+      its foot, where the skyline fades into night: the sun and the city stay
+      clear. The pitch is the first band under the hero. %>
+  <div class="relative flex-1 flex flex-col items-center justify-end px-4 sm:px-6 pt-10 pb-16 sm:pb-20">
+    <div class="w-full max-w-3xl text-center">
+      <h1><%= render Logo::Component.new(size: :lg) %></h1>
+      <p class="mt-4 text-lg sm:text-xl text-ink">Self-hosted streaming for the music and videos you own.</p>
+      <div class="mt-8 flex flex-col sm:flex-row justify-center gap-4">
         <%= render "static/landing/call_to_action", source_url: source_url %>
         <%= render Button::Component.new(label: "See what it does", behavior: :navigation, link_url: "#features", style: :ghost, size: :large) %>
       </div>
@@ -36,6 +36,12 @@
   </div>
 </section>
 <main>
+  <section class="pt-16 md:pt-20 px-6">
+    <p class="max-w-2xl mx-auto text-center text-lg sm:text-xl leading-relaxed text-muted">
+      synthwaves.fm is an open-source streaming server for the music and videos you already own. Run it on your own hardware, connect the apps, and play your library anywhere. No subscription, no algorithm, no takedowns.
+    </p>
+  </section>
+
   <section id="renting" class="py-24 md:py-32">
     <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 items-center">
       <div>
