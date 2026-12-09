@@ -15,16 +15,21 @@ export default class extends Controller {
 
     this.boundAttachAbort = this.attachAbortSignal.bind(this)
     this.boundClearLoading = this.clearLoading.bind(this)
+    this.boundFrameLoaded = this.frameLoaded.bind(this)
 
     this.formTarget.addEventListener("turbo:before-fetch-request", this.boundAttachAbort)
-    this.formTarget.addEventListener("turbo:frame-load", this.boundClearLoading)
+    this.formTarget.addEventListener("turbo:fetch-request-error", this.boundClearLoading)
+    // turbo:frame-load bubbles up from the frame, so it never reaches a form beside the frame
+    // (CollectionLayout, Search). Listen on the document and pick out the form's own frame.
+    document.addEventListener("turbo:frame-load", this.boundFrameLoaded)
   }
 
   disconnect() {
     clearTimeout(this.timeout)
     this.abortController?.abort()
     this.formTarget.removeEventListener("turbo:before-fetch-request", this.boundAttachAbort)
-    this.formTarget.removeEventListener("turbo:frame-load", this.boundClearLoading)
+    this.formTarget.removeEventListener("turbo:fetch-request-error", this.boundClearLoading)
+    document.removeEventListener("turbo:frame-load", this.boundFrameLoaded)
   }
 
   submit() {
@@ -43,6 +48,16 @@ export default class extends Controller {
     if (this.abortController) {
       event.detail.fetchOptions.signal = this.abortController.signal
     }
+  }
+
+  frameLoaded(event) {
+    if (event.target === this.resultsFrame) this.clearLoading()
+  }
+
+  // The frame the form loads: the one it names in data-turbo-frame, or the one around it.
+  get resultsFrame() {
+    const id = this.formTarget.dataset.turboFrame
+    return id ? document.getElementById(id) : this.formTarget.closest("turbo-frame")
   }
 
   clearLoading() {
