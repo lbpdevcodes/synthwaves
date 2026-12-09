@@ -23,9 +23,15 @@ RSpec.describe "Static::Landing", type: :request do
         expect(response.body).not_to match(/live TV|TV Guide|DVR/i)
       end
 
-      it "pitches music ownership in the hero" do
+      it "pitches the hero to someone who would run their own server" do
         expect(response.body).to include("Stop renting your music")
-        expect(response.body).to include("Start your collection")
+        expect(response.body).to include("an open-source streaming server")
+      end
+
+      it "describes the page as self-hosted in the title and meta description" do
+        page = Nokogiri::HTML(response.body)
+        expect(page.at("title").text).to include("Self-hosted")
+        expect(page.at("meta[name=description]")["content"]).to include("open-source streaming server")
       end
 
       it "shows the true cost of renting as an itemized receipt" do
@@ -57,10 +63,29 @@ RSpec.describe "Static::Landing", type: :request do
         expect(stripes.css("div").map { |stripe| stripe["class"][/bg-[\w-]+/] }).to eq(%w[bg-decor-1 bg-decor-2 bg-decor-3 bg-decor-4])
       end
 
-      it "no longer advertises app stores or the tech stack" do
-        expect(response.body).not_to include("Download on the App Store")
+      it "no longer announces apps as coming soon, or lists the tech stack" do
         expect(response.body).not_to include("Coming Soon")
         expect(response.body).not_to include("Built with")
+      end
+
+      it "names the Apple devices the apps run on" do
+        apps = Nokogiri::HTML(response.body).at("#apps").text
+        expect(apps).to include("iPhone", "iPad", "Apple Watch", "Mac")
+      end
+
+      it "links to the App Store listing and the Mac download" do
+        links = Nokogiri::HTML(response.body).css("#apps a").map { |a| a["href"] }
+        expect(links).to contain_exactly("https://apps.apple.com/app/synthwaves-fm/id6760940326", "/download")
+      end
+
+      it "says what it takes to run a server" do
+        needs = Nokogiri::HTML(response.body).css("#self-host h3").map { |h3| h3.text.strip }
+        expect(needs).to eq(["One container", "No database server", "Your disk or your bucket", "Open source"])
+      end
+
+      it "points a self-hoster at the setup guide" do
+        guide = Nokogiri::HTML(response.body).css("#self-host a").map { |a| a["href"] }
+        expect(guide).to include("https://github.com/lbpdevcodes/synthwaves#deployment")
       end
     end
 
@@ -86,18 +111,15 @@ RSpec.describe "Static::Landing", type: :request do
         get root_path
       end
 
-      it "sends the main button to sign-up" do
-        link = Nokogiri::HTML(response.body).css("a").find { |a| a.text.strip == "Start your collection" }
-        expect(link["href"]).to eq(new_registration_path)
+      it "still sends both main buttons to GitHub" do
+        links = Nokogiri::HTML(response.body).css("a").select { |a| a.text.strip == "Host your own" }
+        expect(links.map { |a| a["href"] }).to eq(["https://github.com/lbpdevcodes/synthwaves"] * 2)
       end
 
-      it "makes Sign up the primary button, a primary fill with its own label" do
+      it "offers Sign up as a header link, not a filled button" do
         link = Nokogiri::HTML(response.body).css("header a").find { |a| a.text.strip == "Sign up" }
-        expect(link["class"].split).to include("bg-primary", "text-on-primary")
-      end
-
-      it "doesn't offer to host your own" do
-        expect(response.body).not_to include("Host your own")
+        expect(link["href"]).to eq(new_registration_path)
+        expect(link["class"].split).not_to include("bg-primary")
       end
     end
 
