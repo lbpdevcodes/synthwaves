@@ -1,5 +1,5 @@
 <div class="w-full">
-  <h1 class="text-3xl font-bold font-display mb-6">Recently Played</h1>
+  <%= render PageHeader::Component.new(title: "Recently Played") %>
 
   <% if @grouped_histories.any? %>
     <div class="space-y-6">
