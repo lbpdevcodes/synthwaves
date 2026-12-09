@@ -41,6 +41,18 @@
   background: var(--hero-fade);
 }
 
+@utility panel-backdrop {
+  background: var(--panel);
+}
+
+@utility chart-fill {
+  background: var(--chart-fill);
+}
+
+@utility chart-fill-x {
+  background: var(--chart-fill-x);
+}
+
 @utility brand-wordmark {
   background: var(--brand-gradient);
   -webkit-background-clip: text;

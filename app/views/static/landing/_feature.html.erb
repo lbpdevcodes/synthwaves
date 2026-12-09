@@ -1,8 +1,9 @@
-<%# One feature: an icon on the decoration tile, a title and one sentence.
-    paths: the icon's SVG path data, 24px grid. Every feature shares the tile,
-    so the page keeps one decoration color. %>
+<%# One feature: an icon on a decoration tile, a title and one sentence.
+    paths: the icon's SVG path data, 24px grid. tile: :coral on every other
+    feature, so the tiles alternate flamingo and coral. %>
+<% tile = (local_assigns[:tile] == :coral) ? "bg-decor-2 text-on-decor-2" : "bg-decor-1 text-on-decor-1" %>
 <div>
-  <div data-feature-tile class="w-13 h-13 rounded-2xl bg-decor-3 text-on-decor-3 flex items-center justify-center">
+  <div data-feature-tile class="w-13 h-13 rounded-2xl <%= tile %> flex items-center justify-center">
     <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
       <% paths.each do |path_data| %>
         <path stroke-linecap="round" stroke-linejoin="round" d="<%= path_data %>"/>

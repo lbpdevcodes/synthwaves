@@ -92,17 +92,21 @@ RSpec.describe "Static::Landing", type: :request do
         expect(headings.map { |h2| h2["class"].split }).to all(include("text-center"))
       end
 
+      it "raises the two app cards on the panel" do
+        cards = Nokogiri::HTML(response.body).css("#apps .panel-backdrop")
+        expect(cards.size).to eq(2)
+      end
+
       it "sets every feature and pillar title in the display face, in ink" do
         titles = Nokogiri::HTML(response.body).css("main h3")
         expect(titles.size).to eq(15)
         expect(titles.map { |h3| h3["class"].split }).to all(include("font-display", "text-ink"))
       end
 
-      it "puts every feature's icon on the same cyan tile" do
+      it "alternates the feature tiles between flamingo and coral, each with its own label" do
         tiles = Nokogiri::HTML(response.body).css("[data-feature-tile]").map { |tile| tile["class"].split }
-        expect(tiles.size).to eq(12)
-        expect(tiles.uniq.size).to eq(1)
-        expect(tiles.first).to include("bg-decor-3", "text-on-decor-3")
+        expect(tiles.map { |classes| classes.grep(/\Abg-decor/) }.flatten).to eq(%w[bg-decor-1 bg-decor-2] * 6)
+        expect(tiles.map { |classes| classes.grep(/\Atext-on-decor/) }.flatten).to eq(%w[text-on-decor-1 text-on-decor-2] * 6)
       end
 
       it "no longer announces apps as coming soon, or lists the tech stack" do
