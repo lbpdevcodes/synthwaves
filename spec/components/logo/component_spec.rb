@@ -20,11 +20,16 @@ RSpec.describe Logo::Component, type: :component do
   end
 
   describe "wordmark color" do
-    it "sets the wordmark in ink, which reads on every light ground" do
-      html = render_component
-      text_span = html.at_css(".font-display")
-      expect(text_span["class"]).to include("text-ink")
-      expect(text_span["class"]).not_to include("text-sunset")
+    it "paints the hero's wordmark (lg) in the brand gradient, the one place it appears" do
+      classes = render_component(size: :lg).at_css(".font-display")["class"].split
+      expect(classes).to include("brand-wordmark")
+      expect(classes).not_to include("text-ink")
+    end
+
+    it "sets smaller wordmarks in ink" do
+      classes = render_component(size: :md).at_css(".font-display")["class"].split
+      expect(classes).to include("text-ink")
+      expect(classes).not_to include("brand-wordmark")
     end
   end
 

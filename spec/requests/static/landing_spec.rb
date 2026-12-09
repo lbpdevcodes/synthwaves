@@ -52,15 +52,22 @@ RSpec.describe "Static::Landing", type: :request do
         expect(response.body).not_to include("leopolicastro/synthwaves.fm")
       end
 
-      it "shows the night skyline as a postcard from your own server" do
-        postcard = Nokogiri::HTML(response.body).at("figure:has(img[src*='hero2'])")
-        expect(postcard.at("figcaption").text.strip).to eq("Greetings from your own server")
+      it "shows the night skyline once, full-bleed behind the hero, as decoration" do
+        skylines = Nokogiri::HTML(response.body).css("img[src*='hero2']")
+        expect(skylines.size).to eq(1)
+        expect(skylines.first.ancestors("[data-hero]")).to be_present
+        expect(skylines.first["alt"]).to eq("")
       end
 
-      it "closes the hero with four decoration stripes, hidden from screen readers" do
-        stripes = Nokogiri::HTML(response.body).at("[data-hero-stripes]")
-        expect(stripes["aria-hidden"]).to eq("true")
-        expect(stripes.css("div").map { |stripe| stripe["class"][/bg-[\w-]+/] }).to eq(%w[bg-decor-1 bg-decor-2 bg-decor-3 bg-decor-4])
+      it "sets the wordmark above the thesis on a card over the skyline" do
+        card = Nokogiri::HTML(response.body).at("[data-hero] [data-hero-card]")
+        expect(card.text.squish).to start_with("synthwaves.fm Stop renting your music.")
+      end
+
+      it "puts every feature's icon on the same tile" do
+        tiles = Nokogiri::HTML(response.body).css("[data-feature-tile]").map { |tile| tile["class"] }
+        expect(tiles.size).to eq(12)
+        expect(tiles.uniq.size).to eq(1)
       end
 
       it "no longer announces apps as coming soon, or lists the tech stack" do

@@ -90,12 +90,19 @@
     linear-gradient(90deg, color-mix(in srgb, var(--palette-violet) 12%, transparent) 1px, transparent 1px) 0 0 / 60px 60px,
     radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--palette-violet) 22%, transparent) 0%, transparent 60%),
     var(--palette-night);
-  /* The landing hero, fullscreen now playing and the screensaver: dusk to night */
+  /* Fullscreen now playing and the screensaver: dusk to night. The landing
+     hero is the skyline image itself. */
   --backdrop-hero: linear-gradient(180deg, #1b0a3c 0%, #2a0d4a 45%, var(--palette-night) 100%);
+  /* The wordmark on the landing hero, and nowhere else (palette_spec): the
+     sunset gradient, with a cyan-and-pink neon glow */
+  --brand-gradient: linear-gradient(90deg, var(--palette-sunset), var(--palette-hot-pink), var(--palette-violet));
+  --brand-glow:
+    drop-shadow(0 0 6px color-mix(in srgb, var(--palette-electric-cyan) 50%, transparent))
+    drop-shadow(0 0 12px color-mix(in srgb, var(--palette-hot-pink) 40%, transparent));
   /* Focus rings and progress under the hero, where --color-interactive may
      not reach 3:1. Name a palette color here, never a --color-* role: the hero
      re-points --color-interactive to this. */
   --hero-interactive: var(--palette-electric-cyan);
-  --art-lift: 0 20px 48px -12px color-mix(in srgb, var(--palette-violet) 45%, transparent); /* a violet glow under album art and the landing postcard */
+  --art-lift: 0 20px 48px -12px color-mix(in srgb, var(--palette-violet) 45%, transparent); /* a violet glow under album art */
   --receipt-lift: 0 20px 40px color-mix(in srgb, var(--palette-violet) 40%, transparent); /* under the landing receipt */
 }

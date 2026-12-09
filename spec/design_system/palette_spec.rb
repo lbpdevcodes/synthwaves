@@ -64,6 +64,11 @@ RSpec.describe "Design system palette" do
     expect_no_offenders { |_path, line| line.match?(/(?<![\w-])text-(?:primary|decor-\d)(?![\w-])/) }
   end
 
+  it "paints the brand gradient and glow only on the wordmark: Logo::Component, and the utility that defines it" do
+    home = ["app/components/logo/", "app/assets/tailwind/application.css"]
+    expect_no_offenders { |path, line| line.match?(/(?<![\w-])brand-wordmark(?![\w-])/) && !path.start_with?(*home) }
+  end
+
   it "uses no retired color or theme names" do
     expect_no_offenders { |_path, line| line.match?(retired_names) }
   end

@@ -21,6 +21,9 @@ module Logo
       end
     end
 
+    # The hero-sized wordmark wears the brand gradient; every other one is ink
+    def wordmark_color = (size == :lg) ? "brand-wordmark" : "text-ink"
+
     def icon_wrapper_classes
       case size
       when :sm then "w-7 h-7 rounded-md border border-line"
