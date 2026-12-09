@@ -6,6 +6,12 @@ RSpec.describe "Downloads", type: :request do
   before { login_user(user) }
 
   describe "GET /downloads" do
+    it "links back to the Library, where Downloads sits" do
+      get downloads_path
+
+      expect(page_content.at_css("a[href='#{music_path}']").text).to include("Library")
+    end
+
     it "lists the current user's downloads" do
       download1 = create(:download, user: user, status: "ready")
       download2 = create(:download, user: user, status: "processing")

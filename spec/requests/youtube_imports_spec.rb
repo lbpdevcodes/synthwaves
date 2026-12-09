@@ -9,6 +9,12 @@ RSpec.describe "YoutubeImports", type: :request do
   end
 
   describe "GET /youtube_imports/new" do
+    it "links back to the Library, where Import from YouTube sits" do
+      get new_youtube_import_path
+
+      expect(page_content.at_css("a[href='#{music_path}']").text).to include("Library")
+    end
+
     it "returns success" do
       get new_youtube_import_path
       expect(response).to have_http_status(:ok)
