@@ -219,12 +219,12 @@ export default class extends Controller {
     }
   }
 
-  // Bars rise through three of the scheme's roles: primary-strong, decor-2, interactive.
+  // Bars rise through the scheme's sunset: --visualizer-base, -mid and -top.
   _readPaletteColors() {
     const style = getComputedStyle(document.documentElement)
-    this._colorBase = style.getPropertyValue("--color-primary-strong").trim()
-    this._colorMid = style.getPropertyValue("--color-decor-2").trim()
-    this._colorTop = style.getPropertyValue("--color-interactive").trim()
+    this._colorBase = style.getPropertyValue("--visualizer-base").trim()
+    this._colorMid = style.getPropertyValue("--visualizer-mid").trim()
+    this._colorTop = style.getPropertyValue("--visualizer-top").trim()
   }
 
   _setupCanvas() {

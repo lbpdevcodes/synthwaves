@@ -4,7 +4,7 @@
 # installed app's splash. spec/design_system/scheme_consumers_spec.rb fails
 # when these drift from the scheme.
 module BrandHelper
-  FONT_URL = "https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap".freeze
+  FONT_URL = "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Figtree:wght@300;400;500;600;700;800&display=swap".freeze
   META_COLOR = "#0a0a1a".freeze
 
   def brand_font_url = FONT_URL

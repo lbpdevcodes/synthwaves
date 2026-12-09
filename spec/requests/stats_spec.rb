@@ -123,6 +123,13 @@ RSpec.describe "Stats", type: :request do
           .to eq(["3", "9m", "1 days", "1 days"])
       end
 
+      it "fills the hour and day charts with the chart gradient" do
+        get stats_path
+        bars = Nokogiri::HTML(response.body).css("[style^='height']")
+        expect(bars).not_to be_empty
+        expect(bars.map { |bar| bar["class"].split }).to all(include("chart-fill"))
+      end
+
       it "draws a bar per genre played with its play count" do
         get stats_path
         expect(bar("Top Genres", "Synthwave")).to eq(["3", "width: 100%"])

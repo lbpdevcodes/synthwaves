@@ -10,8 +10,8 @@
 
 /* The palette: synthwave at night, named for what each color looks like. They
    are not --color-* tokens, so no bg-violet utility exists; only roles reach a
-   template. Pink acts; cyan links, and fills the landing's icon tiles; violet
-   only tints. */
+   template. Periwinkle acts and links, pink marks where you are and fills the
+   landing's icon tiles, violet only tints. */
 :root {
   --palette-night: #0a0a1a;
   --palette-midnight: #14132b;
@@ -21,9 +21,15 @@
   --palette-hot-pink: #ff2d95;
   --palette-bubblegum: #ff4fa3; /* hot pink lifted to read as text on dusk */
   --palette-electric-cyan: #00f0ff;
-  --palette-violet: #b026ff; /* the grid, the glow, the visualizer: never text (3.2:1 on midnight) */
+  --palette-violet: #b026ff; /* the grid and the glow: never text (3.2:1 on midnight) */
   --palette-sunset: #ff6b35;
   --palette-sun: #ffd319;
+  --palette-flamingo: #cc46a0; /* a softer magenta: the landing tiles */
+  --palette-orchid: #813dbb; /* the glow under album art and the landing receipt: never text (2.9:1 on midnight) */
+  --palette-coral: #f76685; /* tiles only: as text it reads as the danger red */
+  --palette-tangerine: #ff885f;
+  --palette-periwinkle: #4c5fca; /* buttons: white reads 5.0:1 on it, but it is too dark for text */
+  --palette-periwinkle-light: #7d8df0; /* periwinkle lifted to read as link text */
 }
 
 /* Roles, named for their job. `--color-*: initial` drops Tailwind's own
@@ -43,18 +49,18 @@
   --color-line: #2c2a54;                /* borders, dividers */
   --color-line-strong: #6e6aa6;         /* input and control outlines */
 
-  /* Fills, each with the label that sits on it (on-*). Every neon fill takes
-     the night as its label: white reads 3.5:1 on hot pink. */
-  --color-primary: var(--palette-hot-pink); /* the main action, play buttons, now playing */
-  --color-primary-hover: var(--palette-bubblegum);
-  --color-on-primary: var(--palette-night);
+  /* Fills, each with the label that sits on it (on-*). Bright fills take the
+     night as their label; periwinkle, the one dark fill, takes ink. */
+  --color-primary: var(--palette-periwinkle); /* the main action, play buttons, now playing */
+  --color-primary-hover: #5366cf;
+  --color-on-primary: var(--palette-starlight);
   --color-primary-strong: var(--palette-bubblegum); /* where you are, as a mark or text: tabs, checkboxes, stat figures */
   --color-on-primary-strong: var(--palette-night);
-  --color-interactive: var(--palette-electric-cyan); /* what you can act on: links, hover, focus, progress */
+  --color-interactive: var(--palette-periwinkle-light); /* what you can act on: links, hover, focus, progress */
   --color-on-interactive: var(--palette-night);
   --color-success: #3ddc84;
   --color-on-success: var(--palette-night);
-  --color-warning: #ff8a3d;
+  --color-warning: var(--palette-tangerine);
   --color-on-warning: var(--palette-night);
   --color-danger: #ff5c7a;              /* errors and destructive actions */
   --color-danger-hover: #ff8095;
@@ -65,12 +71,12 @@
   --color-on-media: #ffffff;
   --color-scrim: #000000;               /* the veil under a modal, at 40% */
 
-  /* Decoration: fills only, never copy. decor-3 is the landing's icon tile,
-     decor-2 the visualizer's middle color; the others are spare. */
-  --color-decor-1: var(--palette-hot-pink);
+  /* Decoration: fills only, never copy. decor-1 and decor-2 are the landing's
+     icon tiles, alternating by section; the others are spare. */
+  --color-decor-1: var(--palette-flamingo);
   --color-on-decor-1: var(--palette-night);
-  --color-decor-2: var(--palette-violet);
-  --color-on-decor-2: #ffffff;
+  --color-decor-2: var(--palette-coral);
+  --color-on-decor-2: var(--palette-night);
   --color-decor-3: var(--palette-electric-cyan);
   --color-on-decor-3: var(--palette-night);
   --color-decor-4: var(--palette-sunset);
@@ -79,8 +85,8 @@
   --color-on-decor-5: var(--palette-night);
   --color-headline: var(--palette-bubblegum); /* a display line's accent */
 
-  --font-display: "Orbitron", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Backdrops and lifts, read by the utilities in application.css */
@@ -92,24 +98,33 @@
     linear-gradient(color-mix(in srgb, var(--palette-violet) 12%, transparent) 1px, transparent 1px) 0 0 / 60px 60px,
     linear-gradient(90deg, color-mix(in srgb, var(--palette-violet) 12%, transparent) 1px, transparent 1px) 0 0 / 60px 60px,
     radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--palette-violet) 22%, transparent) 0%, transparent 60%),
-    var(--palette-night);
+    linear-gradient(189deg, #1f1f38 0.55%, #18182d 30.38%, #111222 65.19%, #0c0d1b 100%);
   /* Fullscreen now playing and the screensaver: dusk to night. The landing
      hero is the skyline image itself. */
   --backdrop-hero: linear-gradient(180deg, #1b0a3c 0%, #2a0d4a 45%, var(--palette-night) 100%);
-  /* The wordmark on the landing hero, and nowhere else (palette_spec): the
-     original's cyan-to-pink gradient, blended in oklch so the middle stays
-     violet, not gray, with a cyan-and-pink neon glow */
-  --brand-gradient: linear-gradient(90deg in oklch, var(--palette-electric-cyan), var(--palette-hot-pink));
+  /* The wordmark on the landing hero, and nowhere else (palette_spec): a
+     sunset, blue at the top to amber at the foot, with a violet-and-pink glow */
+  --brand-gradient: linear-gradient(180deg, #4c5fca 0%, #813dbb 22%, #cc46a0 44%, #f76685 62%, #ff885f 80%, #ffa948 100%);
   --brand-glow:
-    drop-shadow(0 0 6px color-mix(in srgb, var(--palette-electric-cyan) 50%, transparent))
+    drop-shadow(0 0 6px color-mix(in srgb, var(--palette-violet) 55%, transparent))
     drop-shadow(0 0 12px color-mix(in srgb, var(--palette-hot-pink) 40%, transparent));
   /* Focus rings and progress under the hero, where --color-interactive may
      not reach 3:1. Name a palette color here, never a --color-* role: the hero
      re-points --color-interactive to this. */
-  --hero-interactive: var(--palette-electric-cyan);
+  --hero-interactive: var(--palette-periwinkle-light);
+  /* The landing's app cards, raised. Ink and muted copy only: links, errors
+     and faint text fall under 4.5:1 near its top, so modals stay on surface. */
+  --panel: linear-gradient(180deg, #38365d 0%, #2f2e52 30%, #252644 65%, #1f1f38 100%);
+  /* Chart bars: peach at the foot to pink at the tip (-x for bars that grow sideways) */
+  --chart-fill: linear-gradient(0deg, #fec497 10%, #e9639b 100%);
+  --chart-fill-x: linear-gradient(90deg, #fec497 10%, #e9639b 100%);
+  /* The visualizer's bars rise through the sunset: amber, flamingo, periwinkle */
+  --visualizer-base: #ffa948;
+  --visualizer-mid: var(--palette-flamingo);
+  --visualizer-top: var(--palette-periwinkle);
   /* The landing hero: the skyline fades into night under its words, so the
      sun and the city stay clear and the words read on any part of it */
   --hero-fade: linear-gradient(to bottom, transparent 40%, color-mix(in srgb, var(--palette-night) 80%, transparent) 78%, var(--palette-night) 100%);
-  --art-lift: 0 20px 48px -12px color-mix(in srgb, var(--palette-violet) 45%, transparent); /* a violet glow under album art */
-  --receipt-lift: 0 20px 40px color-mix(in srgb, var(--palette-violet) 40%, transparent); /* under the landing receipt */
+  --art-lift: 0 20px 48px -12px color-mix(in srgb, var(--palette-orchid) 45%, transparent); /* an orchid glow under album art */
+  --receipt-lift: 0 20px 40px color-mix(in srgb, var(--palette-orchid) 40%, transparent); /* under the landing receipt */
 }

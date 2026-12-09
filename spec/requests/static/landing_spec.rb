@@ -92,17 +92,33 @@ RSpec.describe "Static::Landing", type: :request do
         expect(headings.map { |h2| h2["class"].split }).to all(include("text-center"))
       end
 
+      it "sets every section heading in the display face's capitals" do
+        headings = Nokogiri::HTML(response.body).css("main h2")
+        expect(headings.size).to eq(6)
+        expect(headings.map { |h2| h2["class"].split }).to all(include("font-display", "uppercase"))
+      end
+
+      it "raises the two app cards on the panel" do
+        cards = Nokogiri::HTML(response.body).css("#apps .panel-backdrop")
+        expect(cards.size).to eq(2)
+      end
+
       it "sets every feature and pillar title in the display face, in ink" do
         titles = Nokogiri::HTML(response.body).css("main h3")
         expect(titles.size).to eq(15)
         expect(titles.map { |h3| h3["class"].split }).to all(include("font-display", "text-ink"))
       end
 
-      it "puts every feature's icon on the same cyan tile" do
-        tiles = Nokogiri::HTML(response.body).css("[data-feature-tile]").map { |tile| tile["class"].split }
-        expect(tiles.size).to eq(12)
-        expect(tiles.uniq.size).to eq(1)
-        expect(tiles.first).to include("bg-decor-3", "text-on-decor-3")
+      it "alternates the tile color by section: flamingo, coral, flamingo, each with its own label" do
+        page = Nokogiri::HTML(response.body)
+        tiles = %w[features apps self-host].to_h do |section|
+          [section, page.css("##{section} [data-feature-tile]").map { |tile| tile["class"].split.grep(/\A(bg|text-on)-decor/) }.uniq]
+        end
+        expect(tiles).to eq(
+          "features" => [%w[bg-decor-1 text-on-decor-1]],
+          "apps" => [%w[bg-decor-2 text-on-decor-2]],
+          "self-host" => [%w[bg-decor-1 text-on-decor-1]]
+        )
       end
 
       it "no longer announces apps as coming soon, or lists the tech stack" do

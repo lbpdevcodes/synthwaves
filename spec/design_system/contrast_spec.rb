@@ -60,6 +60,17 @@ RSpec.describe "Design system contrast" do
     end
   end
 
+  describe "on the raised panel" do
+    %w[ink muted].each do |copy|
+      it "sets #{copy} copy on every --panel stop at #{copy_ratio}:1" do
+        scheme.colors_in("--panel").each.with_index(1) do |stop, number|
+          measured = scheme.color("--color-#{copy}").contrast(stop)
+          expect(measured).to be >= copy_ratio, "#{copy} on panel stop #{number}: #{measured.round(2)} < #{copy_ratio}"
+        end
+      end
+    end
+  end
+
   describe "under the hero backdrop" do
     def expect_on_every_stop(front, at_least:)
       scheme.colors_in("--backdrop-hero").each.with_index(1) do |stop, number|
