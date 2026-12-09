@@ -252,6 +252,9 @@ a, button, [data-action], input, select, label {
 #player-bar {
   bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
 }
+.player-row {
+  height: var(--player-h);
+}
 /* Room under the page for the fixed bars */
 .page-pad {
   padding-bottom: calc(var(--shell-bottom) + 1rem);
@@ -266,9 +269,15 @@ a, button, [data-action], input, select, label {
   right: 1rem;
 }
 
+/* From md up the player has three columns, the controls over the progress bar */
+@media (min-width: 768px) {
+  :root {
+    --player-h: 5.25rem;
+  }
+}
+
 @media (min-width: 1024px) and (pointer: fine) {
   :root {
-    --player-h: 5.5rem;
     --tabbar-h: 0rem;
   }
   .app-sidebar {
@@ -295,13 +304,17 @@ a, button, [data-action], input, select, label {
 }
 
 @media (pointer: coarse) {
-  /* Player bar: finger-sized targets regardless of viewport width */
+  /* Player bar: finger-sized targets regardless of viewport width. Only
+     shown buttons become flex, so the id's weight can't un-hide a button the
+     markup hides (shuffle and repeat on a phone's mini player). */
   #player-bar button {
     min-width: 44px;
     min-height: 44px;
-    display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+  #player-bar button:not(.hidden):not(.coarse-hide) {
+    display: inline-flex;
   }
   #player-bar [data-player-target="progressBar"] {
     height: 0.5rem;
