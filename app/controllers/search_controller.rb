@@ -1,6 +1,14 @@
 class SearchController < ApplicationController
   NO_RESULTS = {artists: [], albums: [], tracks: []}.freeze
 
+  # What the page's cards and rows read: an artist's avatar is its newest
+  # album cover, an album card its cover, a song a TrackRow.
+  PAGE_PRELOADS = {
+    artists: {albums: {cover_image_attachment: :blob}},
+    albums: {cover_image_attachment: :blob},
+    tracks: TrackRow::Component::PRELOAD
+  }.freeze
+
   def index
     @query = params[:q].to_s.strip
     @genre = params[:genre].presence
@@ -24,7 +32,6 @@ class SearchController < ApplicationController
 
   private
 
-  # The page draws each song as a TrackRow, so its songs load what a row reads.
   def page_results
     return NO_RESULTS if @query.blank?
 
@@ -32,6 +39,6 @@ class SearchController < ApplicationController
       query: @query, genre: @genre, year_from: @year_from,
       year_to: @year_to, favorites_only: @favorites_only, user: Current.user
     )
-    results.merge(tracks: results[:tracks].preload(TrackRow::Component::PRELOAD))
+    results.to_h { |kind, found| [kind, found.preload(PAGE_PRELOADS.fetch(kind))] }
   end
 end
