@@ -39,6 +39,9 @@ module SynthWaves
     # Don't generate system test files.
     config.generators.system_tests = nil
 
+    # Error pages render in the color scheme (ExceptionsApp, ErrorsController)
+    config.exceptions_app = ->(env) { ExceptionsApp.new.call(env) }
+
     # Use structure.sql to capture FTS5 virtual tables
     config.active_record.schema_format = :sql
 

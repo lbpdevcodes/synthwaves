@@ -139,7 +139,7 @@ The rules:
 `spec/design_system/` holds the scheme to these rules:
 
 - `contrast_spec` measures every role pair from `scheme.css`: copy 4.5:1 on surface, canvas and raised (ink and muted on raised-strong too), outlines, focus and faint icons 3:1, every on-label on its fill, ink and `--hero-interactive` on every hero stop. A failure names the pair and its ratio. `color_spec` pins the WCAG and oklch arithmetic.
-- `palette_spec` checks `app/` and the scaffold templates in `lib/templates` (not the admin engine's views, which load madmin's own stylesheet) for:
+- `palette_spec` checks `app/`, the scaffold templates in `lib/templates` and `public/*.html` (not the admin engine's views, which load madmin's own stylesheet) for:
   - no Tailwind color, white or black
   - no color value (hex, `rgb()`, `oklch()`…) outside `scheme.css` and `brand_helper.rb`
   - each fill wearing its own on- label
@@ -153,6 +153,14 @@ The rules:
 2. Run `bundle exec rspec spec/design_system`. Fix any pair `contrast_spec` names, by changing a value or pointing the role at another palette color.
 3. If `--brand-chrome` or a font family changed, update `app/helpers/brand_helper.rb`. `scheme_consumers_spec` fails until they agree.
 4. Rebuild (`bin/rails tailwindcss:build`) and look at the landing page, a list, a form with an error, the player and fullscreen now playing.
+
+**Error pages are app views, so they wear the scheme** (card SYN-108):
+
+- `config.exceptions_app` is `ExceptionsApp`. It asks Rails' own `PublicExceptions` first, which still answers JSON and XML with `{"status":404,"error":"Not Found"}`. With no page in `public/`, it passes every other request on to `ErrorsController`, which draws `errors/show` in `layouts/error` as HTML, whatever format was asked for.
+- `ErrorsController` inherits `ActionController::Base`, so an error never asks for a sign-in. It runs above the cookie, session and CSP middleware, so the layout carries no CSRF, CSP or importmap tags.
+- `ErrorPage` holds the words for each status: 400, 404, 422 and 500 have their own, and any other status gets its reason phrase. `allow_browser` renders the same page with `ErrorPage::UNSUPPORTED_BROWSER`; a browser too old for the stylesheet sees it unstyled.
+- Don't put a static `404.html` or `500.html` back in `public/`: `PublicExceptions` would serve it instead, and `palette_spec` fails on its colors.
+- If the page itself raises, Rails answers with its plain-text 500.
 
 App icons (`public/icon*.png`, `app/assets/images/icon.svg`) are brand art, outside the scheme.
 
