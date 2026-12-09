@@ -63,7 +63,7 @@
         <div data-search-albums>
           <%= render "library/section", title: "Albums" do %>
             <% @results[:albums].each do |album| %>
-              <%= render "library/album_card", album: album %>
+              <%= render "albums/card", album: album, css: "w-40 flex-shrink-0" %>
             <% end %>
           <% end %>
         </div>

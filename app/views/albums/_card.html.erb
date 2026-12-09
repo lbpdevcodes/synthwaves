@@ -1,0 +1,21 @@
+<%# An album as Apple Music draws one: the cover, then its title and a subtitle, with no box.
+    Locals: album, subtitle (default the artist; the year where the artist goes without saying),
+    css (a width, for a shelf), editable (an edit pencil over the cover). The collection-card
+    classes are the hooks the list view lays out. %>
+<% subtitle = local_assigns.fetch(:subtitle) { album.artist.name } %>
+<div class="relative group/card <%= local_assigns[:css] %>" data-album-card>
+  <% if local_assigns[:editable] %>
+    <%= render "shared/card_edit_link", url: edit_album_path(album), name: album.title %>
+  <% end %>
+  <%= link_to album_path(album), class: "group collection-card", data: { turbo_frame: "_top" } do %>
+    <div class="collection-card-inner">
+      <div class="collection-card-image rounded-lg overflow-hidden ring-1 ring-line">
+        <%= cover_image_or_placeholder(album.cover_image, rounded: "") %>
+      </div>
+      <div class="pt-2 min-w-0 collection-card-body">
+        <div class="text-sm font-medium text-ink group-hover:text-interactive truncate" data-album-card-title><%= album.title %></div>
+        <div class="text-sm text-muted truncate" data-album-card-subtitle><%= subtitle %></div>
+      </div>
+    </div>
+  <% end %>
+</div>

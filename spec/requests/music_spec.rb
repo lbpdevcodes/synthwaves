@@ -63,6 +63,15 @@ RSpec.describe "Music", type: :request do
         expect(section.index("Newer Album")).to be < section.index("Older Album")
       end
 
+      it "draws the recently added albums as album cards" do
+        create(:track, album: create(:album, user: user, title: "OutRun"), user: user)
+
+        get music_path
+
+        titles = page_content.css("[data-recently-added] [data-album-card-title]").map { |title| title.text.strip }
+        expect(titles).to eq(["OutRun"])
+      end
+
       it "leaves other users' albums out of recently added" do
         create(:track, album: create(:album, title: "Not Mine"))
 

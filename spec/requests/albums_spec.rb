@@ -19,6 +19,29 @@ RSpec.describe "Albums", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
+    describe "an album card" do
+      let!(:album) { create(:album, title: "OutRun", artist: create(:artist, name: "Kavinsky", user: user)) }
+      let(:card) { page_content.at_css("[data-album-card]") }
+
+      before { get albums_path }
+
+      it "names the album and its artist under the cover" do
+        expect(card.at_css("[data-album-card-title]").text.strip).to eq("OutRun")
+        expect(card.at_css("[data-album-card-subtitle]").text.strip).to eq("Kavinsky")
+      end
+
+      it "draws no box around them, as Apple Music doesn't" do
+        boxed = card.css("[class]").select { |node| (node["class"].split & %w[border bg-surface]).any? }
+
+        expect(boxed).to be_empty
+      end
+
+      it "keeps the hooks the list view lays out" do
+        expect(card.at_css("a.collection-card .collection-card-inner .collection-card-image")).to be_present
+        expect(card.at_css(".collection-card-body")).to be_present
+      end
+    end
+
     it "filters albums by search query" do
       create(:album, title: "Abbey Road", artist: create(:artist, user: user))
       create(:album, title: "Dark Side of the Moon", artist: create(:artist, user: user))

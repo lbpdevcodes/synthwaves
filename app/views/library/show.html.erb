@@ -34,7 +34,7 @@
   <% if @recently_played_albums.any? %>
     <%= render "library/section", title: "Recently Played", see_all_path: play_histories_path do %>
       <% @recently_played_albums.each do |album| %>
-        <%= render "library/album_card", album: album %>
+        <%= render "albums/card", album: album, css: "w-40 flex-shrink-0" %>
       <% end %>
     <% end %>
   <% end %>
@@ -69,7 +69,7 @@
   <% if @recently_added_albums.any? %>
     <%= render "library/section", title: "Recently Added", see_all_path: albums_path do %>
       <% @recently_added_albums.each do |album| %>
-        <%= render "library/album_card", album: album %>
+        <%= render "albums/card", album: album, css: "w-40 flex-shrink-0" %>
       <% end %>
     <% end %>
   <% end %>
