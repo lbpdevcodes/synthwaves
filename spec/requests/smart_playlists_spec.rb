@@ -96,6 +96,14 @@ RSpec.describe "SmartPlaylists", type: :request do
       expect(row_numbers).to eq([51])
     end
 
+    it "opens the next page as a whole page, so it starts at the top" do
+      51.times { |i| favorite(format("Song %02d", i)) }
+
+      get smart_playlist_path(:favorites)
+
+      expect(page_content.at_css(".pagy a[href*='page=2']")["data-turbo-frame"]).to eq("_top")
+    end
+
     it "shows empty state when no tracks match" do
       get smart_playlist_path(:heavy_rotation)
       expect(response.body).to include("No tracks match this playlist yet")
@@ -115,23 +123,98 @@ RSpec.describe "SmartPlaylists", type: :request do
     end
   end
 
+  describe "GET /smart-playlists/:id with a search" do
+    it "offers a search box that reloads only the list and leaves focus alone on a plain visit" do
+      favorite("Neon Sunset")
+
+      get smart_playlist_path(:favorites)
+
+      form = page_content.at_css("form[action='#{smart_playlist_path(:favorites)}'][method='get']")
+      expect(page_content.at_css("turbo-frame##{form["data-turbo-frame"]} [data-controller~='song-row']")).to be_present
+      expect(form.at_css("input[name='q']")).not_to have_attribute("autofocus")
+    end
+
+    it "lists only the songs on the list that match" do
+      favorite("Neon Sunset")
+      favorite("Ocean Waves")
+
+      get smart_playlist_path(:favorites, q: "Neon")
+
+      expect(shown_titles).to eq(["Neon Sunset"])
+    end
+
+    it "numbers each match by its place in the whole list" do
+      favorite("Neon Sunset") # Favorites lists newest first, so the first favorite is third
+      favorite("Ocean Waves")
+      favorite("Desert Wind")
+
+      get smart_playlist_path(:favorites, q: "Neon")
+
+      expect(row_numbers).to eq([3])
+    end
+
+    it "counts the whole list in the hero" do
+      favorite("Neon Sunset")
+      favorite("Ocean Waves")
+      favorite("Desert Wind")
+
+      get smart_playlist_path(:favorites, q: "Neon")
+
+      expect(page_content.at_css("[data-collection-meta]").text).to include("3 songs")
+    end
+
+    it "says when nothing on the list matches" do
+      favorite("Neon Sunset")
+
+      get smart_playlist_path(:favorites, q: "zzz")
+
+      expect(page_content.text).to include(%(No tracks found for "zzz".))
+      expect(page_content.text).not_to include("No tracks match this playlist yet")
+    end
+
+    it "offers no search box on an empty list, even one opened with a search" do
+      get smart_playlist_path(:heavy_rotation, q: "zzz")
+
+      expect(page_content.at_css("input[name='q']")).to be_nil
+      expect(page_content.text).to include("No tracks match this playlist yet")
+    end
+
+    it "pages the matches 50 at a time, and the next page keeps the search" do
+      51.times { |i| favorite(format("Neon %02d", i)) }
+      favorite("Ocean Waves")
+
+      get smart_playlist_path(:favorites, q: "Neon")
+      expect(row_numbers).to eq((2..51).to_a)
+
+      get page_content.at_css(".pagy a[href*='page=2']")["href"]
+      expect(row_numbers).to eq([52])
+    end
+
+    it "lists every song when the search holds no words, only quote marks" do
+      favorite("Neon Sunset")
+      favorite("Ocean Waves")
+
+      get smart_playlist_path(:favorites, q: %("))
+
+      expect(response).to have_http_status(:ok)
+      expect(shown_titles).to contain_exactly("Neon Sunset", "Ocean Waves")
+    end
+
+    it "keeps a saved Shuffle's order and places" do
+      tracks = Array.new(8) { |i| favorite(i.even? ? "Neon #{i}" : "Ocean #{i}") }
+      post shuffle_smart_playlist_path(:favorites)
+      order = saved_order(tracks)
+      neon = order.select { it.start_with?("Neon") }
+
+      get smart_playlist_path(:favorites, q: "Neon")
+
+      expect(shown_titles).to eq(neon)
+      expect(row_numbers).to eq(neon.map { order.index(it) + 1 })
+    end
+  end
+
   describe "POST /smart-playlists/:id/shuffle" do
     let(:turbo) { {"Accept" => "text/vnd.turbo-stream.html, text/html"} }
-
-    def favorite(title)
-      create(:favorite, user: user, favorable: create(:track, user: user, title: title)).favorable
-    end
-
-    def shown_titles
-      Nokogiri::HTML(response.body).css("[data-song-row-target='trackNumber']").map do |number|
-        number.ancestors("[data-controller~='song-row']").first["data-song-row-title-value"]
-      end
-    end
-
-    def saved_order(tracks)
-      ids = user.smart_playlist_shuffles.find_by!(list: "favorites").arrange(tracks.map(&:id))
-      tracks.index_by(&:id).values_at(*ids).map(&:title)
-    end
 
     it "saves a new order and answers in place" do
       favorite("One")
@@ -216,5 +299,21 @@ RSpec.describe "SmartPlaylists", type: :request do
 
   def row_numbers
     Nokogiri::HTML(response.body).css("[data-song-row-target='trackNumber']").map { |n| n.text.to_i }
+  end
+
+  def favorite(title)
+    create(:favorite, user: user, favorable: create(:track, user: user, title: title)).favorable
+  end
+
+  def shown_titles
+    Nokogiri::HTML(response.body).css("[data-song-row-target='trackNumber']").map do |number|
+      number.ancestors("[data-controller~='song-row']").first["data-song-row-title-value"]
+    end
+  end
+
+  # The titles of these favorites in the order of the user's saved Shuffle of Favorites.
+  def saved_order(tracks)
+    ids = user.smart_playlist_shuffles.find_by!(list: "favorites").arrange(tracks.map(&:id))
+    tracks.index_by(&:id).values_at(*ids).map(&:title)
   end
 end

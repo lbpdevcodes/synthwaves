@@ -269,6 +269,12 @@ Owners edit their own artists, albums and tracks in a modal over the current pag
   - A shuffle lasts until the next one, so a shuffled Recently Added no longer reads newest first.
   - The web page works from the ordered ids (`SmartPlaylistService.track_ids`), pages them with Pagy and loads the page `in_order_of` those ids.
   - `Subsonic::VirtualPlaylist` holds the three virtual playlists: names, tracks, entries and Shuffle.
+- **A smart playlist page searches within its list** (card SYN-117). The box (`?q=`) is `CollectionLayout`'s, and it shows only when the list has songs. It has `autofocus: false`, so a plain visit leaves focus with the page. A visit that opens with `?q=` puts the cursor back in the box, as every `search_controller` box does:
+  - `SmartPlaylistSearch` narrows the ordered ids to those `Track.search` matches by title, artist or album, so Most Played searches its own top 50, never the library.
+  - Matches keep the list's order (a saved Shuffle included) and their place in the whole list as their number, as on a playlist, and the hero still counts the whole list.
+  - A search with no match reads "No tracks found for "x".", and an empty list "No tracks match this playlist yet".
+  - Play and Shuffle play the matches on the page, as on a filtered playlist.
+  - Its page links open the whole page (`CollectionLayout`'s `page_link_frame: "_top"`), so page 2 starts at the top and keeps the search. Other `CollectionLayout` pages, Songs among them, still page inside their frame and keep the scroll.
 - "Upload tracks" (album More menu, artist page) opens `track_uploads/new`: `bulk_upload_controller.js` direct-uploads several files, then `TrackUpload` files them as tracks in one album (titled by file name) and enqueues `MetadataExtractionJob` to read the tags — except for `AudioConversionJob::CONVERTIBLE_FORMATS`, whose conversion reads them.
 
 ### Video Folders

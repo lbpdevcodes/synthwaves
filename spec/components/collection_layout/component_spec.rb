@@ -77,6 +77,16 @@ RSpec.describe CollectionLayout::Component, type: :component do
       expect(input["value"]).to eq("jazz")
     end
 
+    it "autofocuses the search input by default" do
+      html = render_component
+      expect(html.at_css("input[name='q']")).to have_attribute("autofocus")
+    end
+
+    it "leaves the search input unfocused when autofocus: false" do
+      html = render_component(autofocus: false)
+      expect(html.at_css("input[name='q']")).not_to have_attribute("autofocus")
+    end
+
     it "omits entire search section when search: false" do
       html = render_component(search: false)
       expect(html.at_css("[data-controller='search']")).to be_nil

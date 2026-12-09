@@ -63,10 +63,11 @@ class Track < ApplicationRecord
       .sort.reverse
   end
 
+  # Each word matches as a prefix. A query with no words left once FTS5's syntax characters are stripped matches every track.
   scope :search, ->(query) {
-    if query.present?
-      sanitized = query.gsub(/["*()]/, "")
-      fts_query = sanitized.split.map { |term| "\"#{term}\"*" }.join(" ")
+    terms = query.to_s.gsub(/["*()]/, "").split
+    if terms.any?
+      fts_query = terms.map { |term| "\"#{term}\"*" }.join(" ")
       where("tracks.id IN (SELECT CAST(track_id AS INTEGER) FROM tracks_search WHERE tracks_search MATCH ?)", fts_query)
     end
   }
