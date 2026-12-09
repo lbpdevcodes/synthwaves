@@ -110,7 +110,7 @@ The scheme is synthwave at night (card SYN-109): night grounds under a violet gr
 
 - **Palette** (`--palette-*` in `:root`): the scheme's own colors, named for how they look. These aren't `--color-*` tokens, so no utility like `bg-sky` exists. Only roles reach a template.
 - **Roles** (`@theme static`): named for their job. `--color-*: initial` drops Tailwind's own palette (gray, red, white, black…), so the roles are the only color utilities. `static` emits every token, so scripts can read one no utility uses.
-- **Backdrops and lifts** (`:root`): `--backdrop-app`, `--backdrop-hero`, `--hero-interactive`, `--art-lift`, `--receipt-lift`, `--brand-gradient`, `--brand-glow`, `--hero-fade`, `--brand-chrome`. The `app-backdrop`, `hero-backdrop`, `hero-fade`, `art-lift`, `receipt-lift` and `brand-wordmark` utilities in `application.css` read them. Both layouts put `app-backdrop` on the body. `application.css` holds structure only.
+- **Backdrops and lifts** (`:root`): `--backdrop-app`, `--backdrop-hero`, `--hero-interactive`, `--art-lift`, `--brand-gradient`, `--brand-glow`, `--hero-fade`, `--brand-chrome`. The `app-backdrop`, `hero-backdrop`, `hero-fade`, `art-lift` and `brand-wordmark` utilities in `application.css` read them. Both layouts put `app-backdrop` on the body. `application.css` holds structure only.
 
 | Role | Job |
 | --- | --- |

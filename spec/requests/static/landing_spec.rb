@@ -44,11 +44,11 @@ RSpec.describe "Static::Landing", type: :request do
         expect(page.at("meta[name=description]")["content"]).to include("open-source streaming server")
       end
 
-      it "shows the true cost of renting as an itemized receipt" do
-        expect(response.body).to include("Ten years of streaming, itemized.")
-        expect(response.body).to include("$1,318.80")
-        expect(response.body).to include("Songs you own")
-        expect(response.body).to include("Take nothing with you")
+      it "no longer itemizes the cost of renting" do
+        expect(Nokogiri::HTML(response.body).at("#renting")).to be_nil
+        expect(response.body).not_to include("The math of renting")
+        expect(response.body).not_to include("$1,318.80")
+        expect(response.body).not_to include("Take nothing with you")
       end
 
       it "states the ownership pillars" do
@@ -82,12 +82,12 @@ RSpec.describe "Static::Landing", type: :request do
 
       it "opens each section with an eyebrow line in the headline accent" do
         eyebrows = Nokogiri::HTML(response.body).css("main [data-eyebrow]")
-        expect(eyebrows.map { |eyebrow| eyebrow.text.strip }).to eq(["The math of renting", "Features", "Apple apps", "Own it, for real", "Self-hosting"])
+        expect(eyebrows.map { |eyebrow| eyebrow.text.strip }).to eq(["Features", "Apple apps", "Own it, for real", "Self-hosting"])
         expect(eyebrows.map { |eyebrow| eyebrow["class"].split }).to all(include("text-headline"))
       end
 
-      it "centers every section heading but the receipt's" do
-        headings = Nokogiri::HTML(response.body).css("main h2").reject { |h2| h2.ancestors("#renting").any? }
+      it "centers every section heading" do
+        headings = Nokogiri::HTML(response.body).css("main h2")
         expect(headings.size).to eq(5)
         expect(headings.map { |h2| h2["class"].split }).to all(include("text-center"))
       end

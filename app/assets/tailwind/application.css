@@ -55,39 +55,6 @@
   box-shadow: var(--art-lift);
 }
 
-/* A lift under the landing receipt, cast by its torn outline */
-@utility receipt-lift {
-  filter: drop-shadow(var(--receipt-lift));
-}
-
-@layer utilities {
-  /* Torn paper receipt: solid paper shape with zigzag notches cut from the
-     top and bottom edges via a three-layer mask (base rect minus two rows of
-     conic-gradient triangle notches). Use filter: drop-shadow (not box-shadow)
-     for elevation — the mask alpha is what casts the shadow. */
-  .receipt-paper {
-    --zig: 12px;
-    background-color: var(--color-surface);
-    color: var(--color-ink);
-    -webkit-mask-image:
-      linear-gradient(black 0 0),
-      conic-gradient(from 135deg at top, black 90deg, transparent 0),
-      conic-gradient(from -45deg at bottom, black 90deg, transparent 0);
-    -webkit-mask-position: center, top, bottom;
-    -webkit-mask-size: 100% 100%, calc(2 * var(--zig)) var(--zig), calc(2 * var(--zig)) var(--zig);
-    -webkit-mask-repeat: no-repeat, repeat-x, repeat-x;
-    -webkit-mask-composite: source-over, destination-out, destination-out;
-    mask-image:
-      linear-gradient(black 0 0),
-      conic-gradient(from 135deg at top, black 90deg, transparent 0),
-      conic-gradient(from -45deg at bottom, black 90deg, transparent 0);
-    mask-position: center, top, bottom;
-    mask-size: 100% 100%, calc(2 * var(--zig)) var(--zig), calc(2 * var(--zig)) var(--zig);
-    mask-repeat: no-repeat, repeat-x, repeat-x;
-    mask-composite: add, subtract, subtract;
-  }
-}
-
 /* ===== View toggle: list mode overrides ===== */
 
 /* view_toggle_controller sets the mode on the grid itself, so match the grid
