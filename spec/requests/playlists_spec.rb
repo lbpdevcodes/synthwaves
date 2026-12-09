@@ -202,7 +202,7 @@ RSpec.describe "Playlists", type: :request do
       expect(response.body).to include("Copy track list")
     end
 
-    it_behaves_like "a page with a collection hero", "Playlist" do
+    it_behaves_like "a page with a collection hero" do
       let(:hero_title) { playlist.name }
       let(:song_count) { 1 }
     end

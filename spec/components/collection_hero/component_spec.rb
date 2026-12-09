@@ -5,28 +5,17 @@ RSpec.describe CollectionHero::Component, type: :component do
 
   def render_hero(**options, &block)
     block ||= ->(hero) { hero.with_art { "<img id='cover'>".html_safe } }
-    render_inline(described_class.new(title: "OutRun", eyebrow: "Album", **options), &block)
+    render_inline(described_class.new(title: "OutRun", **options), &block)
   end
 
   def button(html, action) = html.at_css("button[data-action='#{action}']")
 
-  it "titles the page under its eyebrow" do
-    html = render_hero
-
-    expect(html.at_css("h1").text.strip).to eq("OutRun")
-    expect(html.at_css("[data-collection-eyebrow]").text.strip).to eq("Album")
+  it "titles the page" do
+    expect(render_hero.at_css("h1").text.strip).to eq("OutRun")
   end
 
   it "shows the collection's art" do
     expect(render_hero.at_css("[data-collection-art] #cover")).to be_present
-  end
-
-  it "frames the art in a circle when asked, as for an artist" do
-    expect(render_hero(round: true).at_css("[data-collection-art]")["class"].split).to include("rounded-full")
-  end
-
-  it "frames the art square otherwise" do
-    expect(render_hero.at_css("[data-collection-art]")["class"].split).not_to include("rounded-full")
   end
 
   it "joins the meta line with middots" do
@@ -37,18 +26,21 @@ RSpec.describe CollectionHero::Component, type: :component do
     expect(render_hero.at_css("[data-collection-meta]")).to be_nil
   end
 
-  it "plays the page's songs as its main action" do
-    play = button(render_hero, "play-all#playAll")
+  it "plays and shuffles the page's songs from labelled pills" do
+    html = render_hero
 
-    expect(play["aria-label"]).to eq("Play OutRun")
-    expect(play["class"].split).to include("bg-primary", "text-on-primary")
+    expect(button(html, "play-all#playAll").text.strip).to eq("Play")
+    expect(button(html, "play-all#shufflePlay").text.strip).to eq("Shuffle")
   end
 
-  it "shuffles the page's songs as a secondary action" do
-    shuffle = button(render_hero, "play-all#shufflePlay")
+  it "lets a page with its own way to play replace both pills" do
+    html = render_hero do |hero|
+      hero.with_art { "" }
+      hero.with_play_buttons { "<button id='play-song'>Play</button>".html_safe }
+    end
 
-    expect(shuffle["aria-label"]).to eq("Shuffle OutRun")
-    expect(shuffle["class"].split).not_to include("bg-primary")
+    expect(html.at_css("[data-collection-actions] #play-song")).to be_present
+    expect(html.at_css("[data-play-buttons]")).to be_nil
   end
 
   it "is never a song row itself, so Play queues only the songs" do

@@ -1,0 +1,17 @@
+<%# An artist in the A–Z list, as on the iPhone: a round picture (Artist#cover) and the name.
+    The edit pencil sits beside the link, never inside it. %>
+<div class="relative group/card" data-artist-row>
+  <%= link_to artist_path(artist), class: "flex items-center gap-3 px-3 py-2 rounded-md hover:bg-raised", data: { turbo_frame: "_top" } do %>
+    <span class="w-12 h-12 flex-shrink-0 rounded-full overflow-hidden">
+      <% if (cover = artist.cover) %>
+        <%= image_tag cover, class: "w-full h-full object-cover", loading: "lazy", alt: "" %>
+      <% else %>
+        <span class="w-full h-full bg-raised flex items-center justify-center">
+          <svg class="w-6 h-6 text-muted" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+        </span>
+      <% end %>
+    </span>
+    <span class="min-w-0 truncate font-medium text-ink" data-artist-name><%= artist.name %></span>
+  <% end %>
+  <%= render "shared/card_edit_link", url: edit_artist_path(artist), name: artist.name %>
+</div>

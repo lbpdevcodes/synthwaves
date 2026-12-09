@@ -29,7 +29,7 @@ RSpec.describe "SmartPlaylists", type: :request do
         get smart_playlist_path(:recently_added)
       end
 
-      it_behaves_like "a page with a collection hero", "Smart Playlist"
+      it_behaves_like "a page with a collection hero"
     end
 
     it "returns success for a valid playlist" do

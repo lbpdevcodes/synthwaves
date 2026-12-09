@@ -120,4 +120,71 @@ RSpec.describe Artist, type: :model do
       expect(artist.top_tracks.map(&:title)).to eq(["Mine"])
     end
   end
+
+  describe "#cover" do
+    let(:artist) { create(:artist) }
+
+    def album(added:, cover:)
+      create(:album, *[(:with_cover_image if cover)].compact, artist: artist, user: artist.user, created_at: added)
+    end
+
+    it "is the cover of the most recently added album" do
+      album(added: 2.days.ago, cover: true)
+      newest = album(added: 1.day.ago, cover: true)
+
+      expect(artist.cover.record).to eq(newest)
+    end
+
+    it "passes over a newer album that has no cover" do
+      covered = album(added: 2.days.ago, cover: true)
+      album(added: 1.day.ago, cover: false)
+
+      expect(artist.cover.record).to eq(covered)
+    end
+
+    it "chooses among the albums it is given" do
+      covered = album(added: 2.days.ago, cover: true)
+      album(added: 1.day.ago, cover: true)
+
+      expect(artist.cover(among: [covered]).record).to eq(covered)
+    end
+
+    it "is nil when no album has a cover" do
+      album(added: 1.day.ago, cover: false)
+
+      expect(artist.cover).to be_nil
+    end
+  end
+
+  describe "#index_letter" do
+    def letter(name) = build(:artist, name: name).index_letter
+
+    it "is the name's first letter, in capitals" do
+      expect(letter("abba")).to eq("A")
+    end
+
+    it "drops an accent" do
+      expect(letter("Édith Piaf")).to eq("E")
+    end
+
+    it "is # for a name that opens with anything but a letter" do
+      expect([letter("2Pac"), letter("!!!"), letter("東京事変")]).to all(eq("#"))
+    end
+  end
+
+  describe ".sorted" do
+    it "orders by name whatever the case" do
+      %w[beta Charlie Alpha].each { |name| create(:artist, name: name) }
+
+      expect(Artist.sorted("name", "asc").map(&:name)).to eq(%w[Alpha beta Charlie])
+      expect(Artist.sorted("name", "desc").map(&:name)).to eq(%w[Charlie beta Alpha])
+    end
+
+    it "orders by any other column as it is" do
+      older = create(:artist, created_at: 2.days.ago)
+      newer = create(:artist, created_at: 1.day.ago)
+
+      expect(Artist.sorted("created_at", "desc")).to eq([newer, older])
+    end
+  end
 end

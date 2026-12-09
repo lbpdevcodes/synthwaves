@@ -9,7 +9,6 @@
   <div data-controller="clipboard" data-clipboard-content-value="<%= playlist_tracks_as_text(@playlist.playlist_tracks.includes(track: [:artist]).order(:position)) %>">
     <%= render CollectionHero::Component.new(
           title: @playlist.name,
-          eyebrow: "Playlist",
           meta: ["#{pluralize(@total_track_count, "song")}, #{format_duration(@total_duration)}"]
         ) do |hero| %>
       <% hero.with_art do %>

@@ -2,7 +2,6 @@
   <%= render "shared/back_link", label: "Smart Playlists", path: smart_playlists_path %>
   <%= render CollectionHero::Component.new(
         title: @definition[:name],
-        eyebrow: "Smart Playlist",
         meta: [@definition[:description], pluralize(@pagy.count, "song")]
       ) do |hero| %>
     <% hero.with_art do %>

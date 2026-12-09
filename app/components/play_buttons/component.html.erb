@@ -1,0 +1,10 @@
+<div class="grid grid-cols-2 gap-3 w-full sm:flex sm:w-auto" data-play-buttons>
+  <button type="button" data-action="play-all#playAll" aria-label="Play <%= title %>" class="<%= PILL %>">
+    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+    Play
+  </button>
+  <button type="button" data-action="play-all#shufflePlay" aria-label="Shuffle <%= title %>" class="<%= PILL %>">
+    <%= helpers.icon(:shuffle, css: "w-4 h-4") %>
+    Shuffle
+  </button>
+</div>

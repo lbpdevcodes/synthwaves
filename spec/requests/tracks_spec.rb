@@ -43,16 +43,38 @@ RSpec.describe "Tracks", type: :request do
       expect(Nokogiri::HTML(response.body).at_css("a[href='#{download_track_path(track)}']")).to be_present
     end
 
-    it "paginates results" do
-      create_list(:track, 25, album: create(:album, artist: create(:artist, user: user)))
+    it "shows 50 songs a page" do
+      create_list(:track, 51, album: create(:album, artist: create(:artist, user: user)))
+
       get tracks_path
+
+      expect(page_content.css("[data-track-list-rows] [data-controller~='song-row']").size).to eq(50)
       expect(response.body).to include("series-nav")
     end
 
     it "respects page parameter" do
-      create_list(:track, 25, album: create(:album, artist: create(:artist, user: user)))
+      create_list(:track, 51, album: create(:album, artist: create(:artist, user: user)))
       get tracks_path, params: {page: 2}
-      expect(response).to have_http_status(:ok)
+      expect(page_content.css("[data-track-list-rows] [data-controller~='song-row']").size).to eq(1)
+    end
+
+    it "plays and shuffles the page's songs from the pills under the title" do
+      create_list(:track, 2, user: user)
+
+      get tracks_path
+
+      player = page_content.at_css("[data-controller~='play-all']")
+      expect(player.at_css("button[data-action='play-all#playAll']")["aria-label"]).to eq("Play Songs")
+      expect(player.at_css("button[data-action='play-all#shufflePlay']")).to be_present
+      expect(player.css("[data-track-list-rows] [data-controller~='song-row']").size).to eq(2)
+    end
+
+    it "counts the songs under the title" do
+      create_list(:track, 3, user: user)
+
+      get tracks_path
+
+      expect(page_content.at_css("header p").text.strip).to eq("3 songs")
     end
 
     it "filters tracks by search query" do
@@ -146,16 +168,78 @@ RSpec.describe "Tracks", type: :request do
       expect(Nokogiri::HTML(response.body).at_css("turbo-frame[data-src='#{track_playlist_menu_path(track)}']")).to be_present
     end
 
-    it "renders icon buttons with title attributes" do
+    it "opens with a hero naming the song, its artist and its album" do
+      track.album.update!(title: "OutRun", year: 2013)
+      track.artist.update!(name: "Kavinsky")
+
       get track_path(track)
 
-      doc = Nokogiri::HTML(response.body)
-      play_btn = doc.at_css('button[title="Play"]')
-      expect(play_btn).to be_present
-      expect(play_btn["data-action"]).to eq("song-row#play")
+      hero = page_content.at_css("[data-collection-hero]")
+      expect(hero.at_css("h1").text.strip).to eq(track.title)
+      expect(hero.at_css("a[href='#{artist_path(track.artist)}']").text.strip).to eq("Kavinsky")
+      expect(hero.at_css("a[href='#{album_path(track.album)}']").text.squish).to eq("OutRun · 2013")
+    end
 
-      expect(doc.at_css('a[title="Edit"]')).to be_present
-      expect(doc.at_css('button[title="Delete"]')).to be_present
+    it "plays the song from a Play pill that carries what the player shows" do
+      track.update!(loudness_gain_db: -3.5, duration: 200)
+
+      get track_path(track)
+
+      play = page_content.at_css("[data-collection-hero] button[data-action='song-row#play']")
+      expect(play.text.strip).to eq("Play")
+      expect(play["data-controller"]).to eq("song-row")
+      expect(play["data-song-row-album-title-value"]).to eq(track.album.title)
+      expect(play["data-song-row-duration-value"]).to eq("200")
+      expect(play["data-song-row-gain-db-value"]).to eq("-3.5")
+      expect(play["data-song-row-stream-url-value"]).to eq(stream_track_path(track))
+    end
+
+    it "has no Shuffle, for one song" do
+      get track_path(track)
+
+      expect(page_content.at_css("button[data-action='play-all#shufflePlay']")).to be_nil
+    end
+
+    it "keeps Edit and Delete in the More menu" do
+      get track_path(track)
+
+      menu = page_content.at_css("[data-collection-hero] [data-dropdown-target='menu']")
+      expect(menu.at_css("a[href='#{edit_track_path(track)}']")["data-turbo-frame"]).to eq("modal")
+      expect(menu.at_css("form[action='#{track_path(track)}'] input[name='_method'][value='delete']")).to be_present
+    end
+
+    it "offers Enrich metadata only for a YouTube song" do
+      youtube_track = create(:track, :youtube, album: create(:album, artist: create(:artist, user: user)))
+
+      get track_path(youtube_track)
+      expect(page_content.at_css("form[action='#{enrich_track_path(youtube_track)}']")).to be_present
+
+      get track_path(track)
+      expect(page_content.at_css("form[action='#{enrich_track_path(track)}']")).to be_nil
+    end
+
+    it "shows the music video only for a YouTube song" do
+      youtube_track = create(:track, :youtube, album: create(:album, artist: create(:artist, user: user)))
+
+      get track_path(youtube_track)
+      expect(page_content.at_css("[data-controller='music-video']")).to be_present
+
+      get track_path(track)
+      expect(page_content.at_css("[data-controller='music-video']")).to be_nil
+    end
+
+    it "sets the lyrics large, as Apple Music does" do
+      get track_path(track)
+
+      expect(page_content.at_css("[data-controller='lyrics'] [data-lyrics-target='content']")["class"].split).to include("text-xl", "font-semibold")
+    end
+
+    it "lists the file's details under the lyrics" do
+      track.update!(track_number: 3, disc_number: 1, bitrate: 320, file_format: "mp3", duration: 245)
+
+      get track_path(track)
+
+      expect(page_content.at_css("[data-track-details]").text.squish).to include("Track 3", "Disc 1", "4:05", "320 kbps", "MP3")
     end
 
     it "displays playlist names when the track belongs to playlists" do
@@ -191,15 +275,13 @@ RSpec.describe "Tracks", type: :request do
       expect(page_html).not_to include("Other User Playlist")
     end
 
-    it "renders download icon button only when audio file is attached" do
+    it "offers Download only when the song has audio" do
       youtube_track = create(:track, :youtube, album: create(:album, artist: create(:artist, user: user)))
       get track_path(youtube_track)
-      doc = Nokogiri::HTML(response.body)
-      expect(doc.at_css('a[title="Download"]')).to be_nil
+      expect(page_content.at_css("[data-collection-hero] a[href='#{download_track_path(youtube_track)}']")).to be_nil
 
       get track_path(track)
-      doc = Nokogiri::HTML(response.body)
-      expect(doc.at_css('a[title="Download"]')).to be_present
+      expect(page_content.at_css("[data-collection-hero] a[href='#{download_track_path(track)}']")).to be_present
     end
   end
 
@@ -619,16 +701,6 @@ RSpec.describe "Tracks", type: :request do
 
       expect(response).to redirect_to(track_path(track))
       expect(flash[:alert]).to include("only available for YouTube")
-    end
-
-    it "renders the enrich button only for YouTube tracks" do
-      youtube_track = create(:track, :youtube, album: create(:album, artist: create(:artist, user: user)))
-      get track_path(youtube_track)
-      expect(response.body).to include('title="Enrich metadata"')
-
-      regular_track = create(:track, album: create(:album, artist: create(:artist, user: user)))
-      get track_path(regular_track)
-      expect(response.body).not_to include('title="Enrich metadata"')
     end
   end
 

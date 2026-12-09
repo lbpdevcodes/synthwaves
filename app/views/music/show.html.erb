@@ -23,7 +23,7 @@
     <div data-recently-added>
       <%= render "library/section", title: "Recently Added", see_all_path: albums_path do %>
         <% @overview.recently_added_albums.each do |album| %>
-          <%= render "library/album_card", album: album %>
+          <%= render "albums/card", album: album, css: "w-40 flex-shrink-0" %>
         <% end %>
       <% end %>
     </div>

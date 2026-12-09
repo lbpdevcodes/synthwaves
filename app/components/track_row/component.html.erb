@@ -1,31 +1,8 @@
 <div class="col-span-full grid grid-cols-subgrid items-center px-3 py-2 coarse:py-3 rounded-md hover:bg-raised cursor-pointer active:bg-raised-strong"
      data-controller="song-row now-playing"
      data-action="click->song-row#playFromRow"
-     data-song-row-track-id-value="<%= track.id %>"
      data-now-playing-track-id-value="<%= track.id %>"
-     data-song-row-title-value="<%= track.title %>"
-     data-song-row-artist-value="<%= track.artist.name %>"
-     <% if track.album.cover_image.attached? %>
-     data-song-row-cover-url-value="<%= url_for(track.album.cover_image) %>"
-     <% end %>
-     <% if track.artist.podcast? %>
-     data-song-row-is-podcast-value="true"
-     <% end %>
-     data-song-row-album-title-value="<%= track.album.title %>"
-     data-song-row-duration-value="<%= (track.duration || 0).to_i %>"
-     <% if track.loudness_gain_db %>
-     data-song-row-gain-db-value="<%= track.loudness_gain_db %>"
-     <% end %>
-     <% if track.audio_file.attached? %>
-     data-song-row-stream-url-value="<%= stream_track_path(track) %>"
-     <% end %>
-     <% if track.youtube? %>
-     data-song-row-youtube-video-id-value="<%= track.youtube_video_id %>"
-     <% end %>
-     <% if helpers.native_url_builder %>
-     data-song-row-native-stream-url-value="<%= helpers.native_url_builder.stream_url(track) %>"
-     data-song-row-native-cover-art-url-value="<%= helpers.native_url_builder.cover_art_url(track.album) %>"
-     <% end %>
+     <%= tag.attributes(data: helpers.song_row_data(track)) %>
      <%= tag.attributes(data: row_data) %>>
   <div class="flex items-center gap-1">
     <%= leading if leading? %>

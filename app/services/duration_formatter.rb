@@ -13,6 +13,15 @@ class DurationFormatter
     end
   end
 
+  # In words, as an album's footer gives its length: "48 minutes", "1 hour, 2 minutes"
+  def self.words(seconds)
+    hours, minutes = (seconds.to_f / 60).round.divmod(60)
+    parts = []
+    parts << "#{hours} #{"hour".pluralize(hours)}" if hours > 0
+    parts << "#{minutes} #{"minute".pluralize(minutes)}" if minutes > 0 || hours.zero?
+    parts.join(", ")
+  end
+
   # Human-readable: "5h 30m"
   def self.human(seconds)
     return "0m" if seconds.nil? || seconds <= 0
