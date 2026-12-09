@@ -12,7 +12,7 @@ RSpec.describe "Artists", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
-    it "puts an edit pencil on each artist card that opens the modal" do
+    it "puts an edit pencil on each artist row that opens the modal" do
       artist = create(:artist, user: user)
       get artists_path
       link = Nokogiri::HTML(response.body).at_css("a[href='#{edit_artist_path(artist)}']")
@@ -79,13 +79,77 @@ RSpec.describe "Artists", type: :request do
       expect(response.body).to include("Nonexistent")
     end
 
-    it "sorts artists by recently added (newest first) by default" do
-      create(:artist, name: "Older Artist", user: user, created_at: 2.days.ago)
-      create(:artist, name: "Newer Artist", user: user, created_at: 1.hour.ago)
+    describe "A to Z" do
+      def names = page_content.css("[data-artist-name]").map { |name| name.text.strip }
+
+      def groups
+        page_content.css("[data-letter-group]").to_h do |group|
+          [group.at_css("[data-letter-header]").text.strip, group.css("[data-artist-name]").map { |name| name.text.strip }]
+        end
+      end
+
+      it "lists artists by name by default, whatever their case" do
+        %w[beta Charlie Alpha].each { |name| create(:artist, name: name, user: user) }
+
+        get artists_path
+
+        expect(names).to eq(%w[Alpha beta Charlie])
+      end
+
+      it "files them under letter headers" do
+        %w[beta Bravo Alpha].each { |name| create(:artist, name: name, user: user) }
+
+        get artists_path
+
+        expect(groups).to eq("A" => ["Alpha"], "B" => ["beta", "Bravo"])
+      end
+
+      it "files a name that opens with no letter under #, and an accented letter under its own" do
+        ["2Pac", "Édith Piaf", "Eagles"].each { |name| create(:artist, name: name, user: user) }
+
+        get artists_path
+
+        expect(groups).to include("#" => ["2Pac"], "E" => ["Eagles", "Édith Piaf"])
+      end
+
+      it "drops the headers when sorted some other way" do
+        create(:artist, name: "Alpha", user: user)
+
+        get artists_path, params: {sort: "created_at"}
+
+        expect(page_content.at_css("[data-letter-header]")).to be_nil
+        expect(names).to eq(["Alpha"])
+      end
+
+      it "shows 100 artists a page" do
+        101.times { |i| create(:artist, name: "Artist #{i.to_s.rjust(3, "0")}", user: user) }
+
+        get artists_path
+
+        expect(names.size).to eq(100)
+        expect(response.body).to include("page=2")
+      end
+    end
+
+    it "shows an artist's picture even when their newest album has no cover" do
+      artist = create(:artist, name: "Cover Artist", user: user)
+      create(:album, :with_cover_image, artist: artist, created_at: 2.days.ago)
+      create(:album, artist: artist, created_at: 1.day.ago)
 
       get artists_path
 
-      expect(response.body.index("Newer Artist")).to be < response.body.index("Older Artist")
+      expect(page_content.at_css("[data-artist-row] img")).to be_present
+    end
+
+    it "costs the same queries for 1 artist as for 3" do
+      create(:album, :with_cover_image, artist: create(:artist, user: user))
+      get artists_path
+      one = queries_during { get artists_path }
+
+      2.times { create(:album, :with_cover_image, artist: create(:artist, user: user)) }
+      several = queries_during { get artists_path }
+
+      expect(several).to eq(one)
     end
 
     it "sorts artists by name descending" do
@@ -104,14 +168,6 @@ RSpec.describe "Artists", type: :request do
       get artists_path, params: {sort: "created_at", direction: "desc"}
 
       expect(response.body.index("Newer Artist")).to be < response.body.index("Older Artist")
-    end
-
-    it "paginates results" do
-      26.times { |i| create(:artist, name: "Artist #{i.to_s.rjust(2, "0")}", user: user) }
-
-      get artists_path
-
-      expect(response).to have_http_status(:ok)
     end
 
     it "renders artist links that break out of the turbo frame" do

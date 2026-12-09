@@ -3,14 +3,17 @@ class ArtistsController < ApplicationController
   include ModalForm
   include DestroyRedirect
 
+  # The A–Z list's rows are small, so a page holds most libraries' letters whole.
+  ARTISTS_PER_PAGE = 100
+
   def index
     @query = params[:q]
-    @sort = sort_column(Artist, default: "created_at")
-    @direction = sort_direction
+    @sort = sort_column(Artist, default: "name")
+    @direction = sort_direction(default: (@sort == "name") ? "asc" : "desc")
     scope = Current.user.artists.music.includes(albums: {cover_image_attachment: :blob})
       .search(@query)
-      .order(@sort => @direction)
-    @pagy, @artists = pagy(:offset, scope)
+      .sorted(@sort, @direction)
+    @pagy, @artists = pagy(:offset, scope, limit: ARTISTS_PER_PAGE)
   end
 
   def show
