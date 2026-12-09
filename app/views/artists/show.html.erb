@@ -9,7 +9,6 @@
   <%= render "shared/back_link", label: "Artists", path: artists_path %>
   <%= render CollectionHero::Component.new(
         title: @artist.name,
-        eyebrow: "Artist",
         meta: [pluralize(@albums.size, "album"), pluralize(@albums.sum { |album| album.tracks.size }, "song")],
         round: true
       ) do |hero| %>

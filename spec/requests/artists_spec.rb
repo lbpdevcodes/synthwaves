@@ -135,7 +135,7 @@ RSpec.describe "Artists", type: :request do
         get artist_path(artist)
       end
 
-      it_behaves_like "a page with a collection hero", "Artist"
+      it_behaves_like "a page with a collection hero"
 
       it "frames the artist in a circle" do
         expect(page_content.at_css("[data-collection-art]")["class"].split).to include("rounded-full")

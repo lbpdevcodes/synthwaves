@@ -130,7 +130,7 @@ RSpec.describe "Albums", type: :request do
         get album_path(album)
       end
 
-      it_behaves_like "a page with a collection hero", "Album"
+      it_behaves_like "a page with a collection hero"
 
       it "names the album's artist under its title, as a link" do
         expect(page_content.at_css("[data-collection-hero] a[href='#{artist_path(album.artist)}']").text.strip).to eq(album.artist.name)

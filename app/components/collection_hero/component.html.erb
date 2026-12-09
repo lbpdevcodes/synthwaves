@@ -1,28 +1,24 @@
-<header class="flex flex-col sm:flex-row sm:items-end gap-5 sm:gap-8 mb-8" data-collection-hero>
+<header class="flex flex-col items-center text-center sm:flex-row sm:items-end sm:text-left gap-5 sm:gap-8 mb-8" data-collection-hero>
   <div class="<%= art_frame_classes %>" data-collection-art><%= art %></div>
-  <div class="min-w-0 flex-1">
-    <p class="text-xs font-semibold uppercase tracking-widest text-muted" data-collection-eyebrow><%= eyebrow %></p>
-    <h1 class="mt-1 text-4xl sm:text-5xl xl:text-6xl font-bold font-display text-ink break-words"><%= title %></h1>
+  <div class="min-w-0 w-full sm:flex-1">
+    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold font-display text-ink break-words"><%= title %></h1>
     <% if byline? %>
-      <div class="mt-2 text-lg font-medium text-ink"><%= byline %></div>
+      <div class="mt-1 text-lg sm:text-xl text-interactive"><%= byline %></div>
     <% end %>
     <% if meta_line.present? %>
-      <p class="mt-1 text-sm text-muted" data-collection-meta><%= meta_line %></p>
+      <p class="mt-1 text-xs font-semibold uppercase tracking-wide text-muted" data-collection-meta><%= meta_line %></p>
     <% end %>
-    <div class="mt-5 flex flex-wrap items-center gap-3" data-collection-actions>
-      <button type="button" data-action="play-all#playAll" title="Play" aria-label="Play <%= title %>"
-              class="w-14 h-14 rounded-full bg-primary text-on-primary hover:bg-primary-hover shadow-lg flex items-center justify-center transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive">
-        <svg class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
-      </button>
-      <button type="button" data-action="play-all#shufflePlay" title="Shuffle" aria-label="Shuffle <%= title %>"
-              class="w-11 h-11 rounded-full bg-raised text-ink hover:bg-raised-strong flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive">
-        <%= helpers.icon(:shuffle, css: "w-5 h-5") %>
-      </button>
+    <div class="mt-5 flex flex-wrap items-center justify-center sm:justify-start gap-3" data-collection-actions>
+      <% if play_buttons? %>
+        <%= play_buttons %>
+      <% else %>
+        <%= render PlayButtons::Component.new(title: title) %>
+      <% end %>
       <%= actions %>
       <% if menu? %>
         <%= render Dropdown::Component.new(position: :left, width: "w-56", label: "More options for #{title}") do |dropdown| %>
           <% dropdown.with_trigger do %>
-            <span class="w-11 h-11 rounded-full text-muted hover:text-ink hover:bg-raised flex items-center justify-center"><%= helpers.icon(:more, css: "w-6 h-6") %></span>
+            <span class="w-10 h-10 rounded-full text-muted hover:text-ink hover:bg-raised flex items-center justify-center"><%= helpers.icon(:more, css: "w-6 h-6") %></span>
           <% end %>
           <%= menu %>
         <% end %>

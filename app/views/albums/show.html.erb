@@ -9,7 +9,6 @@
   <%= render "shared/back_link", label: "Albums", path: albums_path %>
   <%= render CollectionHero::Component.new(
         title: @album.title,
-        eyebrow: "Album",
         meta: [@display_year, album_genres(@album, @genre_tags), "#{pluralize(@total_tracks, "song")}, #{format_duration(@total_duration)}"]
       ) do |hero| %>
     <% hero.with_art do %>
