@@ -274,6 +274,7 @@ Owners edit their own artists, albums and tracks in a modal over the current pag
   - Matches keep the list's order (a saved Shuffle included) and their place in the whole list as their number, as on a playlist, and the hero still counts the whole list.
   - A search with no match reads "No tracks found for "x".", and an empty list "No tracks match this playlist yet".
   - Play and Shuffle play the matches on the page, as on a filtered playlist.
+  - Its page links open the whole page (`CollectionLayout`'s `page_link_frame: "_top"`), so page 2 starts at the top and keeps the search. Other `CollectionLayout` pages, Songs among them, still page inside their frame and keep the scroll.
 - "Upload tracks" (album More menu, artist page) opens `track_uploads/new`: `bulk_upload_controller.js` direct-uploads several files, then `TrackUpload` files them as tracks in one album (titled by file name) and enqueues `MetadataExtractionJob` to read the tags — except for `AudioConversionJob::CONVERTIBLE_FORMATS`, whose conversion reads them.
 
 ### Video Folders

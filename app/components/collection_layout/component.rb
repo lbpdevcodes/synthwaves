@@ -23,7 +23,8 @@ module CollectionLayout
       view_toggle: true,
       search: true,
       autofocus: true,
-      content_frame: nil
+      content_frame: nil,
+      page_link_frame: nil
     )
       @collection = collection
       @pagy = pagy
@@ -42,13 +43,14 @@ module CollectionLayout
       @search = search
       @autofocus = autofocus
       @content_frame = content_frame
+      @page_link_frame = page_link_frame
     end
 
     private
 
     attr_reader :collection, :pagy, :page_key, :form_url, :turbo_frame, :tab,
       :placeholder, :sort_options, :sort, :direction, :query,
-      :container_classes, :empty_label, :content_frame
+      :container_classes, :empty_label, :content_frame, :page_link_frame
 
     def view_toggle? = @view_toggle
     def search? = @search
@@ -74,6 +76,11 @@ module CollectionLayout
 
     def grid_data
       view_toggle? ? {view_toggle_target: "container"} : {}
+    end
+
+    # Page links load the frame they sit in, unless page_link_frame names another ("_top" for the whole page).
+    def series_nav_options
+      page_link_frame ? {anchor_string: %(data-turbo-frame="#{page_link_frame}")} : {}
     end
 
     def default_empty_message

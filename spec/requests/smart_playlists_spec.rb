@@ -96,6 +96,14 @@ RSpec.describe "SmartPlaylists", type: :request do
       expect(row_numbers).to eq([51])
     end
 
+    it "opens the next page as a whole page, so it starts at the top" do
+      51.times { |i| favorite(format("Song %02d", i)) }
+
+      get smart_playlist_path(:favorites)
+
+      expect(page_content.at_css(".pagy a[href*='page=2']")["data-turbo-frame"]).to eq("_top")
+    end
+
     it "shows empty state when no tracks match" do
       get smart_playlist_path(:heavy_rotation)
       expect(response.body).to include("No tracks match this playlist yet")
