@@ -104,7 +104,7 @@ Four authentication layers:
 
 The app wears one color scheme, with no themes to switch. **Every color, backdrop, shadow and font value lives in `app/assets/tailwind/scheme.css`**, and nothing else in `app/` names a color. Templates name roles (`bg-surface text-ink`), so a new scheme is an edit to that one file.
 
-The scheme is synthwave at night, calmed (cards SYN-109 and SYN-111): night grounds under a violet grid, off-white and lavender-gray copy, Barlow Condensed for display type and Figtree for text. Each accent has one job: periwinkle acts (buttons, play), and a lighter periwinkle links; pink marks where you are (bubblegum) and fills the landing's icon tiles (flamingo and coral, alternating); violet only tints (the grid, the glow), since violet text reads 3.2:1 on midnight. The sunset gradient belongs to the hero wordmark and the visualizer.
+The scheme is synthwave at night, calmed (cards SYN-109 and SYN-111): night grounds under a violet grid, off-white and lavender-gray copy, Barlow Condensed for display type and Figtree for text. Each accent has one job: periwinkle acts (buttons, play), and a lighter periwinkle links; pink marks where you are (bubblegum) and fills the landing's icon tiles (flamingo and coral, alternating); violet only tints (the grid, the glow), since violet text reads 3.2:1 on midnight; orchid, a softer violet, glows under album art and the landing receipt. The sunset gradient belongs to the hero wordmark and the visualizer.
 
 `scheme.css` has three tiers:
 

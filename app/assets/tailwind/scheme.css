@@ -25,6 +25,7 @@
   --palette-sunset: #ff6b35;
   --palette-sun: #ffd319;
   --palette-flamingo: #cc46a0; /* a softer magenta: the landing tiles */
+  --palette-orchid: #813dbb; /* the glow under album art and the landing receipt: never text (2.9:1 on midnight) */
   --palette-coral: #f76685; /* tiles only: as text it reads as the danger red */
   --palette-tangerine: #ff885f;
   --palette-periwinkle: #4c5fca; /* buttons: white reads 5.0:1 on it, but it is too dark for text */
@@ -124,6 +125,6 @@
   /* The landing hero: the skyline fades into night under its words, so the
      sun and the city stay clear and the words read on any part of it */
   --hero-fade: linear-gradient(to bottom, transparent 40%, color-mix(in srgb, var(--palette-night) 80%, transparent) 78%, var(--palette-night) 100%);
-  --art-lift: 0 20px 48px -12px color-mix(in srgb, var(--palette-violet) 45%, transparent); /* a violet glow under album art */
-  --receipt-lift: 0 20px 40px color-mix(in srgb, var(--palette-violet) 40%, transparent); /* under the landing receipt */
+  --art-lift: 0 20px 48px -12px color-mix(in srgb, var(--palette-orchid) 45%, transparent); /* an orchid glow under album art */
+  --receipt-lift: 0 20px 40px color-mix(in srgb, var(--palette-orchid) 40%, transparent); /* under the landing receipt */
 }
