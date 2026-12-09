@@ -5,24 +5,18 @@
       <rect width="512" height="512" rx="96"/>
     </clipPath>
 
-    <!-- Daytime sky: sky blue at the top, blush at the horizon -->
-    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="310" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#00a8ff"/>
-      <stop offset="55%" stop-color="#5cc4ff"/>
-      <stop offset="100%" stop-color="#f4afc2"/>
-    </linearGradient>
-
-    <!-- Sun gradient: blush on top to flamingo at the horizon (70% of the circle) -->
+    <!-- Sun gradient: orange top → pink middle → purple bottom -->
     <linearGradient id="sunGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#f4afc2"/>
-      <stop offset="70%" stop-color="#f195ac"/>
+      <stop offset="0%" stop-color="#ff6b35"/>
+      <stop offset="50%" stop-color="#ff2d95"/>
+      <stop offset="100%" stop-color="#b026ff"/>
     </linearGradient>
 
     <!-- Glow behind sun -->
     <radialGradient id="glow" cx="256" cy="240" r="180" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
-      <stop offset="60%" stop-color="#ffffff" stop-opacity="0.15"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#ff2d95" stop-opacity="0.5"/>
+      <stop offset="60%" stop-color="#ff2d95" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#ff2d95" stop-opacity="0"/>
     </radialGradient>
 
     <!-- Scan line mask: horizontal gaps that cut through the sun -->
@@ -43,9 +37,8 @@
   </defs>
 
   <g clip-path="url(#roundClip)">
-    <!-- Sky above the horizon, ocean below -->
-    <rect width="512" height="310" fill="url(#skyGrad)"/>
-    <rect y="310" width="512" height="202" fill="#0266c8"/>
+    <!-- Background -->
+    <rect width="512" height="512" fill="#0a0a1a"/>
 
     <!-- Glow behind sun -->
     <ellipse cx="256" cy="260" rx="220" ry="160" fill="url(#glow)"/>
@@ -56,10 +49,10 @@
     </g>
 
     <!-- Horizon line -->
-    <line x1="0" y1="310" x2="512" y2="310" stroke="#f195ac" stroke-width="4"/>
+    <line x1="0" y1="310" x2="512" y2="310" stroke="#00f0ff" stroke-width="2" opacity="0.8"/>
 
-    <!-- Perspective grid on the water -->
-    <g opacity="0.5" stroke="#00a8ff" stroke-width="2">
+    <!-- Perspective grid below horizon -->
+    <g opacity="0.35" stroke="#00f0ff" stroke-width="1">
       <!-- Horizontal lines (compressed spacing toward horizon) -->
       <line x1="0" y1="320" x2="512" y2="320"/>
       <line x1="0" y1="332" x2="512" y2="332"/>
