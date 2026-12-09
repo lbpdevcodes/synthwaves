@@ -124,6 +124,43 @@ RSpec.describe "Artists", type: :request do
   end
 
   describe "GET /artists/:id" do
+    context "with songs" do
+      let(:artist) { create(:artist, name: "Kavinsky", user: user) }
+      let(:album) { create(:album, artist: artist) }
+      let(:hero_title) { "Kavinsky" }
+      let(:song_count) { 3 }
+
+      before do
+        create_list(:track, 3, artist: artist, album: album, user: user)
+        get artist_path(artist)
+      end
+
+      it_behaves_like "a page with a collection hero", "Artist"
+
+      it "frames the artist in a circle" do
+        expect(page_content.at_css("[data-collection-art]")["class"].split).to include("rounded-full")
+      end
+
+      it "leads with the artist's top songs, above the albums" do
+        headings = page_content.css("h2").map { |h| h.text.strip }
+
+        expect(headings.index("Top Songs")).to be < headings.index("Albums")
+      end
+    end
+
+    it "costs the same queries for one top song as for several" do
+      artist = create(:artist, user: user)
+      album = create(:album, artist: artist)
+      create(:track, artist: artist, album: album, user: user)
+      get artist_path(artist)
+      one = queries_during { get artist_path(artist) }
+
+      create_list(:track, 3, artist: artist, album: album, user: user)
+      several = queries_during { get artist_path(artist) }
+
+      expect(several).to eq(one)
+    end
+
     it "returns success" do
       artist = create(:artist, user: user)
       get artist_path(artist)

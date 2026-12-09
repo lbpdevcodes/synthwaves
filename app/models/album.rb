@@ -27,6 +27,14 @@ class Album < ApplicationRecord
   scope :search, ->(query) {
     where("albums.title LIKE :q", q: "%#{query}%") if query.present?
   }
+  # Albums by when their newest track arrived, newest first: an album that
+  # gains a track counts as just added.
+  scope :recently_added, -> {
+    joins(:tracks)
+      .select("albums.*, MAX(tracks.created_at) AS latest_track_at")
+      .group("albums.id")
+      .order("latest_track_at DESC")
+  }
 
   # What Subsonic clients cache cover art under. Attaching or removing a cover
   # touches the album, so a changed cover reaches every device under a new key.

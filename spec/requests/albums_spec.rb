@@ -120,13 +120,21 @@ RSpec.describe "Albums", type: :request do
       expect(doc.at_css("turbo-frame#album-tracks-merged")).to be_nil
     end
 
-    it "keeps Play All as the single primary action" do
-      album = create(:album, artist: create(:artist, user: user))
-      get album_path(album)
+    context "with songs" do
+      let(:album) { create(:album, title: "Nightcall EP", artist: create(:artist, user: user)) }
+      let(:hero_title) { "Nightcall EP" }
+      let(:song_count) { 2 }
 
-      doc = Nokogiri::HTML(response.body)
-      expect(doc.at_css("[data-action='play-all#playAll']")).to be_present
-      expect(doc.at_css("[data-action='play-all#shuffleAll']")).not_to be_present
+      before do
+        create_list(:track, 2, album: album, artist: album.artist)
+        get album_path(album)
+      end
+
+      it_behaves_like "a page with a collection hero", "Album"
+
+      it "names the album's artist under its title, as a link" do
+        expect(page_content.at_css("[data-collection-hero] a[href='#{artist_path(album.artist)}']").text.strip).to eq(album.artist.name)
+      end
     end
 
     it "groups management actions in an overflow menu" do

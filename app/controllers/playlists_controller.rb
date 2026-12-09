@@ -19,6 +19,7 @@ class PlaylistsController < ApplicationController
     @query = params[:q]
     @total_track_count = @playlist.playlist_tracks_count
     @total_duration = @playlist.tracks.sum(:duration)
+    @cover_albums = @playlist.cover_albums
 
     scope = @playlist.playlist_tracks.includes(track: TrackRow::Component::PRELOAD).order(:position)
     if @query.present?

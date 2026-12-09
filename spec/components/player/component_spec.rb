@@ -93,5 +93,27 @@ RSpec.describe Player::Component, type: :component do
       expect(visualizer["class"]).to include("coarse-hide")
       expect(crossfade["class"]).to include("coarse-hide")
     end
+
+    it "lays the bar out as the track, the controls and the rest" do
+      columns = rendered.css("#player-bar > .player-row > *")
+
+      expect(columns.size).to eq(3)
+      expect(columns[0].at_css("[data-player-target='title']")).to be_present
+      expect(columns[1].at_css("button[data-action='player#toggle']")).to be_present
+      expect(columns[2].at_css("button[data-action='player#toggleQueue']")).to be_present
+    end
+
+    it "draws the progress bar between the times, under the controls" do
+      center = rendered.css("#player-bar > .player-row > *")[1]
+      progress = center.at_css("[data-player-target='progressBar']")
+
+      expect(progress.parent.css("[data-player-target='currentTime'], [data-player-target='duration']").size).to eq(2)
+    end
+
+    it "hides the LIVE marker until a live stream plays" do
+      marker = rendered.at_css("[data-player-target='liveIndicator']")
+
+      expect(marker["class"].split).to eq(["hidden"])
+    end
   end
 end

@@ -1,10 +1,17 @@
-<% if downloadable? %>
-  <%= link_to download_track_path(track), class: "text-muted hover:text-interactive coarse:p-2.5", title: "Download" do %>
-    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-  <% end %>
-<% end %>
 <%= render "favorites/button", favorable: track, favorited: favorited %>
 <%= render "playlist_tracks/add_menu", track: track %>
-<%= link_to edit_track_path(track), data: { turbo_frame: "modal" }, class: "text-muted hover:text-interactive coarse:p-2.5", title: "Edit" do %>
-  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+<%= render Dropdown::Component.new(width: "w-48", label: "More options for #{track.title}") do |menu| %>
+  <% menu.with_trigger do %>
+    <span class="block text-muted hover:text-interactive coarse:p-2.5"><%= helpers.icon(:more, css: "w-5 h-5") %></span>
+  <% end %>
+  <button type="button" data-action="song-row#addToQueue dropdown#hide" class="<%= MENU_ITEM %>">Add to queue</button>
+  <%= link_to "Go to album", album_path(track.album), class: MENU_ITEM, data: { turbo_frame: "_top" } %>
+  <%= link_to "Go to artist", artist_path(track.artist), class: MENU_ITEM, data: { turbo_frame: "_top" } %>
+  <% if downloadable? %>
+    <%= link_to "Download", download_track_path(track), class: MENU_ITEM, title: "Download" %>
+  <% end %>
+  <%= link_to "Edit", edit_track_path(track), class: MENU_ITEM, title: "Edit", data: { turbo_frame: "modal" } %>
+  <% menu_items.each do |item| %>
+    <%= item %>
+  <% end %>
 <% end %>

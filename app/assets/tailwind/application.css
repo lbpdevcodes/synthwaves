@@ -231,33 +231,90 @@ a, button, [data-action], input, select, label {
   touch-action: manipulation;
 }
 
-/* Fixed bottom bars respect home-indicator / rounded-corner insets */
-#player-bar {
-  padding-bottom: env(safe-area-inset-bottom);
+/* The app shell. A large screen with a mouse gets the sidebar beside the
+   page and the player bar along the bottom edge. A phone, a tablet, or any
+   touch screen at any width (a car head unit) gets the bottom tab bar, with
+   the player as a mini player just above it, as Apple Music and Spotify do.
+   The bars are fixed and the window scrolls the page, so Turbo's scroll
+   restore keeps working. Only these rules read the variables; scripts don't. */
+:root {
+  --sidebar-w: 15rem;
+  --player-h: 4rem;
+  --tabbar-h: 3.75rem;
+  --shell-bottom: calc(var(--player-h) + var(--tabbar-h) + env(safe-area-inset-bottom));
+}
+.app-sidebar {
+  display: none;
 }
 .bottom-tab-bar {
-  bottom: calc(4rem + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+}
+#player-bar {
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+}
+.player-row {
+  height: var(--player-h);
+}
+/* Room under the page for the fixed bars */
+.page-pad {
+  padding-bottom: calc(var(--shell-bottom) + 1rem);
+}
+/* The queue, the visualizer and the YouTube picture-in-picture sit on top of
+   the player */
+.above-player {
+  bottom: var(--shell-bottom);
+}
+.pip-dock {
+  bottom: calc(var(--shell-bottom) + 1rem);
+  right: 1rem;
 }
 
-/* Page bottom padding: room for the fixed player bar (+ tab bar on small
-   screens). A single hook class avoids utility-vs-utility cascade fights. */
-.page-pad {
-  padding-bottom: 10rem; /* player bar + bottom tab bar */
-}
+/* From md up the player has three columns, the controls over the progress bar */
 @media (min-width: 768px) {
-  .page-pad {
-    padding-bottom: 6rem; /* player bar only */
+  :root {
+    --player-h: 5.25rem;
+  }
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+  :root {
+    --tabbar-h: 0rem;
+  }
+  .app-sidebar {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: var(--player-h);
+    width: var(--sidebar-w);
+    z-index: 40;
+  }
+  .app-main {
+    padding-left: var(--sidebar-w);
+  }
+  .phone-top-bar,
+  .bottom-tab-bar {
+    display: none;
+  }
+  #player-bar {
+    bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
 
 @media (pointer: coarse) {
-  /* Player bar: finger-sized targets regardless of viewport width */
+  /* Player bar: finger-sized targets regardless of viewport width. Only
+     shown buttons become flex, so the id's weight can't un-hide a button the
+     markup hides (shuffle and repeat on a phone's mini player). */
   #player-bar button {
     min-width: 44px;
     min-height: 44px;
-    display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+  #player-bar button:not(.hidden):not(.coarse-hide) {
+    display: inline-flex;
   }
   #player-bar [data-player-target="progressBar"] {
     height: 0.5rem;
@@ -275,19 +332,5 @@ a, button, [data-action], input, select, label {
   .pagy a:not([role="separator"]),
   .pagy label {
     padding: 0.5rem 1rem;
-  }
-}
-
-/* Large touch screens (car head units): keep the finger-sized tab bar,
-   drop the desktop nav cluster */
-@media (pointer: coarse) and (min-width: 768px) {
-  .bottom-tab-bar {
-    display: block; /* overrides md:hidden */
-  }
-  .desktop-nav {
-    display: none;
-  }
-  .page-pad {
-    padding-bottom: 10rem; /* player bar + tab bar again */
   }
 }

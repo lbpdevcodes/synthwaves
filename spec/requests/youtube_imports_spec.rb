@@ -9,6 +9,12 @@ RSpec.describe "YoutubeImports", type: :request do
   end
 
   describe "GET /youtube_imports/new" do
+    it "links back to the Library, where Import from YouTube sits" do
+      get new_youtube_import_path
+
+      expect(page_content.at_css("a[href='#{music_path}']").text).to include("Library")
+    end
+
     it "returns success" do
       get new_youtube_import_path
       expect(response).to have_http_status(:ok)
@@ -16,9 +22,9 @@ RSpec.describe "YoutubeImports", type: :request do
 
     it "renders media type radio buttons" do
       get new_youtube_import_path
-      expect(response.body).to include("Download As")
-      expect(response.body).to include("Audio (Track)")
-      expect(response.body).to include("Video")
+      expect(page_html).to include("Download As")
+      expect(page_html).to include("Audio (Track)")
+      expect(page_html).to include("Video")
     end
 
     it "renders the playlist selector with user's playlists" do
@@ -27,10 +33,10 @@ RSpec.describe "YoutubeImports", type: :request do
 
       get new_youtube_import_path
 
-      expect(response.body).to include("Add to Playlist")
-      expect(response.body).to include("Chill Vibes")
-      expect(response.body).to include("Create new playlist")
-      expect(response.body).not_to include("Not Mine")
+      expect(page_html).to include("Add to Playlist")
+      expect(page_html).to include("Chill Vibes")
+      expect(page_html).to include("Create new playlist")
+      expect(page_html).not_to include("Not Mine")
     end
   end
 

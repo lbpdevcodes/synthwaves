@@ -1,6 +1,11 @@
 module BottomTabBar
+  # The phone's (and any touch screen's) navigation, along the bottom edge
+  # under the mini player: Home, Search, Library and Watch, as in Apple Music.
+  # Library is current across every Listen page, so it stands in for the
+  # sidebar's library section.
   class Component < ViewComponent::Base
-    Tab = Data.define(:label, :path, :icon)
+    LIBRARY_PREFIXES = %w[/music /artists /albums /tracks /playlists /smart-playlists /favorites
+      /internet-radio /external_streams /podcasts /play_histories /downloads /tv?tab=podcasts].freeze
 
     def initialize(current_path:, user:)
       @current_path = current_path
@@ -9,38 +14,23 @@ module BottomTabBar
 
     def tabs
       @tabs ||= [
-        Tab.new(label: "Library", path: helpers.library_path, icon: :library),
-        Tab.new(label: "Listen", path: helpers.music_path, icon: :listen),
-        Tab.new(label: "Watch", path: helpers.tv_path, icon: :watch),
-        Tab.new(label: "Search", path: helpers.search_path, icon: :search)
-      ].compact
+        Navigation::Item.new(label: "Home", path: helpers.library_path, icon: :home),
+        Navigation::Item.new(label: "Search", path: helpers.search_path, icon: :search),
+        Navigation::Item.new(label: "Library", path: helpers.music_path, icon: :library, prefixes: LIBRARY_PREFIXES),
+        Navigation::Item.new(label: "Watch", path: helpers.tv_path, icon: :watch, prefixes: %w[/tv /videos /folders])
+      ]
     end
 
-    def active?(tab)
-      case tab.icon
-      when :library
-        @current_path.start_with?("/library", "/playlists", "/favorites")
-      when :listen
-        @current_path.start_with?("/music", "/artists", "/albums", "/tracks")
-      when :watch
-        @current_path.start_with?("/tv")
-      when :search
-        @current_path.start_with?("/search")
-      else
-        false
-      end
-    end
+    def current?(tab) = navigation.current?(tab)
 
     def tab_classes(tab)
-      if active?(tab)
-        "text-primary-strong"
-      else
-        "text-muted hover:text-ink"
-      end
+      current?(tab) ? "text-primary-strong" : "text-muted hover:text-ink"
     end
 
-    def icon_svg(tab)
-      helpers.icon(tab.icon)
+    private
+
+    def navigation
+      @navigation ||= Navigation.new(tabs, @current_path)
     end
   end
 end

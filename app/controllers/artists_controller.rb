@@ -16,6 +16,8 @@ class ArtistsController < ApplicationController
   def show
     @artist = Current.user.artists.find(params[:id])
     @albums = @artist.albums.includes(:tracks, cover_image_attachment: :blob).order(:year)
+    @top_tracks = @artist.top_tracks.preload(TrackRow::Component::PRELOAD).load
+    @favorited_track_ids = Current.user.favorited_ids_for("Track")
   end
 
   def new

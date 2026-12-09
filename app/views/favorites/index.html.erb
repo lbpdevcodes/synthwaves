@@ -1,5 +1,5 @@
 <div class="w-full">
-  <h1 class="text-3xl font-bold font-display mb-6">Favorites</h1>
+  <%= render PageHeader::Component.new(title: "Favorites") %>
 
   <% if @favorites.any? %>
     <div class="space-y-2">

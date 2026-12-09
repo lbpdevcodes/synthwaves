@@ -27,6 +27,7 @@ class InternetRadioStationsController < ApplicationController
     @favorited_station_ids = Current.user.favorited_ids_for("InternetRadioStation")
 
     @countries = InternetRadioStation.active.where.not(country_code: [nil, ""]).distinct.pluck(:country_code).sort
+    @your_stations = Current.user.external_streams.order(created_at: :desc).limit(10)
   end
 
   def show

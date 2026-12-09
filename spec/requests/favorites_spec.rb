@@ -25,7 +25,7 @@ RSpec.describe "Favorites", type: :request do
 
       get favorites_path
 
-      expect(Nokogiri::HTML(response.body).at_css(".uppercase").text.strip).to eq("Collection")
+      expect(page_content.at_css(".uppercase").text.strip).to eq("Collection")
     end
   end
 

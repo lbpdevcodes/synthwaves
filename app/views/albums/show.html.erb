@@ -6,61 +6,41 @@
 <% content_for :meta_type, "music.album" %>
 
 <div class="w-full" data-controller="play-all">
-  <div class="mb-6">
-    <%= render Button::Component.new(label: "← Albums", behavior: :navigation, link_url: albums_path, style: :link) %>
-  </div>
-  <div class="flex flex-col sm:flex-row items-start gap-4 sm:gap-6 mb-8">
-    <%= cover_image_or_placeholder(@album.cover_image, size: :large, lazy: false) %>
-    <div>
-      <h1 class="text-3xl font-bold font-display text-ink"><%= @album.title %></h1>
-      <p class="text-lg text-muted"><%= link_to @album.artist.name, artist_path(@album.artist), class: "hover:underline" %></p>
-      <% if @display_year %>
-        <p class="text-muted"><%= @display_year %></p>
+  <%= render "shared/back_link", label: "Albums", path: albums_path %>
+  <%= render CollectionHero::Component.new(
+        title: @album.title,
+        eyebrow: "Album",
+        meta: [@display_year, album_genres(@album, @genre_tags), "#{pluralize(@total_tracks, "song")}, #{format_duration(@total_duration)}"]
+      ) do |hero| %>
+    <% hero.with_art do %>
+      <%= cover_image_or_placeholder(@album.cover_image, size: :fill, rounded: "", lazy: false) %>
+    <% end %>
+    <% hero.with_byline do %>
+      <%= link_to @album.artist.name, artist_path(@album.artist), class: "hover:underline" %>
+    <% end %>
+    <% hero.with_actions do %>
+      <%= render "favorites/button", favorable: @album, favorited: Current.user.favorites.exists?(favorable: @album) %>
+      <%= render BulkPlaylistMenu::Component.new(
+            tracks: @all_tracks,
+            playlists: current_user_playlists,
+            new_playlist_name: @album.title
+          ) %>
+      <%= render "albums/merge_menu", album: @album %>
+    <% end %>
+    <% hero.with_menu do %>
+      <%= render Button::Component.new(label: "Upload tracks", behavior: :navigation, link_url: new_track_upload_path(album_id: @album.id), style: :menu_item, turbo_frame: "modal") %>
+      <%= button_to "Export ZIP", downloads_path(downloadable_type: "Album", downloadable_id: @album.id), class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
+      <%= button_to "Fetch cover", fetch_cover_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
+      <% if @album.youtube_playlist_url.present? %>
+        <%= button_to "Refresh from YouTube", refresh_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
       <% end %>
-      <% if @genre_tags.any? %>
-        <div class="flex flex-wrap gap-1.5 mt-1">
-          <% @genre_tags.each do |tag| %>
-            <span class="px-2 py-0.5 text-xs rounded-full bg-raised text-muted"><%= tag.titleize %></span>
-          <% end %>
-        </div>
-      <% elsif @album.genre.present? %>
-        <p class="text-muted"><%= @album.genre %></p>
+      <% if @album.tracks.where.not(youtube_video_id: [nil, ""]).where.missing(:audio_file_attachment).any? %>
+        <%= button_to "Download Audio", download_audio_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
       <% end %>
-      <p class="text-sm text-muted mt-2"><%= pluralize(@total_tracks, "track") %> &middot; <%= format_duration(@total_duration) %></p>
-      <div class="mt-3 flex flex-wrap items-center gap-2">
-        <%= render Button::Component.new(size: :small, data: { action: "play-all#playAll" }, extra_classes: "gap-1") do %>
-          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
-          Play All
-        <% end %>
-        <%= render "favorites/button", favorable: @album, favorited: Current.user.favorites.exists?(favorable: @album) %>
-        <%= render BulkPlaylistMenu::Component.new(
-              tracks: @all_tracks,
-              playlists: current_user_playlists,
-              new_playlist_name: @album.title
-            ) %>
-        <%= render "albums/merge_menu", album: @album %>
-        <%= render Dropdown::Component.new(position: :left, width: "w-56") do |dropdown| %>
-          <% dropdown.with_trigger do %>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-ink bg-raised hover:bg-raised-strong rounded-lg transition-colors">
-              More
-              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4z"/></svg>
-            </span>
-          <% end %>
-          <%= render Button::Component.new(label: "Upload tracks", behavior: :navigation, link_url: new_track_upload_path(album_id: @album.id), style: :menu_item, turbo_frame: "modal") %>
-          <%= button_to "Export ZIP", downloads_path(downloadable_type: "Album", downloadable_id: @album.id), class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
-          <%= button_to "Fetch cover", fetch_cover_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
-          <% if @album.youtube_playlist_url.present? %>
-            <%= button_to "Refresh from YouTube", refresh_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
-          <% end %>
-          <% if @album.tracks.where.not(youtube_video_id: [nil, ""]).where.missing(:audio_file_attachment).any? %>
-            <%= button_to "Download Audio", download_audio_album_path(@album), class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
-          <% end %>
-          <%= render Button::Component.new(label: "Edit", behavior: :navigation, link_url: edit_album_path(@album), style: :menu_item, turbo_frame: "modal") %>
-          <%= button_to "Delete", album_path(@album), method: :delete, class: "block w-full text-left px-4 py-2 text-sm text-danger hover:bg-raised", data: { turbo_confirm: album_delete_confirmation(@album) } %>
-        <% end %>
-      </div>
-    </div>
-  </div>
+      <%= render Button::Component.new(label: "Edit", behavior: :navigation, link_url: edit_album_path(@album), style: :menu_item, turbo_frame: "modal") %>
+      <%= button_to "Delete", album_path(@album), method: :delete, class: "block w-full text-left px-4 py-2 text-sm text-danger hover:bg-raised", data: { turbo_confirm: album_delete_confirmation(@album) } %>
+    <% end %>
+  <% end %>
   <turbo-frame id="album-tracks" data-turbo-action="advance">
     <form action="<%= album_path(@album) %>" method="get" data-controller="search" data-search-target="form" class="mb-4 flex items-center gap-3">
       <label for="sort" class="text-sm text-muted font-medium">Sort by</label>
@@ -75,7 +55,7 @@
       </select>
     </form>
 
-    <div class="bg-surface rounded-lg border border-line">
+    <%= render TrackList::Component.new do %>
       <% @tracks.each do |track| %>
         <%= render TrackRow::Component.new(track: track, number: (@sort == "disc_number" ? track.track_number : nil), link_title: true, link_subtitle: true, show_album: false, hide_artist_if: @album.artist) do |c| %>
           <% c.with_trailing do %>
@@ -83,7 +63,7 @@
           <% end %>
         <% end %>
       <% end %>
-    </div>
+    <% end %>
             <% if @pagy.pages > 1 %>
               <div class="mt-6 flex justify-center">
                 <%== @pagy.series_nav %>

@@ -1,7 +1,7 @@
 <!-- Queue panel (slide-out) -->
 <div id="queue-panel-container" data-turbo-permanent data-controller="queue-panel">
   <div data-queue-panel-target="panel"
-     class="fixed right-0 bottom-30 md:bottom-16 w-full sm:w-80 left-0 sm:left-auto max-h-[60vh] bg-surface border border-line rounded-tl-lg rounded-bl-lg shadow-xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+     class="above-player fixed right-0 w-full sm:w-80 left-0 sm:left-auto max-h-[60vh] bg-surface border border-line rounded-tl-lg rounded-bl-lg shadow-xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
     <div class="flex items-center justify-between px-4 py-3 border-b border-line">
       <h3 class="text-sm font-semibold text-ink">Queue</h3>
       <button type="button" data-action="queue-panel#clear" class="text-xs text-danger hover:text-danger">Clear</button>
@@ -12,7 +12,7 @@
 <!-- Visualizer drawer (slides up from player bar) -->
 <div id="visualizer-panel-container" data-turbo-permanent data-controller="visualizer-panel">
   <div data-visualizer-panel-target="panel"
-     class="fixed left-0 right-0 bottom-30 md:bottom-16 h-[40vh] bg-surface/95 border-t border-line shadow-xl z-40 transform translate-y-full transition-transform duration-300"
+     class="above-player fixed left-0 right-0 h-[40vh] bg-surface/95 border-t border-line shadow-xl z-40 transform translate-y-full transition-transform duration-300"
      data-controller="visualizer">
     <button type="button" data-action="visualizer-panel#close"
           class="absolute top-2 right-2 z-10 text-muted hover:text-ink p-1">
@@ -121,64 +121,63 @@
     </div>
   </div>
 </div>
-<!-- Persistent player bar -->
-<div id="player-bar" class="fixed bottom-0 left-0 right-0 bg-surface border-t border-interactive/20 z-50"
+<!-- Persistent player bar: Spotify's arrangement. On a phone it is a mini
+     player (art, title, controls, queue) with a thin progress line along its
+     top; from md up, three columns: the track, the controls over a progress
+     bar, and the rest. Its height is --player-h (.player-row). -->
+<div id="player-bar" class="fixed bottom-0 left-0 right-0 bg-surface border-t border-line z-50"
    data-turbo-permanent
    data-controller="player queue"
    data-player-play-history-url-value="<%= helpers.play_histories_path %>">
   <%# <audio> element is created by player_controller.js on <html> so Turbo never detaches it %>
-  <!-- Progress bar -->
-  <div data-player-target="progressBar" class="h-2 sm:h-1 bg-raised cursor-pointer" data-action="click->player#seek">
-    <div class="h-full bg-interactive transition-all duration-200" data-player-target="progress" style="width: 0%"></div>
-  </div>
-  <div class="container mx-auto px-4 py-2">
-    <div class="flex items-center justify-between gap-2 sm:gap-4">
-      <!-- Track info (tap to open fullscreen now playing) -->
-      <div class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" data-action="click->player#toggleFullscreen" title="Now Playing">
-        <div class="w-10 h-10 rounded bg-raised flex-shrink-0 flex items-center justify-center" data-player-target="artwork">
-          <svg class="w-5 h-5 text-muted" fill="currentColor" viewBox="0 0 20 20"><path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z"/></svg>
-        </div>
-        <div class="min-w-0">
-          <div class="text-sm font-medium text-ink truncate" data-player-target="title">Not playing</div>
-          <div class="text-xs text-muted truncate" data-player-target="artist"></div>
-        </div>
-        <span data-player-target="liveIndicator" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-danger-soft text-danger">
+  <div class="player-row px-3 md:px-4 grid grid-cols-[minmax(0,1fr)_auto_auto] md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1fr)] items-center gap-2 md:gap-6">
+    <!-- Track info (tap to open fullscreen now playing) -->
+    <div class="flex items-center gap-3 min-w-0 cursor-pointer" data-action="click->player#toggleFullscreen" title="Now Playing">
+      <div class="w-10 h-10 md:w-14 md:h-14 rounded bg-raised flex-shrink-0 flex items-center justify-center overflow-hidden" data-player-target="artwork">
+        <svg class="w-5 h-5 text-muted" fill="currentColor" viewBox="0 0 20 20"><path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z"/></svg>
+      </div>
+      <div class="min-w-0">
+        <div class="text-sm font-medium text-ink truncate" data-player-target="title">Not playing</div>
+        <div class="text-xs text-muted truncate" data-player-target="artist"></div>
+      </div>
+      <%# The script toggles hidden on the outer span; the inner one keeps its flex layout, so the two never compete %>
+      <span data-player-target="liveIndicator" class="hidden">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-danger-soft text-danger">
           <span class="w-1.5 h-1.5 rounded-full bg-danger animate-pulse"></span>
           LIVE
         </span>
-      </div>
-      <!-- Controls: shuffle, prev, play/pause, next, repeat -->
-      <div class="flex items-center gap-2 sm:gap-2">
+      </span>
+    </div>
+    <!-- Center: shuffle, prev, play/pause, next, repeat, over the progress bar -->
+    <div class="flex flex-col items-center md:gap-1.5">
+      <div class="flex items-center gap-1 md:gap-4">
         <!-- Shuffle -->
-        <button data-action="player#toggleShuffle" class="hidden sm:inline-flex p-1" title="Shuffle">
+        <button data-action="player#toggleShuffle" class="hidden md:inline-flex p-1" title="Shuffle">
           <svg data-player-target="shuffleIcon" class="w-4 h-4 text-muted hover:text-interactive" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M18 4l3 3-3 3M18 20l3-3-3-3M2 7h6.5c2 0 3.5 2 5 5s3 5 5 5H21M2 17h6.5c2 0 3.5-2 5-5s3-5 5-5H21"/>
           </svg>
         </button>
         <!-- Prev -->
-        <button data-action="player#previous" class="text-muted hover:text-interactive p-2.5 sm:p-1">
+        <button data-action="player#previous" class="text-muted hover:text-interactive p-2 md:p-1" title="Previous">
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M8.445 14.832A1 1 0 0010 14v-2.798l5.445 3.63A1 1 0 0017 14V6a1 1 0 00-1.555-.832L10 8.798V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z"/></svg>
         </button>
         <!-- Play/Pause -->
-        <button data-action="player#toggle" class="w-12 h-12 sm:w-10 sm:h-10 rounded-full bg-primary text-on-primary flex items-center justify-center transition-shadow">
+        <button data-action="player#toggle" class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center transition-transform hover:scale-105" title="Play or pause">
           <svg data-player-target="playIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
           <svg data-player-target="pauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
         </button>
         <!-- Next -->
-        <button data-action="player#next" class="text-muted hover:text-interactive p-2.5 sm:p-1">
+        <button data-action="player#next" class="text-muted hover:text-interactive p-2 md:p-1" title="Next">
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M11.555 5.168A1 1 0 0010 6v2.798l-5.445-3.63A1 1 0 003 6v8a1 1 0 001.555.832L10 11.202V14a1 1 0 001.555.832l6-4a1 1 0 000-1.664l-6-4z"/></svg>
         </button>
         <!-- Repeat -->
-        <button data-action="player#cycleRepeat" class="hidden sm:inline-flex p-1 relative" title="Repeat">
-          <!-- Repeat off (gray) -->
+        <button data-action="player#cycleRepeat" class="hidden md:inline-flex p-1 relative" title="Repeat">
           <svg data-player-target="repeatOff" class="w-4 h-4 text-muted hover:text-interactive" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/>
           </svg>
-          <!-- Repeat all (neon cyan) -->
           <svg data-player-target="repeatAll" class="w-4 h-4 text-primary-strong hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/>
           </svg>
-          <!-- Repeat one (neon cyan + badge) -->
           <span data-player-target="repeatOne" class="hidden">
             <svg class="w-4 h-4 text-primary-strong" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/>
@@ -187,134 +186,137 @@
           </span>
         </button>
       </div>
-      <!-- Time & volume & queue toggle -->
-      <div class="flex items-center gap-2 sm:gap-3 flex-1 justify-end">
-        <span class="hidden sm:inline-flex items-center gap-1">
-          <span class="text-xs text-muted tabular-nums" data-player-target="currentTime">0:00</span>
-          <span class="text-xs text-muted">/</span>
-          <span class="text-xs text-muted tabular-nums" data-player-target="duration">0:00</span>
-        </span>
-        <!-- Podcast speed selector (hidden by default, shown for podcasts) -->
-        <div data-player-target="speedControl" class="hidden relative group">
-          <button class="text-xs text-interactive font-mono px-1.5 py-0.5 rounded bg-raised hover:bg-raised-strong" data-player-target="speedDisplay">1x</button>
-          <div class="hidden group-hover:block absolute bottom-full right-0 mb-1 bg-surface border border-line rounded shadow-xl py-1 min-w-[60px]">
-            <button data-action="player#setSpeed" data-rate="0.5" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">0.5x</button>
-            <button data-action="player#setSpeed" data-rate="0.75" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">0.75x</button>
-            <button data-action="player#setSpeed" data-rate="1" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">1x</button>
-            <button data-action="player#setSpeed" data-rate="1.25" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">1.25x</button>
-            <button data-action="player#setSpeed" data-rate="1.5" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">1.5x</button>
-            <button data-action="player#setSpeed" data-rate="1.75" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">1.75x</button>
-            <button data-action="player#setSpeed" data-rate="2" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">2x</button>
-          </div>
+      <!-- Progress: a thin line along the bar's top edge on a phone; under the controls, between the times, from md up -->
+      <div class="absolute top-0 left-0 right-0 md:static md:flex md:items-center md:gap-2 md:w-full md:max-w-xl">
+        <span class="hidden md:inline text-[11px] text-muted tabular-nums w-10 text-right" data-player-target="currentTime">0:00</span>
+        <div data-player-target="progressBar" class="h-1 md:flex-1 bg-raised md:rounded-full cursor-pointer overflow-hidden" data-action="click->player#seek">
+          <div class="h-full bg-interactive transition-all duration-200" data-player-target="progress" style="width: 0%"></div>
         </div>
-        <input type="range" min="0" max="1" step="0.01" value="1"
-             class="hidden md:inline-block w-20 h-1 accent-primary-strong"
-             data-player-target="volume"
-             data-action="input->player#setVolume">
-        <!-- AirPlay button -->
-        <div data-controller="airplay" data-airplay-target="button" class="hidden">
-          <button data-action="airplay#pick" class="text-muted hover:text-interactive p-1" title="AirPlay">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 22h12l-6-6-6 6zM21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4v-2H3V5h18v12h-4v2h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
-          </button>
+        <span class="hidden md:inline text-[11px] text-muted tabular-nums w-10" data-player-target="duration">0:00</span>
+      </div>
+    </div>
+    <!-- Right: podcast speed, volume, AirPlay, Cast, crossfade, EQ, fullscreen, sleep timer, visualizer, queue -->
+    <div class="flex items-center gap-1 md:gap-3 justify-end">
+      <!-- Podcast speed selector (hidden by default, shown for podcasts) -->
+      <div data-player-target="speedControl" class="hidden relative group">
+        <button class="text-xs text-interactive font-mono px-1.5 py-0.5 rounded bg-raised hover:bg-raised-strong" data-player-target="speedDisplay">1x</button>
+        <div class="hidden group-hover:block absolute bottom-full right-0 mb-1 bg-surface border border-line rounded shadow-xl py-1 min-w-[60px]">
+          <button data-action="player#setSpeed" data-rate="0.5" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">0.5x</button>
+          <button data-action="player#setSpeed" data-rate="0.75" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">0.75x</button>
+          <button data-action="player#setSpeed" data-rate="1" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">1x</button>
+          <button data-action="player#setSpeed" data-rate="1.25" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">1.25x</button>
+          <button data-action="player#setSpeed" data-rate="1.5" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">1.5x</button>
+          <button data-action="player#setSpeed" data-rate="1.75" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">1.75x</button>
+          <button data-action="player#setSpeed" data-rate="2" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">2x</button>
         </div>
-        <!-- Cast button -->
-        <div data-controller="cast" class="hidden" data-cast-target="button">
-          <button data-action="cast#requestSession" class="text-muted hover:text-interactive p-1" title="Cast">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2a9 9 0 019 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
-          </button>
-        </div>
-        <!-- Crossfade control -->
-        <div class="hidden md:block relative coarse-hide">
-          <button data-action="player#toggleCrossfadeMenu" data-player-target="crossfadeButton" class="text-muted hover:text-interactive p-1" title="Crossfade">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
-            </svg>
-          </button>
-          <div data-player-target="crossfadeMenu" class="hidden absolute bottom-full right-0 pb-1 min-w-[90px] z-10">
-            <div class="bg-surface border border-line rounded shadow-xl py-1">
-              <button data-action="player#setCrossfade" data-duration="0" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">Off</button>
-              <button data-action="player#setCrossfade" data-duration="3" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">3s</button>
-              <button data-action="player#setCrossfade" data-duration="6" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">6s</button>
-              <button data-action="player#setCrossfade" data-duration="9" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">9s</button>
-              <button data-action="player#setCrossfade" data-duration="12" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">12s</button>
-            </div>
-          </div>
-        </div>
-        <!-- Equalizer -->
-        <div class="hidden md:block relative">
-          <button data-action="player#toggleEqMenu" data-player-target="eqButton" class="text-muted hover:text-interactive p-1" title="Equalizer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-              <circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"/>
-              <circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/>
-              <circle cx="7" cy="18" r="2" fill="currentColor" stroke="none"/>
-            </svg>
-          </button>
-          <div data-player-target="eqMenu" class="hidden absolute bottom-full right-0 pb-1 min-w-[240px] z-10">
-            <div class="bg-surface border border-line rounded shadow-xl p-3">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-medium text-muted">Equalizer</span>
-                <button data-action="player#toggleEqEnabled" data-player-target="eqToggle" class="text-xs text-muted hover:text-interactive">Off</button>
-              </div>
-              <div class="space-y-1.5">
-                <% [["60", "60 Hz"], ["250", "250 Hz"], ["1000", "1 kHz"], ["4000", "4 kHz"], ["12000", "12 kHz"]].each do |band, label| %>
-                  <div class="flex items-center gap-2">
-                    <span class="text-[10px] text-faint w-8"><%= label %></span>
-                    <input type="range" min="-12" max="12" step="0.5" value="0" data-band="<%= band %>" data-action="input->player#setEqBand" class="flex-1 h-1 accent-primary-strong">
-                    <span data-band-value="<%= band %>" class="text-[10px] text-faint w-8 text-right tabular-nums">0</span>
-                  </div>
-                <% end %>
-              </div>
-              <div class="flex gap-1 mt-2.5">
-                <button data-action="player#applyEqPreset" data-preset="flat" class="flex-1 px-2 py-1 text-[10px] text-muted hover:text-ink bg-raised hover:bg-raised-strong rounded">Flat</button>
-                <button data-action="player#applyEqPreset" data-preset="bass" class="flex-1 px-2 py-1 text-[10px] text-muted hover:text-ink bg-raised hover:bg-raised-strong rounded">Bass</button>
-                <button data-action="player#applyEqPreset" data-preset="vocal" class="flex-1 px-2 py-1 text-[10px] text-muted hover:text-ink bg-raised hover:bg-raised-strong rounded">Vocal</button>
-                <button data-action="player#applyEqPreset" data-preset="treble" class="flex-1 px-2 py-1 text-[10px] text-muted hover:text-ink bg-raised hover:bg-raised-strong rounded">Treble</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- Fullscreen now playing toggle -->
-        <button data-action="click->player#toggleFullscreen" class="text-muted hover:text-interactive p-2.5 sm:p-1" title="Now Playing">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
-          </svg>
-        </button>
-        <!-- Sleep timer -->
-        <div class="hidden sm:block sm:relative coarse-hide" data-controller="sleep-timer">
-          <button data-action="sleep-timer#toggleMenu" class="text-muted hover:text-interactive p-1 relative" title="Sleep Timer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-            </svg>
-            <span data-sleep-timer-target="badge" class="hidden absolute -top-2 -right-2 text-[9px] font-bold text-primary-strong bg-raised px-1 rounded tabular-nums"></span>
-          </button>
-          <div data-sleep-timer-target="menu" class="hidden absolute bottom-full right-0 mb-2 bg-surface border border-line rounded-lg shadow-xl py-1 min-w-[140px]">
-            <button data-action="sleep-timer#start" data-minutes="15" class="block w-full text-left px-4 py-1.5 text-sm text-muted hover:text-ink hover:bg-raised">15 minutes</button>
-            <button data-action="sleep-timer#start" data-minutes="30" class="block w-full text-left px-4 py-1.5 text-sm text-muted hover:text-ink hover:bg-raised">30 minutes</button>
-            <button data-action="sleep-timer#start" data-minutes="60" class="block w-full text-left px-4 py-1.5 text-sm text-muted hover:text-ink hover:bg-raised">60 minutes</button>
-            <button data-action="sleep-timer#start" data-minutes="90" class="block w-full text-left px-4 py-1.5 text-sm text-muted hover:text-ink hover:bg-raised">90 minutes</button>
-            <button data-action="sleep-timer#start" data-minutes="120" class="block w-full text-left px-4 py-1.5 text-sm text-muted hover:text-ink hover:bg-raised">120 minutes</button>
-            <hr class="border-line my-1">
-            <button data-action="sleep-timer#cancel" class="block w-full text-left px-4 py-1.5 text-sm text-danger hover:bg-raised">Cancel timer</button>
-          </div>
-        </div>
-        <!-- Visualizer toggle -->
-        <button data-action="player#toggleVisualizer" class="hidden sm:inline-flex text-muted hover:text-interactive p-1 coarse-hide" title="Visualizer">
-          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-            <rect x="1" y="8" width="3" height="8" rx="0.5"/>
-            <rect x="6" y="4" width="3" height="16" rx="0.5"/>
-            <rect x="11" y="6" width="3" height="12" rx="0.5"/>
-            <rect x="16" y="2" width="3" height="20" rx="0.5"/>
-            <rect x="21" y="9" width="3" height="6" rx="0.5"/>
-          </svg>
-        </button>
-        <!-- Queue toggle -->
-        <button data-action="player#toggleQueue" class="text-muted hover:text-interactive p-2.5 sm:p-1" title="Queue">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-          </svg>
+      </div>
+      <input type="range" min="0" max="1" step="0.01" value="1"
+           class="hidden md:inline-block w-20 h-1 accent-primary-strong"
+           data-player-target="volume"
+           data-action="input->player#setVolume">
+      <!-- AirPlay button -->
+      <div data-controller="airplay" data-airplay-target="button" class="hidden">
+        <button data-action="airplay#pick" class="text-muted hover:text-interactive p-1" title="AirPlay">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 22h12l-6-6-6 6zM21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4v-2H3V5h18v12h-4v2h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
         </button>
       </div>
+      <!-- Cast button -->
+      <div data-controller="cast" class="hidden" data-cast-target="button">
+        <button data-action="cast#requestSession" class="text-muted hover:text-interactive p-1" title="Cast">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2a9 9 0 019 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+        </button>
+      </div>
+      <!-- Crossfade control -->
+      <div class="hidden md:block relative coarse-hide">
+        <button data-action="player#toggleCrossfadeMenu" data-player-target="crossfadeButton" class="text-muted hover:text-interactive p-1" title="Crossfade">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+          </svg>
+        </button>
+        <div data-player-target="crossfadeMenu" class="hidden absolute bottom-full right-0 pb-1 min-w-[90px] z-10">
+          <div class="bg-surface border border-line rounded shadow-xl py-1">
+            <button data-action="player#setCrossfade" data-duration="0" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">Off</button>
+            <button data-action="player#setCrossfade" data-duration="3" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">3s</button>
+            <button data-action="player#setCrossfade" data-duration="6" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">6s</button>
+            <button data-action="player#setCrossfade" data-duration="9" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">9s</button>
+            <button data-action="player#setCrossfade" data-duration="12" class="block w-full text-left px-3 py-1 text-xs text-muted hover:text-ink hover:bg-raised">12s</button>
+          </div>
+        </div>
+      </div>
+      <!-- Equalizer -->
+      <div class="hidden md:block relative">
+        <button data-action="player#toggleEqMenu" data-player-target="eqButton" class="text-muted hover:text-interactive p-1" title="Equalizer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            <circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"/>
+            <circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/>
+            <circle cx="7" cy="18" r="2" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+        <div data-player-target="eqMenu" class="hidden absolute bottom-full right-0 pb-1 min-w-[240px] z-10">
+          <div class="bg-surface border border-line rounded shadow-xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-muted">Equalizer</span>
+              <button data-action="player#toggleEqEnabled" data-player-target="eqToggle" class="text-xs text-muted hover:text-interactive">Off</button>
+            </div>
+            <div class="space-y-1.5">
+              <% [["60", "60 Hz"], ["250", "250 Hz"], ["1000", "1 kHz"], ["4000", "4 kHz"], ["12000", "12 kHz"]].each do |band, label| %>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] text-faint w-8"><%= label %></span>
+                  <input type="range" min="-12" max="12" step="0.5" value="0" data-band="<%= band %>" data-action="input->player#setEqBand" class="flex-1 h-1 accent-primary-strong">
+                  <span data-band-value="<%= band %>" class="text-[10px] text-faint w-8 text-right tabular-nums">0</span>
+                </div>
+              <% end %>
+            </div>
+            <div class="flex gap-1 mt-2.5">
+              <button data-action="player#applyEqPreset" data-preset="flat" class="flex-1 px-2 py-1 text-[10px] text-muted hover:text-ink bg-raised hover:bg-raised-strong rounded">Flat</button>
+              <button data-action="player#applyEqPreset" data-preset="bass" class="flex-1 px-2 py-1 text-[10px] text-muted hover:text-ink bg-raised hover:bg-raised-strong rounded">Bass</button>
+              <button data-action="player#applyEqPreset" data-preset="vocal" class="flex-1 px-2 py-1 text-[10px] text-muted hover:text-ink bg-raised hover:bg-raised-strong rounded">Vocal</button>
+              <button data-action="player#applyEqPreset" data-preset="treble" class="flex-1 px-2 py-1 text-[10px] text-muted hover:text-ink bg-raised hover:bg-raised-strong rounded">Treble</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Fullscreen now playing toggle -->
+      <button data-action="click->player#toggleFullscreen" class="hidden md:inline-flex text-muted hover:text-interactive p-1" title="Now Playing">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+        </svg>
+      </button>
+      <!-- Sleep timer -->
+      <div class="hidden md:block md:relative coarse-hide" data-controller="sleep-timer">
+        <button data-action="sleep-timer#toggleMenu" class="text-muted hover:text-interactive p-1 relative" title="Sleep Timer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+          <span data-sleep-timer-target="badge" class="hidden absolute -top-2 -right-2 text-[9px] font-bold text-primary-strong bg-raised px-1 rounded tabular-nums"></span>
+        </button>
+        <div data-sleep-timer-target="menu" class="hidden absolute bottom-full right-0 mb-2 bg-surface border border-line rounded-lg shadow-xl py-1 min-w-[140px]">
+          <button data-action="sleep-timer#start" data-minutes="15" class="block w-full text-left px-4 py-1.5 text-sm text-muted hover:text-ink hover:bg-raised">15 minutes</button>
+          <button data-action="sleep-timer#start" data-minutes="30" class="block w-full text-left px-4 py-1.5 text-sm text-muted hover:text-ink hover:bg-raised">30 minutes</button>
+          <button data-action="sleep-timer#start" data-minutes="60" class="block w-full text-left px-4 py-1.5 text-sm text-muted hover:text-ink hover:bg-raised">60 minutes</button>
+          <button data-action="sleep-timer#start" data-minutes="90" class="block w-full text-left px-4 py-1.5 text-sm text-muted hover:text-ink hover:bg-raised">90 minutes</button>
+          <button data-action="sleep-timer#start" data-minutes="120" class="block w-full text-left px-4 py-1.5 text-sm text-muted hover:text-ink hover:bg-raised">120 minutes</button>
+          <hr class="border-line my-1">
+          <button data-action="sleep-timer#cancel" class="block w-full text-left px-4 py-1.5 text-sm text-danger hover:bg-raised">Cancel timer</button>
+        </div>
+      </div>
+      <!-- Visualizer toggle -->
+      <button data-action="player#toggleVisualizer" class="hidden md:inline-flex text-muted hover:text-interactive p-1 coarse-hide" title="Visualizer">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+          <rect x="1" y="8" width="3" height="8" rx="0.5"/>
+          <rect x="6" y="4" width="3" height="16" rx="0.5"/>
+          <rect x="11" y="6" width="3" height="12" rx="0.5"/>
+          <rect x="16" y="2" width="3" height="20" rx="0.5"/>
+          <rect x="21" y="9" width="3" height="6" rx="0.5"/>
+        </svg>
+      </button>
+      <!-- Queue toggle -->
+      <button data-action="player#toggleQueue" class="text-muted hover:text-interactive p-2 md:p-1" title="Queue">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
     </div>
   </div>
 </div>

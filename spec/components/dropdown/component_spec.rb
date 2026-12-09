@@ -64,4 +64,40 @@ RSpec.describe Dropdown::Component, type: :component do
     menu = html.at_css("[data-dropdown-target='menu']")
     expect(menu["class"]).to include("hidden")
   end
+
+  it "opens the menu below its trigger by default" do
+    html = render_inline(described_class.new) do |dropdown|
+      dropdown.with_trigger { "Open" }
+      "Content"
+    end
+    menu = html.at_css("[data-dropdown-target='menu']")
+    expect(menu["class"].split).to include("mt-2")
+    expect(menu["class"].split).not_to include("bottom-full")
+  end
+
+  it "opens the menu above its trigger when it sits at the foot of the screen" do
+    html = render_inline(described_class.new(direction: :up)) do |dropdown|
+      dropdown.with_trigger { "Open" }
+      "Content"
+    end
+    menu = html.at_css("[data-dropdown-target='menu']")
+    expect(menu["class"].split).to include("bottom-full", "mb-2")
+    expect(menu["class"].split).not_to include("mt-2")
+  end
+
+  it "names an icon-only trigger for screen readers" do
+    html = render_inline(described_class.new(label: "More actions")) do |dropdown|
+      dropdown.with_trigger { "…" }
+      "Content"
+    end
+    expect(html.at_css("[data-action='dropdown#toggle']")["aria-label"]).to eq("More actions")
+  end
+
+  it "leaves a trigger with its own text unlabelled" do
+    html = render_inline(described_class.new) do |dropdown|
+      dropdown.with_trigger { "Open" }
+      "Content"
+    end
+    expect(html.at_css("[data-action='dropdown#toggle']")["aria-label"]).to be_nil
+  end
 end

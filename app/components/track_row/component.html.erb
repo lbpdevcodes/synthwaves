@@ -1,4 +1,4 @@
-<div class="flex items-center justify-between px-4 py-3 coarse:py-4 border-b border-line last:border-0 hover:bg-raised cursor-pointer active:bg-raised-strong"
+<div class="col-span-full grid grid-cols-subgrid items-center px-3 py-2 coarse:py-3 rounded-md hover:bg-raised cursor-pointer active:bg-raised-strong"
      data-controller="song-row now-playing"
      data-action="click->song-row#playFromRow"
      data-song-row-track-id-value="<%= track.id %>"
@@ -27,14 +27,19 @@
      data-song-row-native-cover-art-url-value="<%= helpers.native_url_builder.cover_art_url(track.album) %>"
      <% end %>
      <%= tag.attributes(data: row_data) %>>
-  <div class="flex items-center gap-3 min-w-0 flex-1">
+  <div class="flex items-center gap-1">
     <%= leading if leading? %>
-    <button type="button" data-action="song-row#play" class="w-8 coarse:w-10 text-center text-muted hover:text-primary-strong group/play">
+    <button type="button" data-action="song-row#play" class="min-w-6 sm:min-w-8 coarse:min-w-10 text-center text-muted hover:text-primary-strong group/play" aria-label="Play <%= track.title %>">
       <% if number %>
         <span class="group-hover/play:hidden coarse:hidden" data-song-row-target="trackNumber"><%= number %></span>
       <% end %>
-      <svg class="w-5 h-5 mx-auto <%= 'hidden group-hover/play:block coarse:block' if number %>" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+      <svg class="w-5 h-5 mx-auto <%= 'hidden group-hover/play:block coarse:block' if number %>" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
     </button>
+  </div>
+  <div class="flex items-center gap-3 min-w-0">
+    <% if show_art? %>
+      <div class="flex-shrink-0" data-track-art><%= helpers.cover_image_or_placeholder(track.album.cover_image, size: :thumb, rounded: "rounded") %></div>
+    <% end %>
     <div class="min-w-0">
       <div class="font-medium text-ink truncate">
         <% if link_title? %>
@@ -44,22 +49,19 @@
         <% end %>
       </div>
       <% if show_subtitle? %>
-        <div class="text-sm coarse:text-base text-muted">
-          <%= safe_join(subtitle_parts.map { |part|
-            if part[:url]
-              render(Button::Component.new(label: part[:text], behavior: :navigation, link_url: part[:url], style: :inline_link, turbo_frame: "_top"))
-            else
-              part[:text]
-            end
-          }, " &middot; ".html_safe) %>
+        <div class="text-sm coarse:text-base text-muted truncate">
+          <%= safe_join(subtitle_parts.map { |part| render_part(part) }, " &middot; ".html_safe) %>
         </div>
       <% end %>
     </div>
   </div>
-  <div class="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-    <% if show_duration? %>
-      <span class="hidden sm:inline text-sm text-muted"><%= format_duration(track.duration || 0) %></span>
-    <% end %>
+  <% if album_column? %>
+    <div class="hidden md:block min-w-0 truncate text-sm text-muted" data-track-album><%= render_part(album_part) %></div>
+  <% end %>
+  <div class="flex items-center justify-end gap-2 sm:gap-4">
     <%= trailing if trailing? %>
+    <% if show_duration? %>
+      <span class="hidden sm:inline text-sm text-muted tabular-nums"><%= format_duration(track.duration || 0) %></span>
+    <% end %>
   </div>
 </div>

@@ -17,8 +17,8 @@ RSpec.describe "Playlists", type: :request do
 
       get playlists_path, params: {q: "Chill"}
 
-      expect(response.body).to include("Chill Vibes")
-      expect(response.body).not_to include("Rock Anthems")
+      expect(page_html).to include("Chill Vibes")
+      expect(page_html).not_to include("Rock Anthems")
     end
 
     it "sorts playlists by recently added (newest first) by default" do
@@ -27,7 +27,7 @@ RSpec.describe "Playlists", type: :request do
 
       get playlists_path
 
-      expect(response.body.index("Newer Playlist")).to be < response.body.index("Older Playlist")
+      expect(page_html.index("Newer Playlist")).to be < page_html.index("Older Playlist")
     end
 
     it "sorts playlists by specified column and direction" do
@@ -49,7 +49,7 @@ RSpec.describe "Playlists", type: :request do
 
       get playlists_path
 
-      card = Nokogiri::HTML(response.body).at_css("a[href='#{smart_playlist_path(:favorites)}']")
+      card = page_content.at_css("a[href='#{smart_playlist_path(:favorites)}']")
       expect(card).to be_present
       expect(card.text.squish).to include("Favorites 2 tracks")
     end
@@ -202,18 +202,24 @@ RSpec.describe "Playlists", type: :request do
       expect(response.body).to include("Copy track list")
     end
 
-    it "keeps Play All as the single primary action" do
-      doc = Nokogiri::HTML(response.body)
-      expect(doc.at_css("[data-action='play-all#playAll']")).to be_present
-      expect(doc.at_css("[data-action='play-all#shuffleAll']")).not_to be_present
+    it_behaves_like "a page with a collection hero", "Playlist" do
+      let(:hero_title) { playlist.name }
+      let(:song_count) { 1 }
     end
 
-    it "offers Shuffle as a secondary button that saves a new order" do
-      button = Nokogiri::HTML(response.body).at_css("form[action='#{shuffle_playlist_path(playlist)}'] button")
+    it "keeps saving a new order, as Shuffle saved order in the More menu" do
+      menu = page_content.at_css("[data-collection-hero] [data-controller~='dropdown']")
+      button = menu.at_css("form[action='#{shuffle_playlist_path(playlist)}'] button")
 
-      expect(button.text.strip).to eq("Shuffle")
-      expect(button["class"].split).to include("bg-raised")
-      expect(button["class"].split).not_to include("bg-primary")
+      expect(menu.at_css("button[aria-label='More options for #{playlist.name}']")).to be_present
+      expect(button.text.strip).to eq("Shuffle saved order")
+    end
+
+    it "shows the playlist's covers as its art" do
+      track.album.cover_image.attach(io: StringIO.new("fake image"), filename: "cover.png", content_type: "image/png")
+      get playlist_path(playlist)
+
+      expect(page_content.at_css("[data-collection-art] img")).to be_present
     end
 
     it "applies touch layout hooks" do
@@ -288,9 +294,7 @@ RSpec.describe "Playlists", type: :request do
 
       get playlist_path(playlist), params: {q: "Neon"}
 
-      doc = Nokogiri::HTML(response.body)
-      header = doc.at_css("h1").parent
-      expect(header.text).to include("3 tracks")
+      expect(page_content.at_css("[data-collection-meta]").text).to include("3 songs")
     end
 
     it "paginates tracks when over 50" do
@@ -510,6 +514,16 @@ RSpec.describe "Playlist reordering controls", type: :request do
     expect(row.at_css("button[data-sortable-handle]")).to be_present
     directions = row.css("form[action='#{playlist_track_path(playlist, first)}']:has(input[name='_method'][value='patch']) input[name='direction']").map { |i| i["value"] }
     expect(directions).to contain_exactly("up", "down")
+  end
+
+  it "offers to remove each track from its row's More menu" do
+    get playlist_path(playlist)
+
+    first = playlist.playlist_tracks.first
+    row = page_content.at_css("[data-sortable-url='#{playlist_track_path(playlist, first)}']")
+    menu = row.css("[data-controller~='dropdown']").find { |d| d.at_css("button[aria-label^='More options']") }
+    remove = menu.at_css("form[action='#{playlist_track_path(playlist, first)}']:has(input[name='_method'][value='delete']) button")
+    expect(remove.text.strip).to eq("Remove from this playlist")
   end
 
   it "offers no reordering while the list is filtered by a search" do

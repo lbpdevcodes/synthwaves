@@ -88,19 +88,19 @@
     <h2 class="text-xl font-semibold text-ink mb-4">Browse</h2>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
       <%= render "library/browse_card",
-        path: music_path(tab: "artists"),
+        path: artists_path,
         label: "Artists",
         count: @artist_count,
         item_name: "artist",
         icon: tag.svg(tag.path(d: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z", stroke_linecap: "round", stroke_linejoin: "round", stroke_width: "2"), class: "w-5 h-5 text-primary-strong", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24") %>
       <%= render "library/browse_card",
-        path: music_path(tab: "albums"),
+        path: albums_path,
         label: "Albums",
         count: @album_count,
         item_name: "album",
         icon: tag.svg(tag.path(d: "M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z"), class: "w-5 h-5 text-primary-strong", fill: "currentColor", viewBox: "0 0 20 20") %>
       <%= render "library/browse_card",
-        path: music_path(tab: "tracks"),
+        path: tracks_path,
         label: "Tracks",
         count: @track_count,
         item_name: "track",

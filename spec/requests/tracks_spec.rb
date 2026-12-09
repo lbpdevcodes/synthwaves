@@ -11,6 +11,32 @@ RSpec.describe "Tracks", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
+    it "calls the list Songs, as the sidebar does" do
+      get tracks_path
+      expect(page_content.at_css("h1").text.strip).to eq("Songs")
+    end
+
+    it "lists songs with their covers, in title and album columns" do
+      create(:track, user: user)
+
+      get tracks_path
+
+      expect(page_content.at_css("[data-track-list-rows] [data-track-art]")).to be_present
+      expect(page_content.at_css("[data-track-list-rows] [data-track-album]")).to be_present
+    end
+
+    it "costs the same queries for one song as for several, covers included" do
+      cover = -> { {io: StringIO.new("fake image"), filename: "cover.png", content_type: "image/png"} }
+      create(:track, user: user).album.cover_image.attach(cover.call)
+      get tracks_path
+      one = queries_during { get tracks_path }
+
+      3.times { create(:track, user: user).album.cover_image.attach(cover.call) }
+      several = queries_during { get tracks_path }
+
+      expect(several).to eq(one)
+    end
+
     it "offers a download for tracks with audio" do
       track = create(:track, user: user)
       get tracks_path
@@ -140,14 +166,14 @@ RSpec.describe "Tracks", type: :request do
 
       get track_path(track)
 
-      expect(response.body).to include("Chill Vibes")
-      expect(response.body).to include("Workout Mix")
+      expect(page_html).to include("Chill Vibes")
+      expect(page_html).to include("Workout Mix")
     end
 
     it "does not display playlist memberships section when track is in no playlists" do
       get track_path(track)
 
-      doc = Nokogiri::HTML(response.body)
+      doc = page_content
       memberships_icon = doc.at_css('svg path[d="M4 6h16M4 10h16M4 14h16M4 18h16"]')
       expect(memberships_icon).to be_nil
     end
@@ -161,8 +187,8 @@ RSpec.describe "Tracks", type: :request do
 
       get track_path(track)
 
-      expect(response.body).to include("My Playlist")
-      expect(response.body).not_to include("Other User Playlist")
+      expect(page_html).to include("My Playlist")
+      expect(page_html).not_to include("Other User Playlist")
     end
 
     it "renders download icon button only when audio file is attached" do

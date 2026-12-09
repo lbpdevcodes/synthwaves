@@ -7,7 +7,9 @@ module CoverImageHelper
     large: {image: "w-32 h-32 sm:w-48 sm:h-48 object-cover shadow-lg", container: "w-32 h-32 sm:w-48 sm:h-48 bg-raised shadow-lg", icon: "w-16 h-16"},
     medium: {image: "w-24 h-24 sm:w-32 sm:h-32 object-cover", container: "w-24 h-24 sm:w-32 sm:h-32 bg-raised", icon: "w-12 h-12"},
     small: {image: "w-16 h-16 object-cover", container: "w-16 h-16 bg-raised", icon: "w-8 h-8"},
-    tiny: {image: "w-12 h-12 object-cover", container: "w-12 h-12 bg-raised", icon: "w-6 h-6"}
+    tiny: {image: "w-12 h-12 object-cover", container: "w-12 h-12 bg-raised", icon: "w-6 h-6"},
+    thumb: {image: "w-10 h-10 object-cover", container: "w-10 h-10 bg-raised", icon: "w-5 h-5"},
+    fill: {image: "w-full h-full object-cover", container: "w-full h-full bg-raised", icon: "w-16 h-16"}
   }.freeze
 
   def cover_image_or_placeholder(attachment, size: :card, rounded: "rounded-lg", lazy: true)

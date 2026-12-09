@@ -37,19 +37,24 @@
       <%= turbo_stream_from "downloads_#{Current.user.id}" %>
       <div id="download-notifications" class="fixed top-20 right-4 z-50 space-y-2"></div>
     <% end %>
+    <% if authenticated? && !turbo_native_app? %>
+      <%= render Sidebar::Component.new(current_path: request.fullpath, user: Current.user, playlists: current_user_playlists) %>
+    <% end %>
     <%= render 'navbar' unless turbo_native_app? %>
-    <%= render 'alerts' %>
     <%= turbo_frame_tag "modal" %>
     <!-- Screensaver -->
     <div class="hidden fixed inset-0 z-[9998] hero-backdrop" data-turbo-permanent data-controller="screensaver">
       <canvas data-screensaver-target="canvas" class="w-full h-full"></canvas>
     </div>
-    <main class="container mx-auto my-28 px-5 flex">
-      <%= yield %>
-    </main>
+    <div class="app-main">
+      <%= render 'alerts' %>
+      <main class="mx-auto max-w-screen-2xl px-5 lg:px-8 pt-6 lg:pt-8 pb-10 flex">
+        <%= yield %>
+      </main>
+    </div>
     <% unless turbo_native_app? %>
       <% if authenticated? %>
-        <%= render BottomTabBar::Component.new(current_path: request.path, user: Current.user) %>
+        <%= render BottomTabBar::Component.new(current_path: request.fullpath, user: Current.user) %>
       <% end %>
       <%= render Player::Component.new %>
     <% end %>

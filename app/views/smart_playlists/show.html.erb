@@ -1,39 +1,36 @@
-<div class="w-full">
-  <div class="flex items-center gap-3 mb-6">
-    <%= link_to smart_playlists_path, class: "text-muted hover:text-ink transition-colors" do %>
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+<div class="w-full" data-controller="play-all">
+  <%= render "shared/back_link", label: "Smart Playlists", path: smart_playlists_path %>
+  <%= render CollectionHero::Component.new(
+        title: @definition[:name],
+        eyebrow: "Smart Playlist",
+        meta: [@definition[:description], pluralize(@pagy.count, "song")]
+      ) do |hero| %>
+    <% hero.with_art do %>
+      <div class="w-full h-full flex items-center justify-center <%= smart_playlist_art_classes(@playlist_id) %>">
+        <%= render "smart_playlists/icon", icon: @definition[:icon], css: "w-20 h-20" %>
+      </div>
     <% end %>
-    <div class="flex-1 min-w-0">
-      <h1 class="text-2xl sm:text-3xl font-bold font-display text-ink"><%= @definition[:name] %></h1>
-      <p class="text-sm text-muted"><%= @definition[:description] %></p>
-    </div>
-    <%# Saves a new order for this list, which lasts until the next Shuffle. The player bar's shuffle only shuffles playback. %>
-    <%= button_to shuffle_smart_playlist_path(@playlist_id), method: :post, title: "Save the tracks in a new random order",
-          class: "inline-flex items-center justify-center gap-1 px-4 py-2 text-sm font-medium text-ink bg-raised hover:bg-raised-strong rounded-lg transition-colors" do %>
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 4l3 3-3 3M18 20l3-3-3-3M2 7h6.5c2 0 3.5 2 5 5s3 5 5 5H21M2 17h6.5c2 0 3.5-2 5-5s3-5 5-5H21"/></svg>
-      Shuffle
+    <% hero.with_menu do %>
+      <%# Saves a new order for this list, which lasts until the next Shuffle saved order. The hero's Shuffle only shuffles playback. %>
+      <%= button_to "Shuffle saved order", shuffle_smart_playlist_path(@playlist_id), method: :post, title: "Save the tracks in a new random order",
+            class: "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-raised hover:text-interactive" %>
     <% end %>
-  </div>
+  <% end %>
 
-  <div class="bg-surface rounded-lg border border-line divide-y divide-line">
-    <% @tracks.each_with_index do |track, i| %>
-      <%= render TrackRow::Component.new(
-        track: track,
-        number: @pagy.offset + i + 1,
-        link_title: true,
-        link_subtitle: true,
-        show_album: true,
-        show_duration: true
-      ) do |c| %>
-        <% c.with_trailing do %>
-          <%= render TrackActions::Component.new(track: track, favorited: @favorited_track_ids.include?(track.id)) %>
+  <% if @tracks.empty? %>
+    <div class="px-4 py-8 text-center text-muted text-sm">No tracks match this playlist yet</div>
+  <% else %>
+    <%= render TrackList::Component.new(album_column: true) do %>
+      <% @tracks.each_with_index do |track, i| %>
+        <%= render TrackRow::Component.new(track: track, number: @pagy.offset + i + 1, link_title: true, link_subtitle: true,
+              album_column: true, show_art: true) do |c| %>
+          <% c.with_trailing do %>
+            <%= render TrackActions::Component.new(track: track, favorited: @favorited_track_ids.include?(track.id)) %>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>
-    <% if @tracks.empty? %>
-      <div class="px-4 py-8 text-center text-muted text-sm">No tracks match this playlist yet</div>
-    <% end %>
-  </div>
+  <% end %>
   <% if @pagy.pages > 1 %>
     <div class="mt-6 flex justify-center">
       <%== @pagy.series_nav %>

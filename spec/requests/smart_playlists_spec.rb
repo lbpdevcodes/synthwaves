@@ -20,6 +20,18 @@ RSpec.describe "SmartPlaylists", type: :request do
   end
 
   describe "GET /smart-playlists/:id" do
+    context "with recently added songs" do
+      let(:hero_title) { "Recently Added" }
+      let(:song_count) { 2 }
+
+      before do
+        create_list(:track, 2, user: user)
+        get smart_playlist_path(:recently_added)
+      end
+
+      it_behaves_like "a page with a collection hero", "Smart Playlist"
+    end
+
     it "returns success for a valid playlist" do
       get smart_playlist_path(:most_played)
       expect(response).to have_http_status(:ok)
@@ -27,7 +39,7 @@ RSpec.describe "SmartPlaylists", type: :request do
 
     it "shows playlist name and description" do
       get smart_playlist_path(:recently_added)
-      expect(response.body).to include("Recently Added")
+      expect(page_html).to include("Recently Added")
       expect(response.body).to include("Tracks added in the last 30 days")
     end
 
@@ -164,10 +176,11 @@ RSpec.describe "SmartPlaylists", type: :request do
       expect(response).to redirect_to(smart_playlists_path)
     end
 
-    it "is offered on the playlist's page" do
+    it "is offered on the playlist's page, as Shuffle saved order in the More menu" do
       get smart_playlist_path(:deep_cuts)
 
-      expect(Nokogiri::HTML(response.body).at_css("form[action='#{shuffle_smart_playlist_path(:deep_cuts)}'] button")&.text).to include("Shuffle")
+      menu = page_content.at_css("[data-collection-hero] [data-controller~='dropdown']")
+      expect(menu.at_css("form[action='#{shuffle_smart_playlist_path(:deep_cuts)}'] button").text.strip).to eq("Shuffle saved order")
     end
 
     context "with two or more tracks in every smart playlist" do

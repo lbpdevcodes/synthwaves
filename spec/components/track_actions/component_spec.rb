@@ -54,4 +54,38 @@ RSpec.describe TrackActions::Component, type: :component do
   it "sends a choice from the menu to the whole page" do
     expect(render_actions.at_css("turbo-frame[data-src]")["target"]).to eq("_top")
   end
+
+  describe "the More menu" do
+    def menu = render_actions.css("[data-controller~='dropdown']").find { |d| d.at_css("button[aria-label='More options for #{track.title}']") }
+
+    it "names the track it acts on" do
+      expect(menu).to be_present
+    end
+
+    it "adds the track to the queue, through the row it sits in" do
+      button = menu.css("button").find { |b| b.text.strip == "Add to queue" }
+
+      expect(button["data-action"].split).to include("song-row#addToQueue", "dropdown#hide")
+    end
+
+    it "goes to the track's album and artist, out of any frame" do
+      links = menu.css("a[data-turbo-frame='_top']").to_h { |a| [a.text.strip, a["href"]] }
+
+      expect(links).to include("Go to album" => album_path(track.album), "Go to artist" => artist_path(track.artist))
+    end
+
+    it "holds the download and the edit" do
+      hrefs = menu.css("a").map { |a| a["href"] }
+
+      expect(hrefs).to include(download_track_path(track), edit_track_path(track))
+    end
+
+    it "takes the page's own items, such as removing the track from a playlist" do
+      html = render_inline(described_class.new(track: track, favorited: false)) do |actions|
+        actions.with_menu_item { "<button id='remove'>Remove from this playlist</button>".html_safe }
+      end
+
+      expect(html.at_css("[data-dropdown-target='menu'] #remove")).to be_present
+    end
+  end
 end

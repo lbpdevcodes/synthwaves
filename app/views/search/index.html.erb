@@ -1,5 +1,5 @@
 <div class="w-full">
-  <h1 class="text-3xl font-bold mb-6">Search</h1>
+  <%= render PageHeader::Component.new(title: "Search") %>
 
   <div data-controller="search" class="mb-8">
     <%= form_with url: search_path, method: :get, data: { turbo_frame: "search-results", search_target: "form", action: "input->search#submit" } do |f| %>
@@ -50,46 +50,51 @@
   <turbo-frame id="search-results">
     <% if @query.present? %>
       <% if @results[:artists].any? %>
-        <h2 class="text-xl font-semibold mb-3">Artists</h2>
-        <div class="space-y-2 mb-6">
-          <% @results[:artists].each do |artist| %>
-            <div class="bg-surface rounded-lg border border-line p-3">
-              <%= link_to artist.name, artist_path(artist), data: { turbo_frame: "_top" }, class: "font-medium text-ink hover:text-interactive" %>
-            </div>
+        <div data-search-artists>
+          <%= render "library/section", title: "Artists" do %>
+            <% @results[:artists].each do |artist| %>
+              <%= render "artists/avatar_card", artist: artist %>
+            <% end %>
           <% end %>
         </div>
       <% end %>
 
       <% if @results[:albums].any? %>
-        <h2 class="text-xl font-semibold mb-3">Albums</h2>
-        <div class="space-y-2 mb-6">
-          <% @results[:albums].each do |album| %>
-            <div class="bg-surface rounded-lg border border-line p-3">
-              <%= link_to album.title, album_path(album), data: { turbo_frame: "_top" }, class: "font-medium text-ink hover:text-interactive" %>
-              <span class="text-sm text-muted">by <%= album.artist.name %></span>
-            </div>
+        <div data-search-albums>
+          <%= render "library/section", title: "Albums" do %>
+            <% @results[:albums].each do |album| %>
+              <%= render "library/album_card", album: album %>
+            <% end %>
           <% end %>
         </div>
       <% end %>
 
       <% if @results[:tracks].any? %>
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xl font-semibold">Tracks</h2>
-          <%= render BulkPlaylistMenu::Component.new(
-                tracks: @results[:tracks],
-                playlists: current_user_playlists,
-                new_playlist_name: "Search: #{@query}"
-              ) %>
-        </div>
-        <div class="bg-surface rounded-lg border border-line">
-          <% @results[:tracks].each do |track| %>
-            <%= render TrackRow::Component.new(track: track, link_title: true, link_subtitle: true) do |c| %>
-              <% c.with_trailing do %>
-                <%= render TrackActions::Component.new(track: track, favorited: @favorited_track_ids.include?(track.id)) %>
+        <section class="mb-8" data-controller="play-all">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <div class="flex items-center gap-3">
+              <h2 class="text-xl font-semibold text-ink">Songs</h2>
+              <button type="button" data-action="play-all#playAll" title="Play" aria-label="Play these songs"
+                      class="w-9 h-9 rounded-full bg-primary text-on-primary hover:bg-primary-hover flex items-center justify-center">
+                <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+              </button>
+            </div>
+            <%= render BulkPlaylistMenu::Component.new(
+                  tracks: @results[:tracks],
+                  playlists: current_user_playlists,
+                  new_playlist_name: "Search: #{@query}"
+                ) %>
+          </div>
+          <%= render TrackList::Component.new(album_column: true) do %>
+            <% @results[:tracks].each do |track| %>
+              <%= render TrackRow::Component.new(track: track, link_title: true, link_subtitle: true, album_column: true, show_art: true) do |c| %>
+                <% c.with_trailing do %>
+                  <%= render TrackActions::Component.new(track: track, favorited: @favorited_track_ids.include?(track.id)) %>
+                <% end %>
               <% end %>
             <% end %>
           <% end %>
-        </div>
+        </section>
       <% end %>
 
       <% if @results[:artists].empty? && @results[:albums].empty? && @results[:tracks].empty? %>

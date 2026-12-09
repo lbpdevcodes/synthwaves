@@ -9,87 +9,70 @@ RSpec.describe BottomTabBar::Component, type: :component do
     render_inline(described_class.new(current_path: current_path, user: user))
   end
 
-  describe "tab rendering" do
-    it "renders Library, Listen, Watch, and Search tabs" do
-      html = render_component
-      expect(html.at_css("a[href='/library']")).to be_present
-      expect(html.at_css("a[href='/music']")).to be_present
-      expect(html.at_css("a[href='/tv']")).to be_present
-      expect(html.at_css("a[href='/search']")).to be_present
-      expect(html.text).to include("Library", "Listen", "Watch", "Search")
+  def current_tabs(current_path)
+    render_component(current_path: current_path).css("a[aria-current=page]").map { |a| a.text.strip }
+  end
+
+  describe "tabs" do
+    it "offers Home, Search, Library and Watch, in that order" do
+      links = render_component.css("a")
+
+      expect(links.map { |a| a.text.strip }).to eq(%w[Home Search Library Watch])
+      expect(links.map { |a| a["href"] }).to eq(%w[/library /search /music /tv])
     end
   end
 
-  describe "active state" do
-    it "highlights Listen tab on /music" do
-      html = render_component(current_path: "/music")
-      listen_link = html.at_css("a[href='/music']")
-      expect(listen_link["class"]).to include("text-primary-strong")
+  describe "the current tab" do
+    it "is Home on /library" do
+      expect(current_tabs("/library")).to eq(["Home"])
     end
 
-    it "highlights Listen tab on /artists/1" do
-      html = render_component(current_path: "/artists/1")
-      listen_link = html.at_css("a[href='/music']")
-      expect(listen_link["class"]).to include("text-primary-strong")
+    it "is Search on a search" do
+      expect(current_tabs("/search?q=neon")).to eq(["Search"])
     end
 
-    it "highlights Listen tab on /albums/5" do
-      html = render_component(current_path: "/albums/5")
-      listen_link = html.at_css("a[href='/music']")
-      expect(listen_link["class"]).to include("text-primary-strong")
-    end
-
-    it "highlights Library tab on /library" do
-      html = render_component(current_path: "/library")
-      library_link = html.at_css("a[href='/library']")
-      expect(library_link["class"]).to include("text-primary-strong")
-    end
-
-    it "highlights Library tab on /playlists" do
-      html = render_component(current_path: "/playlists")
-      library_link = html.at_css("a[href='/library']")
-      expect(library_link["class"]).to include("text-primary-strong")
-    end
-
-    it "highlights Library tab on /favorites" do
-      html = render_component(current_path: "/favorites")
-      library_link = html.at_css("a[href='/library']")
-      expect(library_link["class"]).to include("text-primary-strong")
-    end
-
-    it "highlights Search tab on /search" do
-      html = render_component(current_path: "/search")
-      search_link = html.at_css("a[href='/search']")
-      expect(search_link["class"]).to include("text-primary-strong")
-    end
-
-    it "highlights Watch tab on /tv" do
-      html = render_component(current_path: "/tv")
-      watch_link = html.at_css("a[href='/tv']")
-      expect(watch_link["class"]).to include("text-primary-strong")
-    end
-
-    it "does not highlight any tab on unrelated paths" do
-      html = render_component(current_path: "/profile")
-      html.css("nav a").each do |link|
-        expect(link["class"]).to include("text-muted")
-        expect(link["class"]).not_to include("text-primary")
+    %w[/music /artists/1 /albums/5 /tracks /playlists/3 /smart-playlists/favorites /favorites
+      /internet-radio /external_streams /podcasts/2 /play_histories /downloads].each do |path|
+      it "is Library on #{path}" do
+        expect(current_tabs(path)).to eq(["Library"])
       end
+    end
+
+    it "is Library on the podcasts, which sit under TV" do
+      expect(current_tabs("/tv?tab=podcasts")).to eq(["Library"])
+    end
+
+    %w[/tv /videos/4 /folders/9].each do |path|
+      it "is Watch on #{path}" do
+        expect(current_tabs(path)).to eq(["Watch"])
+      end
+    end
+
+    it "is none on an unrelated page" do
+      expect(current_tabs("/profile")).to be_empty
+    end
+
+    it "wears primary-strong, and the others muted" do
+      html = render_component(current_path: "/library")
+
+      expect(html.at_css("a[href='/library']")["class"]).to include("text-primary-strong")
+      expect(html.at_css("a[href='/tv']")["class"]).to include("text-muted")
     end
   end
 
   describe "structure" do
-    it "renders a nav element hidden on md+" do
-      html = render_component
-      nav = html.at_css("nav")
-      expect(nav["class"]).to include("md:hidden")
-      expect(nav["class"]).to include("fixed")
-      expect(nav["class"]).to include("bottom-16")
+    it "sits fixed along the bottom edge, under the mini player" do
+      classes = render_component.at_css("nav")["class"].split
+
+      expect(classes).to include("fixed", "bottom-0")
     end
 
-    it "has a bottom-tab-bar hook class for touch CSS" do
-      html = render_component
-      expect(html.at_css("nav")["class"]).to include("bottom-tab-bar")
+    it "has a bottom-tab-bar hook class, which shows it wherever the sidebar is hidden" do
+      expect(render_component.at_css("nav")["class"]).to include("bottom-tab-bar")
+    end
+
+    it "names itself for screen readers" do
+      expect(render_component.at_css("nav")["aria-label"]).to eq("Tabs")
     end
   end
 end

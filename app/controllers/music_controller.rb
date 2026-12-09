@@ -1,111 +1,26 @@
+# /music is the Library: the library's categories and what was added lately.
+# Its old tabs each have a page of their own, and a link to an old tab still
+# lands there, filters and all.
 class MusicController < ApplicationController
-  include Orderable
+  TAB_PAGES = {
+    "artists" => :artists_path,
+    "albums" => :albums_path,
+    "tracks" => :tracks_path,
+    "playlists" => :playlists_path,
+    "radio" => :external_streams_path,
+    "internet_radio" => :internet_radio_stations_path
+  }.freeze
 
   def show
-    @available_tabs = available_tabs
-    @tab = params[:tab].presence_in(@available_tabs) || "playlists"
+    return redirect_to(tab_page, status: :moved_permanently) if tab_page
 
-    case @tab
-    when "artists"
-      load_artists
-    when "albums"
-      load_albums
-    when "tracks"
-      load_tracks
-    when "playlists"
-      load_playlists
-    when "radio"
-      load_radio
-    when "internet_radio"
-      load_internet_radio
-    end
+    @overview = LibraryOverview.new(Current.user)
   end
 
   private
 
-  def available_tabs
-    %w[playlists artists albums tracks radio internet_radio]
-  end
-
-  def load_artists
-    @query = params[:q]
-    @sort = sort_column(Artist, default: "created_at")
-    @direction = sort_direction
-    scope = Current.user.artists.music.includes(albums: {cover_image_attachment: :blob})
-      .search(@query)
-      .order(@sort => @direction)
-    @pagy, @artists = pagy(:offset, scope, limit: 24)
-  end
-
-  def load_albums
-    @query = params[:q]
-    @sort = sort_column(Album, default: "created_at")
-    @direction = sort_direction
-    scope = Current.user.albums.music.includes(:artist, cover_image_attachment: :blob)
-      .search(@query)
-      .order(@sort => @direction)
-    @pagy, @albums = pagy(:offset, scope, limit: 24)
-  end
-
-  def load_tracks
-    @query = params[:q]
-    @sort = sort_column(Track, default: "created_at")
-    @direction = sort_direction
-    scope = Current.user.tracks.music.includes(:artist, :album).search(@query)
-    scope = scope.by_genre(params[:genre]) if params[:genre].present?
-    scope = scope.by_language(params[:language]) if params[:language].present?
-    scope = scope.by_decade(params[:decade]) if params[:decade].present?
-    scope = scope.order(@sort => @direction)
-    @pagy, @tracks = pagy(:offset, scope, limit: 24)
-    @favorited_track_ids = Current.user.favorited_ids_for("Track")
-
-    user_tracks = Current.user.tracks.music
-    @genres = user_tracks.genre_names
-    @languages = user_tracks.available_languages
-    @decades = user_tracks.available_decades
-  end
-
-  def load_playlists
-    @query = params[:q]
-    @sort = sort_column(Playlist, default: "updated_at")
-    @direction = sort_direction
-    scope = Current.user.playlists.search(@query).order(@sort => @direction)
-    @pagy, @playlists = pagy(:offset, scope, limit: 24)
-    @cover_albums_by_playlist = Playlist.preload_cover_albums(@playlists)
-    @favorite_tracks_count = Current.user.favorite_tracks.count
-  end
-
-  def load_radio
-    @external_streams = Current.user.external_streams.order(created_at: :desc)
-  end
-
-  def load_internet_radio
-    @categories = InternetRadioCategory.with_stations.order(:name)
-    scope = InternetRadioStation.active.includes(:internet_radio_category)
-
-    if params[:category].present?
-      @current_category = InternetRadioCategory.find_by(slug: params[:category])
-      scope = scope.where(internet_radio_category: @current_category) if @current_category
-    end
-
-    if params[:favorites] == "1"
-      favorite_ids = Current.user.favorited_ids_for("InternetRadioStation")
-      scope = scope.where(id: favorite_ids)
-    end
-
-    scope = scope.search(params[:q])
-    scope = scope.by_country(params[:country])
-    scope = scope.by_tag(params[:tag])
-
-    scope = case params[:sort]
-    when "popular" then scope.popular
-    else scope.order(:name)
-    end
-
-    @pagy, @stations = pagy(scope, limit: 24)
-
-    @favorited_station_ids = Current.user.favorited_ids_for("InternetRadioStation")
-
-    @countries = InternetRadioStation.active.where.not(country_code: [nil, ""]).distinct.pluck(:country_code).sort
+  def tab_page
+    route = TAB_PAGES[params[:tab]]
+    route && public_send(route, request.query_parameters.except("tab"))
   end
 end

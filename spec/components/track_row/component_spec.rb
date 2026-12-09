@@ -246,4 +246,51 @@ RSpec.describe TrackRow::Component, type: :component do
       expect(html.at_css("[data-controller~='song-row']")["data-position"]).to eq("7")
     end
   end
+
+  describe "on a phone" do
+    it "keeps the play button in sight, since the title is a link and a tap on it leaves the page" do
+      play = render_component(link_title: true).at_css("button[data-action='song-row#play']")
+
+      expect(play["class"].split.grep(/sr-only|hidden/)).to be_empty
+    end
+  end
+
+  describe "columns" do
+    def row(html) = html.at_css("[data-controller~='song-row']")
+
+    it "spans its list's columns, so each row lines up under the headings" do
+      expect(row(render_component)["class"].split).to include("col-span-full", "grid-cols-subgrid")
+    end
+
+    it "moves the album into a column of its own when asked" do
+      html = render_component(link_subtitle: true, album_column: true)
+
+      expect(html.at_css("[data-track-album] a")["href"]).to eq(album_path(album))
+      expect(html.at_css(".text-sm.text-muted").text).not_to include("Test Album")
+    end
+
+    it "keeps the album in the subtitle otherwise" do
+      html = render_component
+
+      expect(html.at_css("[data-track-album]")).to be_nil
+      expect(html.at_css(".text-sm.text-muted").text).to include("Test Album")
+    end
+
+    it "shows the album's cover beside the title when asked" do
+      album.cover_image.attach(io: StringIO.new("fake image"), filename: "cover.png", content_type: "image/png")
+
+      expect(render_component(show_art: true).at_css("[data-track-art] img")).to be_present
+    end
+
+    it "draws a placeholder for an album without a cover" do
+      art = render_component(show_art: true).at_css("[data-track-art]")
+
+      expect(art).to be_present
+      expect(art.at_css("img")).to be_nil
+    end
+
+    it "shows no cover unless asked" do
+      expect(render_component.at_css("[data-track-art]")).to be_nil
+    end
+  end
 end
