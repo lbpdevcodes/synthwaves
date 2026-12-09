@@ -125,7 +125,7 @@ The scheme is synthwave at night, calmed (cards SYN-109 and SYN-111): night grou
 | `danger` / `danger-hover` / `danger-soft` / `danger-line` | errors and destructive actions: text or fill / a danger fill's hover / an error's ground / an error's border |
 | `media` | the video stage and scrims over art |
 | `scrim` | the veil under a modal (at 40%) |
-| `decor-1` … `decor-5` | decoration fills only. `decor-1` (flamingo) and `decor-2` (coral) alternate on the landing's feature tiles (`static/landing/_feature`, `tile: :coral`); the others are spare. Coral is a fill only: as text it reads as `danger` |
+| `decor-1` … `decor-5` | decoration fills only. `decor-1` (flamingo) and `decor-2` (coral) are the landing's icon tiles, one color per section, alternating: Features flamingo, Apple apps coral, Self-hosting flamingo (`static/landing/_feature`, `tile: :coral`); the others are spare. Coral is a fill only: as text it reads as `danger` |
 | `headline` | a display line's accent text: the eyebrow line above each landing section heading (`static/landing/_heading`) |
 | `on-<fill>` | the label on that fill, for each of `primary`, `primary-strong`, `interactive`, `success`, `warning`, `danger`, `media` and `decor-N` |
 

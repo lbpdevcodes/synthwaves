@@ -70,8 +70,8 @@
   --color-on-media: #ffffff;
   --color-scrim: #000000;               /* the veil under a modal, at 40% */
 
-  /* Decoration: fills only, never copy. decor-1 and decor-2 alternate on the
-     landing's icon tiles; the others are spare. */
+  /* Decoration: fills only, never copy. decor-1 and decor-2 are the landing's
+     icon tiles, alternating by section; the others are spare. */
   --color-decor-1: var(--palette-flamingo);
   --color-on-decor-1: var(--palette-night);
   --color-decor-2: var(--palette-coral);

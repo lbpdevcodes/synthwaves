@@ -1,6 +1,6 @@
 <%# One feature: an icon on a decoration tile, a title and one sentence.
-    paths: the icon's SVG path data, 24px grid. tile: :coral on every other
-    feature, so the tiles alternate flamingo and coral. %>
+    paths: the icon's SVG path data, 24px grid. tile: :coral for every feature
+    in a coral section: the sections alternate flamingo and coral. %>
 <% tile = (local_assigns[:tile] == :coral) ? "bg-decor-2 text-on-decor-2" : "bg-decor-1 text-on-decor-1" %>
 <div>
   <div data-feature-tile class="w-13 h-13 rounded-2xl <%= tile %> flex items-center justify-center">
