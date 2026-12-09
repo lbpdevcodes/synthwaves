@@ -64,6 +64,24 @@ RSpec.describe "Static::Landing", type: :request do
         expect(card.text.squish).to start_with("synthwaves.fm Stop renting your music.")
       end
 
+      it "opens each section with an eyebrow line in the headline accent" do
+        eyebrows = Nokogiri::HTML(response.body).css("main [data-eyebrow]")
+        expect(eyebrows.map { |eyebrow| eyebrow.text.strip }).to eq(["The math of renting", "Features", "Apple apps", "Own it, for real", "Self-hosting"])
+        expect(eyebrows.map { |eyebrow| eyebrow["class"].split }).to all(include("text-headline"))
+      end
+
+      it "centers every section heading but the receipt's" do
+        headings = Nokogiri::HTML(response.body).css("main h2").reject { |h2| h2.ancestors("#renting").any? }
+        expect(headings.size).to eq(5)
+        expect(headings.map { |h2| h2["class"].split }).to all(include("text-center"))
+      end
+
+      it "sets every feature and pillar title in the display face, in ink" do
+        titles = Nokogiri::HTML(response.body).css("main h3")
+        expect(titles.size).to eq(15)
+        expect(titles.map { |h3| h3["class"].split }).to all(include("font-display", "text-ink"))
+      end
+
       it "puts every feature's icon on the same tile" do
         tiles = Nokogiri::HTML(response.body).css("[data-feature-tile]").map { |tile| tile["class"] }
         expect(tiles.size).to eq(12)

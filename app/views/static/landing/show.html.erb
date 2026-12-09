@@ -39,7 +39,7 @@
   <section id="renting" class="py-24 md:py-32">
     <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 items-center">
       <div>
-        <h2 class="font-display font-bold text-3xl md:text-5xl leading-tight text-ink">Ten years of streaming, itemized.</h2>
+        <%= render "static/landing/heading", eyebrow: "The math of renting", title: "Ten years of streaming, itemized.", align: :start %>
         <p class="mt-6 text-lg text-muted leading-relaxed">
           A premium plan runs about $11 a month. It adds up quietly, and no matter how many years you pay, the library was never yours.
         </p>
@@ -65,8 +65,8 @@
 
   <section id="features" class="py-24 md:py-28">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="font-display font-bold text-3xl md:text-5xl leading-tight text-ink">Everything a collection needs</h2>
-      <p class="mt-4 text-lg text-muted leading-relaxed max-w-2xl">Music, videos, podcasts and radio, served from your own machine, with a web player built in.</p>
+      <%= render "static/landing/heading", eyebrow: "Features", title: "Everything a collection needs" %>
+      <p class="mt-4 mx-auto text-center text-lg text-muted leading-relaxed max-w-2xl">Music, videos, podcasts and radio, served from your own machine, with a web player built in.</p>
       <div class="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12">
         <%= render "static/landing/feature", title: "Music Library",
               body: "Upload your files and it reads their tags, or import playlists from YouTube. Browse by artist, album or track, and download any of it as a ZIP.",
@@ -92,8 +92,8 @@
 
   <section id="apps" class="py-24 md:py-28">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="font-display font-bold text-3xl md:text-5xl leading-tight text-ink">Apps for your Apple devices</h2>
-      <p class="mt-4 text-lg text-muted leading-relaxed max-w-2xl">Native apps for iPhone, iPad, Apple Watch and Mac. Enter your server's address and sign in: they play from your server, not ours.</p>
+      <%= render "static/landing/heading", eyebrow: "Apple apps", title: "Apps for your Apple devices" %>
+      <p class="mt-4 mx-auto text-center text-lg text-muted leading-relaxed max-w-2xl">Native apps for iPhone, iPad, Apple Watch and Mac. Enter your server's address and sign in: they play from your server, not ours.</p>
       <div class="mt-14 grid grid-cols-1 md:grid-cols-2 gap-8">
         <div class="bg-surface border border-line rounded-2xl p-8 flex flex-col">
           <%= render "static/landing/feature", title: "iPhone, iPad and Apple Watch",
@@ -117,7 +117,7 @@
 
   <section class="py-24 md:py-28">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="font-display font-bold text-3xl md:text-5xl leading-tight text-ink">What ownership gets you</h2>
+      <%= render "static/landing/heading", eyebrow: "Own it, for real", title: "What ownership gets you" %>
       <div class="mt-12 divide-y divide-line border-y border-line">
         <%= render "static/landing/pillar", title: "Your files, forever",
               body: "Your collection lives on disk as real audio files. No licensing deal can pull an album from a server you own. Nothing grays out, nothing gets region-locked, nothing disappears overnight." %>
@@ -131,8 +131,8 @@
 
   <section id="self-host" class="py-24 md:py-28">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="font-display font-bold text-3xl md:text-5xl leading-tight text-ink">Runs on your own hardware</h2>
-      <p class="mt-4 text-lg text-muted leading-relaxed max-w-2xl">
+      <%= render "static/landing/heading", eyebrow: "Self-hosting", title: "Runs on your own hardware" %>
+      <p class="mt-4 mx-auto text-center text-lg text-muted leading-relaxed max-w-2xl">
         A home server or a small VPS is enough.
         <a href="<%= source_url %>#deployment" target="_blank" rel="noopener noreferrer" class="text-interactive underline underline-offset-4 hover:opacity-80">The README</a>
         walks you through setup.
@@ -156,7 +156,7 @@
 
   <section class="pt-24 pb-28 md:pt-28 md:pb-36 text-center">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="font-display font-bold text-4xl md:text-6xl leading-tight text-ink">Run your own server.</h2>
+      <h2 class="font-display font-bold text-3xl md:text-4xl leading-tight text-ink text-center">Run your own server.</h2>
       <p class="mt-4 text-lg text-muted">Clone the repo, start the container, add your music, and never pay for access again.</p>
       <div class="mt-10 flex justify-center">
         <%= render "static/landing/call_to_action", source_url: source_url %>
