@@ -83,6 +83,7 @@
 
 /* Backdrops and lifts, read by the utilities in application.css */
 :root {
+  color-scheme: dark; /* the browser's own controls: scrollbars, select popups, checkboxes */
   --brand-chrome: #0a0a1a; /* the browser's own chrome and the PWA splash */
   /* The violet grid with a glow from the top, over the night */
   --backdrop-app:

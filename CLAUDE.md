@@ -151,7 +151,7 @@ The rules:
   - no copy in a fill-only role
   - no retired names (`neon-*`, `data-theme`, `sky-wash`…)
   - `brand-wordmark` nowhere but `Logo::Component`
-- `scheme_consumers_spec` checks the code outside the stylesheets: every custom property a script reads exists, the plain stylesheets' `--color-*` reads exist, and `BrandHelper` agrees with the scheme.
+- `scheme_consumers_spec` checks the code outside the stylesheets: every custom property a script reads exists, the plain stylesheets' `--color-*` reads exist, `BrandHelper` agrees with the scheme, and `scheme.css` declares a `color-scheme` (light or dark) that matches the canvas, so the browser draws its own scrollbars, select popups and checkboxes to suit.
 
 ### Changing the scheme
 
