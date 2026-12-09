@@ -54,7 +54,7 @@ module CollectionLayout
     def has_tab? = tab.present?
     def has_pagination? = pagy.present?
     def has_content_frame? = content_frame.present?
-    def show_controls_row? = filters? || has_sort? || view_toggle?
+    def show_controls_row? = filters? || has_sort? || view_toggle? || actions?
 
     def show_actions_bar?
       !search? && (actions? || view_toggle?)

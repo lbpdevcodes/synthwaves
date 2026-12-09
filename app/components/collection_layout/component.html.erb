@@ -6,10 +6,6 @@
       <%= actions if actions? %>
       <%= render "shared/view_toggle" if view_toggle? %>
     </div>
-  <% elsif actions? %>
-    <div class="flex justify-end mb-4">
-      <%= actions %>
-    </div>
   <% end %>
 
   <% if search? %>
@@ -36,6 +32,7 @@
                 </select>
               <% end %>
               <%= render "shared/view_toggle" if view_toggle? %>
+              <%= actions if actions? %>
             </div>
           <% end %>
         </div>

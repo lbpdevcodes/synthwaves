@@ -143,12 +143,22 @@ RSpec.describe CollectionLayout::Component, type: :component do
   end
 
   describe "actions slot" do
-    it "renders in its own row when search is present" do
-      html = render_component(search: true) do |c|
+    it "renders at the end of the controls row, after sort and the view toggle, when search is present" do
+      html = render_component(search: true, sort_options: sort_options) do |c|
         c.with_actions { '<a class="test-action">New</a>'.html_safe }
         "content"
       end
-      expect(html.at_css(".flex.justify-end.mb-4 .test-action")).to be_present
+      controls = html.at_css("form .flex.flex-wrap.items-center.gap-2")
+      expect(controls.element_children.last["class"]).to eq("test-action")
+      expect(html.css(".test-action").size).to eq(1)
+    end
+
+    it "renders in the controls row even with no sort or view toggle, when search is present" do
+      html = render_component(search: true, view_toggle: false) do |c|
+        c.with_actions { '<a class="test-action">New</a>'.html_safe }
+        "content"
+      end
+      expect(html.at_css("form .flex.flex-wrap.items-center.gap-2 .test-action")).to be_present
     end
 
     it "shares row with view toggle when no search" do
