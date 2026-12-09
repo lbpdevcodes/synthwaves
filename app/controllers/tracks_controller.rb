@@ -3,6 +3,9 @@ class TracksController < ApplicationController
   include ModalForm
   include DestroyRedirect
 
+  # A long list, as Apple's Songs is, that Play and Shuffle queue whole.
+  TRACKS_PER_PAGE = 50
+
   allow_unauthenticated_access only: [:lyrics]
   before_action :set_track, only: [:show, :edit, :update, :destroy, :stream, :download, :enrich]
   before_action :set_track_public, only: [:lyrics]
@@ -16,7 +19,7 @@ class TracksController < ApplicationController
     scope = scope.by_language(params[:language]) if params[:language].present?
     scope = scope.by_decade(params[:decade]) if params[:decade].present?
     scope = scope.order(@sort => @direction)
-    @pagy, @tracks = pagy(:offset, scope)
+    @pagy, @tracks = pagy(:offset, scope, limit: TRACKS_PER_PAGE)
     @favorited_track_ids = Current.user.favorited_ids_for("Track")
 
     user_tracks = Current.user.tracks.music

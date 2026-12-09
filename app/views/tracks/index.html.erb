@@ -1,8 +1,11 @@
-<div class="w-full">
-  <%= render PageHeader::Component.new(title: "Songs") do |header| %>
+<div class="w-full" data-controller="play-all">
+  <%= render PageHeader::Component.new(title: "Songs", subtitle: pluralize(number_with_delimiter(@pagy.count), "song")) do |header| %>
     <% header.with_actions do %>
       <%= render Button::Component.new(label: "Upload", behavior: :navigation, link_url: new_track_path, style: :secondary, size: :small) %>
     <% end %>
+  <% end %>
+  <% if @tracks.any? %>
+    <div class="mb-6"><%= render PlayButtons::Component.new(title: "Songs") %></div>
   <% end %>
   <%= render CollectionLayout::Component.new(
     collection: @tracks,

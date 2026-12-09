@@ -30,6 +30,17 @@ RSpec.describe Lyrics::Component, type: :component do
     expect(content["class"]).to include("max-h-96")
   end
 
+  it "sets the lyrics small and centered by default" do
+    content = render_inline(described_class.new).at_css("[data-lyrics-target='content']")
+    expect(content["class"].split).to include("text-sm", "text-center")
+  end
+
+  it "sets the lyrics in the type it is given" do
+    content = render_inline(described_class.new(text_class: "text-2xl text-left")).at_css("[data-lyrics-target='content']")
+    expect(content["class"].split).to include("text-2xl", "text-left")
+    expect(content["class"].split).not_to include("text-sm", "text-center")
+  end
+
   it "does not include track ID data attribute when no track_id" do
     html = render_inline(described_class.new)
     expect(html.at_css("[data-lyrics-track-id-value]")).to be_nil

@@ -20,6 +20,17 @@ module TracksHelper
     DurationFormatter.words(seconds)
   end
 
+  # The song page's details, as label and value, leaving out what the file doesn't say.
+  def track_details(track)
+    {
+      "Track" => track.track_number,
+      "Disc" => track.disc_number,
+      "Duration" => (format_duration(track.duration) if track.duration),
+      "Bitrate" => ("#{track.bitrate} kbps" if track.bitrate),
+      "Format" => track.file_format&.upcase
+    }.compact
+  end
+
   # The song-row values the player reads (track_builder.js): what to play, and what the player bar and the
   # lock screen show. A track row, a Top Songs tile and the song page's Play all carry them.
   def song_row_data(track)
