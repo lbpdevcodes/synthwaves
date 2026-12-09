@@ -104,28 +104,28 @@ Four authentication layers:
 
 The app wears one color scheme, with no themes to switch. **Every color, backdrop, shadow and font value lives in `app/assets/tailwind/scheme.css`**, and nothing else in `app/` names a color. Templates name roles (`bg-surface text-ink`), so a new scheme is an edit to that one file.
 
-The scheme is synthwave at night (card SYN-109): night grounds under a violet grid, off-white and lavender-gray copy, and Orbitron for display type. Each accent has one job: hot pink acts, electric cyan links (and fills the landing's icon tiles), and violet only tints (the grid, the glow, the visualizer), since violet text reads 3.2:1 on midnight.
+The scheme is synthwave at night, calmed (cards SYN-109 and SYN-111): night grounds under a violet grid, off-white and lavender-gray copy, Barlow Condensed for display type and Figtree for text. Each accent has one job: periwinkle acts (buttons, play), and a lighter periwinkle links; pink marks where you are (bubblegum) and fills the landing's icon tiles (flamingo and coral, alternating); violet only tints (the grid, the glow), since violet text reads 3.2:1 on midnight. The sunset gradient belongs to the hero wordmark and the visualizer.
 
 `scheme.css` has three tiers:
 
 - **Palette** (`--palette-*` in `:root`): the scheme's own colors, named for how they look. These aren't `--color-*` tokens, so no utility like `bg-sky` exists. Only roles reach a template.
 - **Roles** (`@theme static`): named for their job. `--color-*: initial` drops Tailwind's own palette (gray, red, white, black…), so the roles are the only color utilities. `static` emits every token, so scripts can read one no utility uses.
-- **Backdrops and lifts** (`:root`): `--backdrop-app`, `--backdrop-hero`, `--hero-interactive`, `--art-lift`, `--receipt-lift`, `--brand-gradient`, `--brand-glow`, `--hero-fade`, `--brand-chrome`. The `app-backdrop`, `hero-backdrop`, `hero-fade`, `art-lift`, `receipt-lift` and `brand-wordmark` utilities in `application.css` read them. Both layouts put `app-backdrop` on the body. `application.css` holds structure only.
+- **Backdrops and lifts** (`:root`): `--backdrop-app`, `--backdrop-hero`, `--hero-interactive`, `--art-lift`, `--receipt-lift`, `--brand-gradient`, `--brand-glow`, `--hero-fade`, `--panel`, `--chart-fill`, `--chart-fill-x`, `--brand-chrome`. The `app-backdrop`, `hero-backdrop`, `hero-fade`, `panel-backdrop`, `chart-fill`, `chart-fill-x`, `art-lift`, `receipt-lift` and `brand-wordmark` utilities in `application.css` read them. `visualizer_controller.js` reads `--visualizer-base`, `--visualizer-mid` and `--visualizer-top`. Both layouts put `app-backdrop` on the body. `application.css` holds structure only.
 
 | Role | Job |
 | --- | --- |
 | `ink` / `muted` / `faint` | headings and body copy / secondary copy / placeholders and disabled text |
-| `surface` / `canvas` | navbar, cards, player, inputs, modals / landing sections, the solid color under the app's backdrop |
+| `surface` / `canvas` | navbar, cards, player, inputs (modals and the landing's app cards wear `panel-backdrop` instead) / landing sections, the solid color under the app's backdrop |
 | `raised` / `raised-strong` | wells, secondary buttons, chips, row hover / hover on raised |
 | `line` / `line-strong` | borders and dividers / input and control outlines |
 | `primary` / `primary-hover` | the main action as a fill: primary buttons, play buttons, the now-playing tint |
-| `primary-strong` | where you are, as a mark or text: the selected tab, checkbox and range fills, the favorite star, stat figures, chart bars |
+| `primary-strong` | where you are, as a mark or text: the selected tab, checkbox and range fills, the favorite star, stat figures |
 | `interactive` | what you can act on: links, hover, focus rings, progress |
 | `success` / `warning` | success and warning messages only |
 | `danger` / `danger-hover` / `danger-soft` / `danger-line` | errors and destructive actions: text or fill / a danger fill's hover / an error's ground / an error's border |
 | `media` | the video stage and scrims over art |
 | `scrim` | the veil under a modal (at 40%) |
-| `decor-1` … `decor-5` | decoration fills only. `decor-3` is the one tile every landing feature icon sits on, `decor-2` the visualizer's middle color; the others are spare |
+| `decor-1` … `decor-5` | decoration fills only. `decor-1` (flamingo) and `decor-2` (coral) alternate on the landing's feature tiles (`static/landing/_feature`, `tile: :coral`); the others are spare. Coral is a fill only: as text it reads as `danger` |
 | `headline` | a display line's accent text: the eyebrow line above each landing section heading (`static/landing/_heading`) |
 | `on-<fill>` | the label on that fill, for each of `primary`, `primary-strong`, `interactive`, `success`, `warning`, `danger`, `media` and `decor-N` |
 
@@ -137,13 +137,14 @@ The rules:
 - **Under `hero-backdrop`** (fullscreen now playing and the screensaver), `--color-interactive` is the scheme's `--hero-interactive`, for a hero where the usual interactive color reads under 3:1. Copy on the hero is `ink`, or sits on a `surface` card, as fullscreen now playing's does.
 - **The landing hero is the skyline image** (`hero2.webp`, full-bleed), not `hero-backdrop`. Only the wordmark (the page's h1), one line and the two buttons sit on it, at its foot, where `hero-fade` turns the picture into night, so the sun and the city stay clear (card SYN-110). The pitch is the first band under the hero.
 - **The brand gradient and glow have one home:** the hero's wordmark (`Logo::Component` at size `:lg`, through the `brand-wordmark` utility). Every other wordmark is `ink`.
-- **Landing sections open as the original page did:** an eyebrow in `headline` over a centered Orbitron heading, through `static/landing/_heading`. Feature and pillar titles are Orbitron, in `ink`.
+- **Landing sections open as the original page did:** an eyebrow in `headline` over a centered heading in the display face's capitals, through `static/landing/_heading`. Feature and pillar titles are the display face, in `ink`.
+- **Chart bars wear the chart gradient,** peach to pink: `chart-fill` for bars that grow upward, `chart-fill-x` for bars that grow sideways (`BarChart::Component`).
 - **Alpha tints** stay Tailwind opacity modifiers on roles (`bg-success/10`, `border-interactive/40`).
 - **`BrandHelper`** repeats two things the page head can't read from CSS: the font stylesheet (`FONT_URL`, for `--font-display` and `--font-body`) and `META_COLOR`, the scheme's `--brand-chrome`. The layouts and the PWA manifest read them.
 
 `spec/design_system/` holds the scheme to these rules:
 
-- `contrast_spec` measures every role pair from `scheme.css`: copy 4.5:1 on surface, canvas and raised (ink and muted on raised-strong too), outlines, focus and faint icons 3:1, every on-label on its fill, ink and `--hero-interactive` on every hero stop. A failure names the pair and its ratio. `color_spec` pins the WCAG and oklch arithmetic.
+- `contrast_spec` measures every role pair from `scheme.css`: copy 4.5:1 on surface, canvas and raised (ink and muted on raised-strong too), outlines, focus and faint icons 3:1, every on-label on its fill, ink and `--hero-interactive` on every hero stop, ink and muted on every `--panel` stop. A failure names the pair and its ratio. `color_spec` pins the WCAG and oklch arithmetic.
 - `palette_spec` checks `app/`, the scaffold templates in `lib/templates` and `public/*.html` (not the admin engine's views, which load madmin's own stylesheet) for:
   - no Tailwind color, white or black
   - no color value (hex, `rgb()`, `oklch()`…) outside `scheme.css` and `brand_helper.rb`
