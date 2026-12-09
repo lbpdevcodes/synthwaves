@@ -84,14 +84,22 @@ RSpec.describe Player::Component, type: :component do
       expect(info["class"]).to include("cursor-pointer")
     end
 
-    it "marks secondary controls as hidden on touch devices" do
+    # A car's browser can report a mouse, so these follow the shell, not the
+    # pointer: the phone shell (touch, or narrower than 1024px) leaves them out.
+    it "shows crossfade, the sleep timer and the visualizer in the desktop shell only" do
       html = rendered
-      sleep_timer = html.at_css("[data-controller='sleep-timer']")
-      visualizer = html.at_css("button[data-action='player#toggleVisualizer']")
-      crossfade = html.at_css("button[data-player-target='crossfadeButton']").parent
-      expect(sleep_timer["class"]).to include("coarse-hide")
-      expect(visualizer["class"]).to include("coarse-hide")
-      expect(crossfade["class"]).to include("coarse-hide")
+      secondary = [
+        html.at_css("[data-controller='sleep-timer']"),
+        html.at_css("button[data-action='player#toggleVisualizer']"),
+        html.at_css("button[data-player-target='crossfadeButton']").parent
+      ]
+
+      secondary.each do |control|
+        classes = control["class"].split
+        expect(classes).to include("hidden")
+        expect(classes.grep(/\Adesktop:(block|inline-flex)\z/)).to be_present
+        expect(classes.grep(/\A(sm|md|lg):(block|inline-flex)\z/)).to be_empty
+      end
     end
 
     it "lays the bar out as the track, the controls and the rest" do

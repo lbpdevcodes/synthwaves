@@ -124,13 +124,19 @@
 <!-- Persistent player bar: Spotify's arrangement. On a phone it is a mini
      player (art, title, controls, queue) with a thin progress line along its
      top; from md up, three columns: the track, the controls over a progress
-     bar, and the rest. Its height is --player-h (.player-row). -->
+     bar, and the rest. Its height is --player-h (.player-row).
+     The controls and the right column never shrink below what they hold
+     (1.6fr and 1fr keep their automatic minimum), so on a narrow screen the
+     title gives way, never a button: Cast and a podcast's speed control can
+     appear at any width. Crossfade, sleep timer and visualizer show only in
+     the desktop shell (desktop:), which leaves the controls room in a car's
+     browser that reports no touch pointer, at about 800px (card SYN-119). -->
 <div id="player-bar" class="fixed bottom-0 left-0 right-0 bg-surface border-t border-line z-50"
    data-turbo-permanent
    data-controller="player queue"
    data-player-play-history-url-value="<%= helpers.play_histories_path %>">
   <%# <audio> element is created by player_controller.js on <html> so Turbo never detaches it %>
-  <div class="player-row px-3 md:px-4 grid grid-cols-[minmax(0,1fr)_auto_auto] md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1fr)] items-center gap-2 md:gap-6">
+  <div class="player-row px-3 md:px-4 grid grid-cols-[minmax(0,1fr)_auto_auto] md:grid-cols-[minmax(0,1fr)_1.6fr_1fr] items-center gap-2 md:gap-6">
     <!-- Track info (tap to open fullscreen now playing) -->
     <div class="flex items-center gap-3 min-w-0 cursor-pointer" data-action="click->player#toggleFullscreen" title="Now Playing">
       <div class="w-10 h-10 md:w-14 md:h-14 rounded bg-raised flex-shrink-0 flex items-center justify-center overflow-hidden" data-player-target="artwork">
@@ -150,7 +156,7 @@
     </div>
     <!-- Center: shuffle, prev, play/pause, next, repeat, over the progress bar -->
     <div class="flex flex-col items-center md:gap-1.5">
-      <div class="flex items-center gap-1 md:gap-4">
+      <div class="flex items-center gap-1 md:gap-4 md:coarse:gap-0">
         <!-- Shuffle -->
         <button data-action="player#toggleShuffle" class="hidden md:inline-flex p-1" title="Shuffle">
           <svg data-player-target="shuffleIcon" class="w-4 h-4 text-muted hover:text-interactive" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -196,7 +202,8 @@
       </div>
     </div>
     <!-- Right: podcast speed, volume, AirPlay, Cast, crossfade, EQ, fullscreen, sleep timer, visualizer, queue -->
-    <div class="flex items-center gap-1 md:gap-3 justify-end">
+    <%# On touch the 44px buttons space themselves, so the gaps go %>
+    <div class="flex items-center gap-1 md:gap-3 md:coarse:gap-0 justify-end">
       <!-- Podcast speed selector (hidden by default, shown for podcasts) -->
       <div data-player-target="speedControl" class="hidden relative group">
         <button class="text-xs text-interactive font-mono px-1.5 py-0.5 rounded bg-raised hover:bg-raised-strong" data-player-target="speedDisplay">1x</button>
@@ -227,7 +234,7 @@
         </button>
       </div>
       <!-- Crossfade control -->
-      <div class="hidden md:block relative coarse-hide">
+      <div class="hidden desktop:block relative">
         <button data-action="player#toggleCrossfadeMenu" data-player-target="crossfadeButton" class="text-muted hover:text-interactive p-1" title="Crossfade">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
@@ -284,7 +291,7 @@
         </svg>
       </button>
       <!-- Sleep timer -->
-      <div class="hidden md:block md:relative coarse-hide" data-controller="sleep-timer">
+      <div class="hidden desktop:block relative" data-controller="sleep-timer">
         <button data-action="sleep-timer#toggleMenu" class="text-muted hover:text-interactive p-1 relative" title="Sleep Timer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
@@ -302,7 +309,7 @@
         </div>
       </div>
       <!-- Visualizer toggle -->
-      <button data-action="player#toggleVisualizer" class="hidden md:inline-flex text-muted hover:text-interactive p-1 coarse-hide" title="Visualizer">
+      <button data-action="player#toggleVisualizer" class="hidden desktop:inline-flex text-muted hover:text-interactive p-1" title="Visualizer">
         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
           <rect x="1" y="8" width="3" height="8" rx="0.5"/>
           <rect x="6" y="4" width="3" height="16" rx="0.5"/>
