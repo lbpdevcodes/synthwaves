@@ -15,11 +15,13 @@
           <% end %>
 
           <%# Tracks under this album %>
-          <div class="border-t border-line">
-            <% play_histories.each do |ph| %>
-              <%= render TrackRow::Component.new(track: ph.track, link_title: true, show_duration: false) do |c| %>
-                <% c.with_trailing do %>
-                  <span class="text-sm text-muted"><%= time_ago_in_words(ph.played_at) %> ago</span>
+          <div class="border-t border-line p-1">
+            <%= render TrackList::Component.new(headings: false) do %>
+              <% play_histories.each do |ph| %>
+                <%= render TrackRow::Component.new(track: ph.track, link_title: true, show_duration: false) do |c| %>
+                  <% c.with_trailing do %>
+                    <span class="text-sm text-muted"><%= time_ago_in_words(ph.played_at) %> ago</span>
+                  <% end %>
                 <% end %>
               <% end %>
             <% end %>

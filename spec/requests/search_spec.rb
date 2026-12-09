@@ -24,6 +24,18 @@ RSpec.describe "Search", type: :request do
       expect(Nokogiri::HTML(response.body).at_css("a[href='#{download_track_path(track)}']")).to be_present
     end
 
+    it "costs the same queries for one matching song as for several, covers included" do
+      cover = -> { {io: StringIO.new("fake image"), filename: "cover.png", content_type: "image/png"} }
+      create(:track, title: "Anthem 1", user: user).album.cover_image.attach(cover.call)
+      get search_path, params: {q: "Anthem"}
+      one = queries_during { get search_path, params: {q: "Anthem"} }
+
+      (2..4).each { |n| create(:track, title: "Anthem #{n}", user: user).album.cover_image.attach(cover.call) }
+      several = queries_during { get search_path, params: {q: "Anthem"} }
+
+      expect(several).to eq(one)
+    end
+
     it "filters by genre" do
       artist = create(:artist, name: "DJ Pulse", user: user)
       create(:album, title: "Electric Nights", artist: artist, genre: "Electronic")

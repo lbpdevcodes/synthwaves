@@ -11,6 +11,32 @@ RSpec.describe "Tracks", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
+    it "calls the list Songs, as the sidebar does" do
+      get tracks_path
+      expect(page_content.at_css("h1").text.strip).to eq("Songs")
+    end
+
+    it "lists songs with their covers, in title and album columns" do
+      create(:track, user: user)
+
+      get tracks_path
+
+      expect(page_content.at_css("[data-track-list-rows] [data-track-art]")).to be_present
+      expect(page_content.at_css("[data-track-list-rows] [data-track-album]")).to be_present
+    end
+
+    it "costs the same queries for one song as for several, covers included" do
+      cover = -> { {io: StringIO.new("fake image"), filename: "cover.png", content_type: "image/png"} }
+      create(:track, user: user).album.cover_image.attach(cover.call)
+      get tracks_path
+      one = queries_during { get tracks_path }
+
+      3.times { create(:track, user: user).album.cover_image.attach(cover.call) }
+      several = queries_during { get tracks_path }
+
+      expect(several).to eq(one)
+    end
+
     it "offers a download for tracks with audio" do
       track = create(:track, user: user)
       get tracks_path

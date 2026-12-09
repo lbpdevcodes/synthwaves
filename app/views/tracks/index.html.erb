@@ -1,8 +1,9 @@
 <div class="w-full">
-  <div class="flex items-center justify-between mb-6">
-    <h1 class="text-3xl font-bold font-display">Tracks</h1>
-    <%= render Button::Component.new(label: "Upload", behavior: :navigation, link_url: new_track_path) %>
-  </div>
+  <%= render PageHeader::Component.new(title: "Songs") do |header| %>
+    <% header.with_actions do %>
+      <%= render Button::Component.new(label: "Upload", behavior: :navigation, link_url: new_track_path, style: :secondary, size: :small) %>
+    <% end %>
+  <% end %>
   <%= render CollectionLayout::Component.new(
     collection: @tracks,
     page_key: "tracks",
@@ -15,7 +16,7 @@
     sort: @sort,
     direction: @direction,
     view_toggle: false,
-    container_classes: "bg-surface rounded-lg border border-line",
+    container_classes: "",
     content_frame: "tracks-list",
     empty_label: "tracks"
   ) do |c| %>
@@ -58,10 +59,12 @@
         </div>
       <% end %>
     <% end %>
-    <% @tracks.each do |track| %>
-      <%= render TrackRow::Component.new(track: track, link_title: true, link_subtitle: true) do |c| %>
-        <% c.with_trailing do %>
-          <%= render TrackActions::Component.new(track: track, favorited: @favorited_track_ids.include?(track.id)) %>
+    <%= render TrackList::Component.new(album_column: true) do %>
+      <% @tracks.each do |track| %>
+        <%= render TrackRow::Component.new(track: track, link_title: true, link_subtitle: true, album_column: true, show_art: true) do |c| %>
+          <% c.with_trailing do %>
+            <%= render TrackActions::Component.new(track: track, favorited: @favorited_track_ids.include?(track.id)) %>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>

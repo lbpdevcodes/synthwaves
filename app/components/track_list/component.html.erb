@@ -1,0 +1,15 @@
+<%= tag.div(class: "grid #{columns} gap-x-2 sm:gap-x-3 md:gap-x-4", data: { track_list: true }) do %>
+  <% if headings? %>
+    <div class="col-span-full grid grid-cols-subgrid items-center px-3 pb-2 mb-2 border-b border-line text-xs font-medium uppercase tracking-wider text-muted" data-track-list-headings>
+      <div class="sm:min-w-8 text-center"><span class="max-sm:sr-only">#</span></div>
+      <div>Title</div>
+      <% if album_column? %>
+        <div class="hidden md:block">Album</div>
+      <% end %>
+      <div class="flex justify-end"><span role="img" aria-label="Duration"><%= helpers.icon(:clock, css: "w-4 h-4") %></span></div>
+    </div>
+  <% end %>
+  <%= tag.div(class: "col-span-full grid grid-cols-subgrid", data: { track_list_rows: true, **rows_data }) do %>
+    <%= content %>
+  <% end %>
+<% end %>

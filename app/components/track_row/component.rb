@@ -9,8 +9,11 @@ module TrackRow
     renders_one :leading
     renders_one :trailing
 
+    # album_column: puts the album in a column of its own, for a TrackList
+    # given album_column: too. show_art: shows the album's cover by the title.
     def initialize(track:, number: nil, link_title: false, link_subtitle: false,
-      show_album: true, hide_artist_if: nil, show_duration: true, row_data: {})
+      show_album: true, hide_artist_if: nil, show_duration: true, row_data: {},
+      album_column: false, show_art: false)
       @track = track
       @number = number
       @link_title = link_title
@@ -19,6 +22,8 @@ module TrackRow
       @hide_artist_if = hide_artist_if
       @show_duration = show_duration
       @row_data = row_data
+      @album_column = album_column
+      @show_art = show_art
     end
 
     private
@@ -35,19 +40,34 @@ module TrackRow
       track.artist != hide_artist_if
     end
 
+    def album_column? = @album_column
+    def show_art? = @show_art
+
+    def album_in_subtitle? = show_album? && !album_column?
+
     def show_subtitle?
-      show_artist? || show_album?
+      show_artist? || album_in_subtitle?
     end
 
     def subtitle_parts
       parts = []
-      if show_artist?
-        parts << {text: track.artist.name, url: link_subtitle? ? helpers.artist_path(track.artist) : nil}
-      end
-      if show_album?
-        parts << {text: track.album.title, url: link_subtitle? ? helpers.album_path(track.album) : nil}
-      end
+      parts << artist_part if show_artist?
+      parts << album_part if album_in_subtitle?
       parts
+    end
+
+    def artist_part
+      {text: track.artist.name, url: (helpers.artist_path(track.artist) if link_subtitle?)}
+    end
+
+    def album_part
+      {text: track.album.title, url: (helpers.album_path(track.album) if link_subtitle?)}
+    end
+
+    def render_part(part)
+      return part[:text] unless part[:url]
+
+      render(Button::Component.new(label: part[:text], behavior: :navigation, link_url: part[:url], style: :inline_link, turbo_frame: "_top"))
     end
   end
 end

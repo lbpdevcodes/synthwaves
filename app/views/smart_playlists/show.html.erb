@@ -15,25 +15,20 @@
     <% end %>
   </div>
 
-  <div class="bg-surface rounded-lg border border-line divide-y divide-line">
-    <% @tracks.each_with_index do |track, i| %>
-      <%= render TrackRow::Component.new(
-        track: track,
-        number: @pagy.offset + i + 1,
-        link_title: true,
-        link_subtitle: true,
-        show_album: true,
-        show_duration: true
-      ) do |c| %>
-        <% c.with_trailing do %>
-          <%= render TrackActions::Component.new(track: track, favorited: @favorited_track_ids.include?(track.id)) %>
+  <% if @tracks.empty? %>
+    <div class="px-4 py-8 text-center text-muted text-sm">No tracks match this playlist yet</div>
+  <% else %>
+    <%= render TrackList::Component.new(album_column: true) do %>
+      <% @tracks.each_with_index do |track, i| %>
+        <%= render TrackRow::Component.new(track: track, number: @pagy.offset + i + 1, link_title: true, link_subtitle: true,
+              album_column: true, show_art: true) do |c| %>
+          <% c.with_trailing do %>
+            <%= render TrackActions::Component.new(track: track, favorited: @favorited_track_ids.include?(track.id)) %>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>
-    <% if @tracks.empty? %>
-      <div class="px-4 py-8 text-center text-muted text-sm">No tracks match this playlist yet</div>
-    <% end %>
-  </div>
+  <% end %>
   <% if @pagy.pages > 1 %>
     <div class="mt-6 flex justify-center">
       <%== @pagy.series_nav %>

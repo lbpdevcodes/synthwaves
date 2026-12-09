@@ -46,9 +46,9 @@
     </form>
     <% if @playlist_tracks.any? %>
       <% reorderable = @query.blank? %>
-      <div class="bg-surface rounded-lg border border-line" <%= tag.attributes(data: {controller: ("sortable" if reorderable)}) %>>
+      <%= render TrackList::Component.new(album_column: true, rows_data: {controller: ("sortable" if reorderable)}) do %>
         <% @playlist_tracks.each do |pt| %>
-          <%= render TrackRow::Component.new(track: pt.track, number: pt.position, link_title: true, link_subtitle: true,
+          <%= render TrackRow::Component.new(track: pt.track, number: pt.position, link_title: true, link_subtitle: true, album_column: true, show_art: true,
                 row_data: reorderable ? {sortable_url: playlist_track_path(@playlist, pt), position: pt.position} : {}) do |c| %>
             <% if reorderable %>
               <% c.with_leading do %>
@@ -56,17 +56,16 @@
               <% end %>
             <% end %>
             <% c.with_trailing do %>
-              <%= render TrackActions::Component.new(track: pt.track, favorited: @favorited_track_ids.include?(pt.track.id)) %>
-              <%= button_to playlist_track_path(@playlist, pt),
-                    method: :delete,
-                    class: "text-muted hover:text-danger coarse:p-2.5",
-                    title: "Remove from playlist" do %>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              <%= render TrackActions::Component.new(track: pt.track, favorited: @favorited_track_ids.include?(pt.track.id)) do |actions| %>
+                <% actions.with_menu_item do %>
+                  <%= button_to "Remove from this playlist", playlist_track_path(@playlist, pt), method: :delete,
+                        class: "block w-full text-left px-4 py-2 text-sm text-danger hover:bg-raised" %>
+                <% end %>
               <% end %>
             <% end %>
           <% end %>
         <% end %>
-      </div>
+      <% end %>
       <% if @pagy.pages > 1 %>
         <div class="mt-6 flex justify-center">
           <%== @pagy.series_nav %>

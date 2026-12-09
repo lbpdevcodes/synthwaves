@@ -512,6 +512,16 @@ RSpec.describe "Playlist reordering controls", type: :request do
     expect(directions).to contain_exactly("up", "down")
   end
 
+  it "offers to remove each track from its row's More menu" do
+    get playlist_path(playlist)
+
+    first = playlist.playlist_tracks.first
+    row = page_content.at_css("[data-sortable-url='#{playlist_track_path(playlist, first)}']")
+    menu = row.css("[data-controller~='dropdown']").find { |d| d.at_css("button[aria-label^='More options']") }
+    remove = menu.at_css("form[action='#{playlist_track_path(playlist, first)}']:has(input[name='_method'][value='delete']) button")
+    expect(remove.text.strip).to eq("Remove from this playlist")
+  end
+
   it "offers no reordering while the list is filtered by a search" do
     get playlist_path(playlist, q: tracks.first.title)
 

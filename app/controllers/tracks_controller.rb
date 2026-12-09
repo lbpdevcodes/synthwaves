@@ -11,7 +11,7 @@ class TracksController < ApplicationController
     @query = params[:q]
     @sort = sort_column(Track, default: "created_at")
     @direction = sort_direction
-    scope = Current.user.tracks.music.includes(:artist, :album).search(@query)
+    scope = Current.user.tracks.music.includes(TrackRow::Component::PRELOAD).search(@query)
     scope = scope.by_genre(params[:genre]) if params[:genre].present?
     scope = scope.by_language(params[:language]) if params[:language].present?
     scope = scope.by_decade(params[:decade]) if params[:decade].present?

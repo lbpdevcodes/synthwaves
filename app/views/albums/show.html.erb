@@ -75,7 +75,7 @@
       </select>
     </form>
 
-    <div class="bg-surface rounded-lg border border-line">
+    <%= render TrackList::Component.new do %>
       <% @tracks.each do |track| %>
         <%= render TrackRow::Component.new(track: track, number: (@sort == "disc_number" ? track.track_number : nil), link_title: true, link_subtitle: true, show_album: false, hide_artist_if: @album.artist) do |c| %>
           <% c.with_trailing do %>
@@ -83,7 +83,7 @@
           <% end %>
         <% end %>
       <% end %>
-    </div>
+    <% end %>
             <% if @pagy.pages > 1 %>
               <div class="mt-6 flex justify-center">
                 <%== @pagy.series_nav %>
