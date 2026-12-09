@@ -17,7 +17,7 @@ module Logo
       case size
       when :sm then "text-sm"
       when :md then "text-lg"
-      when :lg then "text-3xl min-[400px]:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold"
+      when :lg then "text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold"
       end
     end
 

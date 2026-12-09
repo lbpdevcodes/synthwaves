@@ -92,6 +92,12 @@ RSpec.describe "Static::Landing", type: :request do
         expect(headings.map { |h2| h2["class"].split }).to all(include("text-center"))
       end
 
+      it "sets every section heading in the display face's capitals" do
+        headings = Nokogiri::HTML(response.body).css("main h2")
+        expect(headings.size).to eq(6)
+        expect(headings.map { |h2| h2["class"].split }).to all(include("font-display", "uppercase"))
+      end
+
       it "raises the two app cards on the panel" do
         cards = Nokogiri::HTML(response.body).css("#apps .panel-backdrop")
         expect(cards.size).to eq(2)
