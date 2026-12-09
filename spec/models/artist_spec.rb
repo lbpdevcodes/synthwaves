@@ -120,4 +120,32 @@ RSpec.describe Artist, type: :model do
       expect(artist.top_tracks.map(&:title)).to eq(["Mine"])
     end
   end
+
+  describe "#cover" do
+    let(:artist) { create(:artist) }
+
+    def album(added:, cover:)
+      create(:album, *[(:with_cover_image if cover)].compact, artist: artist, user: artist.user, created_at: added)
+    end
+
+    it "is the cover of the most recently added album" do
+      album(added: 2.days.ago, cover: true)
+      newest = album(added: 1.day.ago, cover: true)
+
+      expect(artist.cover.record).to eq(newest)
+    end
+
+    it "passes over a newer album that has no cover" do
+      covered = album(added: 2.days.ago, cover: true)
+      album(added: 1.day.ago, cover: false)
+
+      expect(artist.cover.record).to eq(covered)
+    end
+
+    it "is nil when no album has a cover" do
+      album(added: 1.day.ago, cover: false)
+
+      expect(artist.cover).to be_nil
+    end
+  end
 end

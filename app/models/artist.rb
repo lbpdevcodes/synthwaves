@@ -45,5 +45,12 @@ class Artist < ApplicationRecord
       .limit(TOP_TRACKS)
   end
 
+  # The artist's picture: the cover of their most recently added album that
+  # has one. Read from the albums in memory, so a list that preloads
+  # albums: {cover_image_attachment: :blob} pays nothing per artist.
+  def cover
+    albums.select { |album| album.cover_image.attached? }.max_by(&:created_at)&.cover_image
+  end
+
   private
 end
