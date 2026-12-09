@@ -1,7 +1,5 @@
 module BottomTabBar
   class Component < ViewComponent::Base
-    Tab = Data.define(:label, :path, :icon)
-
     def initialize(current_path:, user:)
       @current_path = current_path
       @user = user
@@ -9,30 +7,15 @@ module BottomTabBar
 
     def tabs
       @tabs ||= [
-        Tab.new(label: "Library", path: helpers.library_path, icon: :library),
-        Tab.new(label: "Listen", path: helpers.music_path, icon: :listen),
-        Tab.new(label: "Watch", path: helpers.tv_path, icon: :watch),
-        Tab.new(label: "Search", path: helpers.search_path, icon: :search)
-      ].compact
-    end
-
-    def active?(tab)
-      case tab.icon
-      when :library
-        @current_path.start_with?("/library", "/playlists", "/favorites")
-      when :listen
-        @current_path.start_with?("/music", "/artists", "/albums", "/tracks")
-      when :watch
-        @current_path.start_with?("/tv")
-      when :search
-        @current_path.start_with?("/search")
-      else
-        false
-      end
+        Navigation::Item.new(label: "Library", path: helpers.library_path, icon: :library, prefixes: %w[/library /playlists /favorites]),
+        Navigation::Item.new(label: "Listen", path: helpers.music_path, icon: :listen, prefixes: %w[/music /artists /albums /tracks]),
+        Navigation::Item.new(label: "Watch", path: helpers.tv_path, icon: :watch),
+        Navigation::Item.new(label: "Search", path: helpers.search_path, icon: :search)
+      ]
     end
 
     def tab_classes(tab)
-      if active?(tab)
+      if navigation.current?(tab)
         "text-primary-strong"
       else
         "text-muted hover:text-ink"
@@ -41,6 +24,12 @@ module BottomTabBar
 
     def icon_svg(tab)
       helpers.icon(tab.icon)
+    end
+
+    private
+
+    def navigation
+      @navigation ||= Navigation.new(tabs, @current_path)
     end
   end
 end
