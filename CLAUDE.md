@@ -115,7 +115,7 @@ The scheme is synthwave at night, calmed (cards SYN-109 and SYN-111): night grou
 | Role | Job |
 | --- | --- |
 | `ink` / `muted` / `faint` | headings and body copy / secondary copy / placeholders and disabled text |
-| `surface` / `canvas` | navbar, cards, player, inputs (modals and the landing's app cards wear `panel-backdrop` instead) / landing sections, the solid color under the app's backdrop |
+| `surface` / `canvas` | navbar, cards, player, inputs, modals / landing sections, the solid color under the app's backdrop |
 | `raised` / `raised-strong` | wells, secondary buttons, chips, row hover / hover on raised |
 | `line` / `line-strong` | borders and dividers / input and control outlines |
 | `primary` / `primary-hover` | the main action as a fill: primary buttons, play buttons, the now-playing tint |
@@ -132,12 +132,13 @@ The scheme is synthwave at night, calmed (cards SYN-109 and SYN-111): night grou
 The rules:
 
 - **A fill's label is its `on-` role:** `bg-primary text-on-primary`, `bg-danger text-on-danger`. A template never decides whether a fill is light or dark.
-- **Copy is `ink`, `muted` or `faint`.** `primary` and `decor-N` are fills, never text; a mark or text in the primary hue is `primary-strong`.
+- **Copy is `ink`, `muted` or `faint`.** `primary` and `decor-N` are fills, never text: a mark or text that says where you are is `primary-strong`, and a link is `interactive`.
 - **Focus rings are `interactive`.** A ring inset on a primary fill is `on-primary` (the TV filter's selected segment).
 - **Under `hero-backdrop`** (fullscreen now playing and the screensaver), `--color-interactive` is the scheme's `--hero-interactive`, for a hero where the usual interactive color reads under 3:1. Copy on the hero is `ink`, or sits on a `surface` card, as fullscreen now playing's does.
 - **The landing hero is the skyline image** (`hero2.webp`, full-bleed), not `hero-backdrop`. Only the wordmark (the page's h1), one line and the two buttons sit on it, at its foot, where `hero-fade` turns the picture into night, so the sun and the city stay clear (card SYN-110). The pitch is the first band under the hero.
 - **The brand gradient and glow have one home:** the hero's wordmark (`Logo::Component` at size `:lg`, through the `brand-wordmark` utility). Every other wordmark is `ink`.
 - **Landing sections open as the original page did:** an eyebrow in `headline` over a centered heading in the display face's capitals, through `static/landing/_heading`. Feature and pillar titles are the display face, in `ink`.
+- **The panel (`panel-backdrop`) is the landing's two app cards.** It holds ink and muted copy only: links, errors and faint text fall under 4.5:1 near its top, so modals stay on `surface`.
 - **Chart bars wear the chart gradient,** peach to pink: `chart-fill` for bars that grow upward, `chart-fill-x` for bars that grow sideways (`BarChart::Component`).
 - **Alpha tints** stay Tailwind opacity modifiers on roles (`bg-success/10`, `border-interactive/40`).
 - **`BrandHelper`** repeats two things the page head can't read from CSS: the font stylesheet (`FONT_URL`, for `--font-display` and `--font-body`) and `META_COLOR`, the scheme's `--brand-chrome`. The layouts and the PWA manifest read them.

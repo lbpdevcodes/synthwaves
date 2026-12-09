@@ -111,7 +111,8 @@
      not reach 3:1. Name a palette color here, never a --color-* role: the hero
      re-points --color-interactive to this. */
   --hero-interactive: var(--palette-periwinkle-light);
-  /* Raised cards: the landing's app cards and modals */
+  /* The landing's app cards, raised. Ink and muted copy only: links, errors
+     and faint text fall under 4.5:1 near its top, so modals stay on surface. */
   --panel: linear-gradient(180deg, #38365d 0%, #2f2e52 30%, #252644 65%, #1f1f38 100%);
   /* Chart bars: peach at the foot to pink at the tip (-x for bars that grow sideways) */
   --chart-fill: linear-gradient(0deg, #fec497 10%, #e9639b 100%);

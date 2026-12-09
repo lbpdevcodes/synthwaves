@@ -87,9 +87,9 @@ RSpec.describe Modal::Component, type: :component do
     expect(opener.at_css("button").text).to eq("Open Modal")
   end
 
-  it "draws the dialog on the raised panel with ink text" do
+  it "draws the dialog on surface, where every copy role reads, with ink text" do
     html = render_inline(described_class.new) { "Body" }
     dialog = html.at_css("dialog")
-    expect(dialog["class"].split).to include("panel-backdrop", "text-ink", "border-line")
+    expect(dialog["class"].split).to include("bg-surface", "text-ink", "border-line")
   end
 end
