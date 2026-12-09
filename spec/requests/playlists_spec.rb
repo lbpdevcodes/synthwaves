@@ -202,18 +202,24 @@ RSpec.describe "Playlists", type: :request do
       expect(response.body).to include("Copy track list")
     end
 
-    it "keeps Play All as the single primary action" do
-      doc = Nokogiri::HTML(response.body)
-      expect(doc.at_css("[data-action='play-all#playAll']")).to be_present
-      expect(doc.at_css("[data-action='play-all#shuffleAll']")).not_to be_present
+    it_behaves_like "a page with a collection hero", "Playlist" do
+      let(:hero_title) { playlist.name }
+      let(:song_count) { 1 }
     end
 
-    it "offers Shuffle as a secondary button that saves a new order" do
-      button = Nokogiri::HTML(response.body).at_css("form[action='#{shuffle_playlist_path(playlist)}'] button")
+    it "keeps saving a new order, as Shuffle saved order in the More menu" do
+      menu = page_content.at_css("[data-collection-hero] [data-controller~='dropdown']")
+      button = menu.at_css("form[action='#{shuffle_playlist_path(playlist)}'] button")
 
-      expect(button.text.strip).to eq("Shuffle")
-      expect(button["class"].split).to include("bg-raised")
-      expect(button["class"].split).not_to include("bg-primary")
+      expect(menu.at_css("button[aria-label='More options for #{playlist.name}']")).to be_present
+      expect(button.text.strip).to eq("Shuffle saved order")
+    end
+
+    it "shows the playlist's covers as its art" do
+      track.album.cover_image.attach(io: StringIO.new("fake image"), filename: "cover.png", content_type: "image/png")
+      get playlist_path(playlist)
+
+      expect(page_content.at_css("[data-collection-art] img")).to be_present
     end
 
     it "applies touch layout hooks" do
@@ -288,9 +294,7 @@ RSpec.describe "Playlists", type: :request do
 
       get playlist_path(playlist), params: {q: "Neon"}
 
-      doc = page_content
-      header = doc.at_css("h1").parent
-      expect(header.text).to include("3 tracks")
+      expect(page_content.at_css("[data-collection-meta]").text).to include("3 songs")
     end
 
     it "paginates tracks when over 50" do

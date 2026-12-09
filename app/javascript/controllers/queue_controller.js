@@ -76,10 +76,14 @@ export default class extends Controller {
     this.playCurrent()
   }
 
-  playAll({ tracks, startIndex }) {
+  // shuffle: true (a page's Shuffle) turns the player's shuffle on, which
+  // lights its button and orders the queue from the starting track.
+  playAll({ tracks, startIndex, shuffle = false }) {
     this.queue = tracks
     this.currentIndex = startIndex
-    if (this.shuffleEnabled) {
+    if (shuffle && !this.shuffleEnabled) {
+      this.toggleShuffle()
+    } else if (this.shuffleEnabled) {
       this.generateShuffleOrder()
     }
     this.save()
