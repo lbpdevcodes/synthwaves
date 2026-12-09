@@ -16,10 +16,12 @@ RSpec.describe "Error pages", type: :request do
   # The error page as ExceptionsApp draws it, for a status ShowExceptions
   # hands over as the path
   def error_page_for(status)
-    env = Rails.application.env_config.merge(Rack::MockRequest.env_for("/#{status}", "HTTP_ACCEPT" => "text/html"))
+    env = Rails.application.env_config.merge(Rack::MockRequest.env_for("/#{status}", "HTTP_ACCEPT" => "text/html", "HTTP_USER_AGENT" => current_chrome))
     status, headers, body = ExceptionsApp.new.call(env)
     [status, headers, body.each.to_a.join]
   end
+
+  def current_chrome = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
   it "answers a missing page with the scheme's 404 page, without asking for a sign-in" do
     get "/no-such-page"
@@ -52,6 +54,19 @@ RSpec.describe "Error pages", type: :request do
     expect(body).to include("Something went wrong", "bg-surface")
   end
 
+  it "answers an exception in a page with the 500 page" do
+    allow_any_instance_of(Static::LandingController).to receive(:resume_session).and_raise(RuntimeError, "the landing page broke")
+
+    get "/", headers: {"User-Agent" => current_chrome}
+
+    expect(response).to have_http_status(:internal_server_error)
+    expect(response.body).to include("Something went wrong", "bg-surface")
+  end
+
+  it "draws the page without touching the database, so a database outage can't break it" do
+    expect(queries_during { error_page_for(500) }).to eq(0)
+  end
+
   it "draws a 422 in the scheme" do
     status, _headers, body = error_page_for(422)
 
@@ -71,6 +86,12 @@ RSpec.describe "Error pages", type: :request do
 
     expect(response).to have_http_status(:not_acceptable)
     expect(response.body).to include("Your browser is not supported", "bg-surface")
+  end
+
+  it "offers an old browser no way back to a page that would turn it away again" do
+    get "/", headers: {"User-Agent" => "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/100.0.4896.127 Safari/537.36"}
+
+    expect(response.body).not_to include('href="/"')
   end
 
   it "still answers 500 when the error page itself breaks" do
