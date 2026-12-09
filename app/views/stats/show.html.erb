@@ -115,14 +115,18 @@
       <div>
         <h2 class="text-lg font-semibold text-ink mb-3">By Day</h2>
         <div class="bg-surface rounded-lg border border-line p-4">
+          <% days = %w[Sun Mon Tue Wed Thu Fri Sat] %>
           <div class="flex items-end gap-2 h-24">
             <% max_daily = @stats[:daily_distribution].max.to_f %>
-            <% %w[Sun Mon Tue Wed Thu Fri Sat].each_with_index do |day, i| %>
-              <div class="flex-1 flex flex-col items-center gap-1">
-                <div class="w-full chart-fill rounded-t transition-all"
-                     style="height: <%= max_daily > 0 ? (@stats[:daily_distribution][i] / max_daily * 100).round : 0 %>%"></div>
-                <span class="text-[10px] text-muted"><%= day %></span>
-              </div>
+            <% days.each_with_index do |day, i| %>
+              <div class="flex-1 chart-fill rounded-t transition-all"
+                   style="height: <%= max_daily > 0 ? (@stats[:daily_distribution][i] / max_daily * 100).round : 0 %>%"
+                   title="<%= day %> — <%= @stats[:daily_distribution][i] %> plays"></div>
+            <% end %>
+          </div>
+          <div class="flex gap-2 mt-1">
+            <% days.each do |day| %>
+              <span class="flex-1 text-center text-[10px] text-muted"><%= day %></span>
             <% end %>
           </div>
         </div>
