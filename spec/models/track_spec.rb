@@ -81,6 +81,11 @@ RSpec.describe Track, type: :model do
       expect(Track.search("")).to match_array(tracks)
     end
 
+    it "returns all tracks when the query holds only the characters it strips" do
+      tracks = create_list(:track, 3)
+      expect(Track.search('"*()')).to match_array(tracks)
+    end
+
     it "matches by prefix" do
       matching = create(:track, title: "Bohemian Rhapsody")
       create(:track, title: "Stairway to Heaven")
