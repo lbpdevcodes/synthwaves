@@ -115,7 +115,7 @@ The scheme is synthwave at night, calmed (cards SYN-109 and SYN-111): night grou
 | Role | Job |
 | --- | --- |
 | `ink` / `muted` / `faint` | headings and body copy / secondary copy / placeholders and disabled text |
-| `surface` / `canvas` | navbar, cards, player, inputs, modals / landing sections, the solid color under the app's backdrop |
+| `surface` / `canvas` | sidebar, top bar, tab bar, cards, player, inputs, modals / landing sections, the solid color under the app's backdrop |
 | `raised` / `raised-strong` | wells, secondary buttons, chips, row hover / hover on raised |
 | `line` / `line-strong` | borders and dividers / input and control outlines |
 | `primary` / `primary-hover` | the main action as a fill: primary buttons, play buttons, the now-playing tint |
@@ -125,7 +125,7 @@ The scheme is synthwave at night, calmed (cards SYN-109 and SYN-111): night grou
 | `danger` / `danger-hover` / `danger-soft` / `danger-line` | errors and destructive actions: text or fill / a danger fill's hover / an error's ground / an error's border |
 | `media` | the video stage and scrims over art |
 | `scrim` | the veil under a modal (at 40%) |
-| `decor-1` … `decor-5` | decoration fills only. `decor-1` (flamingo) and `decor-2` (coral) are the landing's icon tiles, one color per section, alternating: Features flamingo, Apple apps coral, Self-hosting flamingo (`static/landing/_feature`, `tile: :coral`); the others are spare. Coral is a fill only: as text it reads as `danger` |
+| `decor-1` … `decor-5` | decoration fills only. `decor-1` (flamingo) and `decor-2` (coral) are the landing's icon tiles, one color per section, alternating: Features flamingo, Apple apps coral, Self-hosting flamingo (`static/landing/_feature`, `tile: :coral`). Each smart playlist's art is its icon on one of the five, in that fill's on- label (`SmartPlaylistsHelper::ART_CLASSES`). Coral is a fill only: as text it reads as `danger` |
 | `headline` | a display line's accent text: the eyebrow line above each landing section heading (`static/landing/_heading`) |
 | `on-<fill>` | the label on that fill, for each of `primary`, `primary-strong`, `interactive`, `success`, `warning`, `danger`, `media` and `decor-N` |
 
@@ -176,6 +176,35 @@ The iOS and Mac apps still read `theme` from the API, so `User::API_THEME` answe
 
 ## Key Patterns
 
+### App shell
+
+The signed-in app is laid out like Apple Music (card SYN-115):
+
+- **Sidebar** (`Sidebar::Component`, `aside.app-sidebar`), top to bottom:
+  - the logo and search (`global_search_controller`);
+  - Home and Radio;
+  - Library: Recently Added, Artists, Albums, Songs, Podcasts;
+  - Playlists: Favorites, Smart Playlists, All Playlists, then each of the user's playlists by name, with a + for a new one;
+  - Watch: Videos;
+  - at its foot, Stats and the user menu, which opens upward.
+  The nav keeps its scroll from page to page (`scroll_memory_controller.js`, sessionStorage).
+- **Phones and touch screens** get the phone shell: a top bar with the logo and the user menu (`_navbar`, `phone-top-bar`), a mini player, and the tab bar under it (`BottomTabBar::Component`: Home, Search, Library, Watch). The sidebar shows only at `min-width: 1024px` **and** `pointer: fine`, so a touch screen keeps the phone shell at any width (a car head unit, an iPad).
+- **`Navigation`** picks the current item for the sidebar and the tab bar alike. Each item has path prefixes, and the longest prefix that covers the path wins, at a `/`, `?` or `&` boundary: `/tv?tab=podcasts` is Podcasts, not Videos. The current item carries `aria-current="page"` and `text-primary-strong`.
+- **Layout variables** in `application.css` (`--sidebar-w`, `--player-h`, `--tabbar-h`, `--shell-bottom`) place the sidebar, `.app-main`, `#player-bar`, `.page-pad`, the drawers (`above-player`) and the picture-in-picture video (`pip-dock`). Only CSS reads them: `scheme_consumers_spec` would ask `scheme.css` for any custom property a script reads.
+- **The window stays the scroller.** The sidebar is fixed, with its own overflow, so Turbo's scroll restore and `turbo-refresh-scroll: preserve` keep working.
+- **The native apps get none of it**: no sidebar, top bar, tab bar or player.
+- **Page specs read `<main>`** (`page_content` and `page_html`, `spec/support/page_content_helpers.rb`), so the sidebar's text can't pass or fail them.
+
+The Listen pages:
+
+- **`/music` is the Library** (`LibraryOverview`): the categories, counted where a count means something, and the Recently Added albums (`Album.recently_added`, shared with Home). `/music?tab=X` answers 301 to the page that tab became, filters kept (`MusicController::TAB_PAGES`).
+- **`/internet-radio` is Radio**: the user's own stations (`external_streams`) on a shelf above the station directory.
+- **Index pages** open with `PageHeader::Component`: a back link, the title, a subtitle and the page's actions.
+- **Album, playlist, smart playlist and artist pages** open with `CollectionHero::Component`: big art, an eyebrow, the title, a meta line, then Play, Shuffle, the page's own actions and a More menu. Play and Shuffle act on the page's `play-all` controller, which wraps the hero and the list, so they queue the rows on the page: up to 24 on an album page, 50 on a playlist page.
+- **Shuffle plays.** `play_all#shufflePlay` sends `queue:playAll` with `shuffle: true` from a random row, and the queue turns the player's shuffle on. Saving a new order is **Shuffle saved order**, in the More menu.
+- **The artist page** leads with Top Songs (`Artist#top_tracks`: the ten most-played, then album order), above the albums.
+- **Search** shows artists and albums on shelves, and the songs in a playable `TrackList`.
+
 ### Playback Event Chain (Stimulus)
 
 Three Stimulus controllers coordinate playback via custom DOM events:
@@ -224,9 +253,9 @@ Owners edit their own artists, albums and tracks in a modal over the current pag
 - `ModalForm#respond_created` answers a create from the modal with a custom `<turbo-stream action="visit" location="...">` (registered in `application.js`), landing on the new record.
 - Playlists use the same modal for New Playlist and Rename. Adding or removing a track, and "New playlist…" in a row's add menu, answer through `InPlaceRefresh#respond_in_place`: a Turbo request gets a flash ("Added to X.", "Already in X.", "Removed from X.") plus a refresh, so the user stays on the page. `Playlist#remove_track` closes the gap so positions stay 1..N.
 - Playlist rows reorder by drag (`sortable_controller.js`, SortableJS pinned in `vendor/javascript`) or by Move up / Move down buttons. Both `PATCH /playlists/:id/tracks/:id` — a drag with the `position` it was dropped on (`Playlist#move_track!`), a button with a `direction` (`Playlist#step_track!`, which finds the real neighbour across pages and numbering gaps). Controls hide while the list is filtered. The API and MCP full-order rewrite share `Playlist#reorder!`.
-- **Shuffle** beside Play All saves the playlist in a new random order (`Playlist#shuffle!`, through `reorder!`), so the list itself reads 1..N in shuffled order. It answers in place ("Shuffled X.") and leaves the play queue alone. With two or more tracks the order always changes. The REST API (`POST /api/v1/playlists/:id/shuffle`, meant for the iOS and Mac apps, which send every write through REST) and Subsonic (`shufflePlaylist`, a synthwaves extension) share it. The player bar's shuffle toggle still only shuffles playback.
+- **Shuffle saved order**, in the playlist page's More menu, saves the playlist in a new random order (`Playlist#shuffle!`, through `reorder!`), so the list itself reads 1..N in shuffled order. It answers in place ("Shuffled X.") and leaves the play queue alone. With two or more tracks the order always changes. The REST API (`POST /api/v1/playlists/:id/shuffle`, meant for the iOS and Mac apps, which send every write through REST) and Subsonic (`shufflePlaylist`, a synthwaves extension) share it. The hero's Shuffle and the player bar's shuffle toggle only shuffle playback.
 - **Smart playlists shuffle too**, saved on the server (card SYN-91):
-  - Shuffle on a smart playlist page (`POST /smart-playlists/:id/shuffle`) and Subsonic `shufflePlaylist` on `all`, `podcasts` or `favorites` save a `SmartPlaylistShuffle`: a seed per user and list, since these computed lists have no `playlist_tracks` to renumber.
+  - Shuffle saved order on a smart playlist page (`POST /smart-playlists/:id/shuffle`) and Subsonic `shufflePlaylist` on `all`, `podcasts` or `favorites` save a `SmartPlaylistShuffle`: a seed per user and list, since these computed lists have no `playlist_tracks` to renumber.
   - A track's place is a hash of the seed and its id (`SmartPlaylistShuffle#arrange`). The list still picks its own tracks (Most Played stays the top 50), and a new member lands at a random place.
   - Web Favorites (every favorite) and Subsonic `favorites` (the streamable ones) share the `favorites` shuffle and agree on the order of the tracks they share.
   - A shuffle lasts until the next one, so a shuffled Recently Added no longer reads newest first.
@@ -289,11 +318,19 @@ An uploaded video's subtitles are `VideoSubtitle` rows (`label`, `language`, `ki
 
 ### ViewComponents
 
-`TrackRow::Component` renders a track in list views with configurable options: `link_title`, `link_subtitle`, `show_album`, `hide_artist_if`, `show_duration`, `number`.
+`TrackRow::Component` renders a track in list views with configurable options: `link_title`, `link_subtitle`, `show_album`, `hide_artist_if`, `show_duration`, `number`, `album_column` (the album in a column of its own from md up) and `show_art` (the cover by the title).
+
+Every list of rows sits in a `TrackList::Component` (`album_column:`, `headings:`, `rows_data:`):
+
+- **One grid** holds the headings (#, Title, Album, a clock) and the rows. Each row is a CSS subgrid of it, so every cell lines up under its heading, and a row renders only inside a TrackList.
+- **The rows stay siblings** in one container. A row's play queues its siblings (`song_row#playTracks` reads `parentElement`), and the playlist page's `sortable` controller rides on `rows_data`.
+- **On a phone** the row's play button is visually hidden but stays for screen readers. A tap on the row plays.
+
+`TrackActions::Component` draws favorite and add to playlist, then a More menu: Add to queue (`song-row#addToQueue`), Go to album, Go to artist, Download and Edit. A page adds its own items through `menu_items`: a playlist adds Remove from this playlist.
 
 A list of tracks costs the same queries for 1 row as for 50 (card SYN-92):
 
-- **Preload.** `TrackRow::Component::PRELOAD` names what a row and its `TrackActions` read: artist, album, cover and audio. A list preloads it, as the playlist and smart playlist pages do.
+- **Preload.** `TrackRow::Component::PRELOAD` names what a row and its `TrackActions` read: artist, album, cover and audio. A list preloads it, as the playlist, smart playlist, Songs, artist and search pages do.
 - **Favorites.** The favorite button reads `current_user_favorite`, one lookup of the user's favorites per request.
 - **The add-to-playlist menu loads when it opens.**
   - The row carries only the button and an empty `turbo-frame`. On open, `playlist_menu_controller.js` sets the frame's `src` from its `data-src`.
@@ -334,6 +371,7 @@ When adding a new job, assign it to the appropriate queue via `queue_as` in the 
 ## Routes
 
 - Standard RESTful: artists, albums, tracks, playlists, favorites, play_histories
+- `GET /music` - The Library: categories and Recently Added. `?tab=artists|albums|tracks|playlists|radio|internet_radio` answers 301 to that page, filters kept
 - `GET /track_uploads/new`, `POST /track_uploads` - Multi-file track upload into an album (`album_id`, or `artist_id` + `album_title`)
 - `GET /folders/:folder_id/uploads/new`, `POST /folders/:folder_id/uploads` - Multi-file video upload into a folder (optional `season_number`)
 - `GET /folders/:folder_id/videos/new`, `POST /folders/:folder_id/videos` - Pick existing videos to move into a folder (`video_ids[]`)
