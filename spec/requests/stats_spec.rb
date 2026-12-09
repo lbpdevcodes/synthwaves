@@ -130,6 +130,24 @@ RSpec.describe "Stats", type: :request do
         expect(bars.map { |bar| bar["class"].split }).to all(include("chart-fill"))
       end
 
+      # A bar's height is a percentage, so it needs a parent of fixed height
+      # to be a percentage of. Nested in a column sized to its content, a bar
+      # computes to 0px (a real browser measured every By Day bar at 0px).
+      it "stands each day's bar in the chart's fixed-height row, as the hour bars do" do
+        get stats_path
+        page = Nokogiri::HTML(response.body)
+        %w[By\ Hour By\ Day].each do |chart|
+          bars = page.at_xpath("//h2[normalize-space()='#{chart}']/following-sibling::div[1]").css("[style^='height']")
+          expect(bars.map { |bar| bar.parent["class"].split }).to all(include("h-24", "items-end")), chart
+        end
+      end
+
+      it "names each day under its bar, Sunday first" do
+        get stats_path
+        chart = Nokogiri::HTML(response.body).at_xpath("//h2[normalize-space()='By Day']/following-sibling::div[1]")
+        expect(chart.css("span").map(&:text)).to eq(%w[Sun Mon Tue Wed Thu Fri Sat])
+      end
+
       it "draws a bar per genre played with its play count" do
         get stats_path
         expect(bar("Top Genres", "Synthwave")).to eq(["3", "width: 100%"])
