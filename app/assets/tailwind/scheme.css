@@ -95,8 +95,9 @@
      hero is the skyline image itself. */
   --backdrop-hero: linear-gradient(180deg, #1b0a3c 0%, #2a0d4a 45%, var(--palette-night) 100%);
   /* The wordmark on the landing hero, and nowhere else (palette_spec): the
-     sunset gradient, with a cyan-and-pink neon glow */
-  --brand-gradient: linear-gradient(90deg, var(--palette-sunset), var(--palette-hot-pink), var(--palette-violet));
+     original's cyan-to-pink gradient, blended in oklch so the middle stays
+     violet, not gray, with a cyan-and-pink neon glow */
+  --brand-gradient: linear-gradient(90deg in oklch, var(--palette-electric-cyan), var(--palette-hot-pink));
   --brand-glow:
     drop-shadow(0 0 6px color-mix(in srgb, var(--palette-electric-cyan) 50%, transparent))
     drop-shadow(0 0 12px color-mix(in srgb, var(--palette-hot-pink) 40%, transparent));

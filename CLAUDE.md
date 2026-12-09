@@ -168,7 +168,7 @@ The rules:
 - Don't put a static `404.html` or `500.html` back in `public/`: `PublicExceptions` would serve it instead, and `palette_spec` fails on its colors.
 - If the page itself raises, Rails answers with its plain-text 500.
 
-App icons (`public/icon*.png`, `app/assets/images/icon.svg`) are brand art, outside the scheme: the striped synthwave sun in the brand gradient, on night.
+App icons (`public/icon*.png`, `app/assets/images/icon.svg`) are brand art, outside the scheme: the striped synthwave sun in sunset orange, hot pink and violet, on night.
 
 The iOS and Mac apps still read `theme` from the API, so `User::API_THEME` answers `"synthwave"` everywhere. The `users.theme` column stays, ignored by Active Record, until the apps stop asking. Their native chrome is dark, like the web scheme.
 
