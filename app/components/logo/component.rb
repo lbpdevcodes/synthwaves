@@ -17,9 +17,12 @@ module Logo
       case size
       when :sm then "text-sm"
       when :md then "text-lg"
-      when :lg then "text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold"
+      when :lg then "text-3xl min-[400px]:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold"
       end
     end
+
+    # The hero-sized wordmark wears the brand gradient; every other one is ink
+    def wordmark_color = (size == :lg) ? "brand-wordmark" : "text-ink"
 
     def icon_wrapper_classes
       case size

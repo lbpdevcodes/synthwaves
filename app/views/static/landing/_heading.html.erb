@@ -1,0 +1,6 @@
+<%# A section's heading, as the original landing page set it: a small eyebrow
+    line in the headline accent above the title in the display face.
+    align: :center (the default) or :start, for a heading beside a picture. %>
+<% align = local_assigns.fetch(:align, :center) == :center ? "text-center" : "text-left" %>
+<p data-eyebrow class="font-mono text-xs sm:text-sm tracking-[0.3em] uppercase text-headline mb-4 <%= align %>"><%= eyebrow %></p>
+<h2 class="font-display font-bold text-3xl md:text-4xl leading-tight text-ink <%= align %>"><%= title %></h2>

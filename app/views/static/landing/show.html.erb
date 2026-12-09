@@ -2,51 +2,44 @@
 <% content_for :meta_title, "synthwaves.fm — Self-hosted music and video streaming" %>
 <% content_for :meta_description, "An open-source streaming server for the music and videos you own. Runs in one Docker container on SQLite, with apps for iPhone, iPad, Apple Watch and Mac." %>
 <% source_url = "https://github.com/lbpdevcodes/synthwaves" %>
-<div class="hero-backdrop">
-  <header>
+<section data-hero class="relative min-h-screen flex flex-col overflow-hidden bg-canvas">
+  <%= image_tag "hero2.webp", alt: "", width: 1408, height: 768, class: "absolute inset-0 w-full h-full object-cover object-center" %>
+  <header class="relative">
     <nav class="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
-      <%= render Logo::Component.new(size: :md, icon: true) %>
+      <%= render Logo::Component.new(size: :md, icon: true, text: false) %>
       <div class="flex items-center gap-4 sm:gap-6">
-        <a href="<%= source_url %>" target="_blank" rel="noopener noreferrer" class="text-ink hover:opacity-70 transition-opacity" aria-label="synthwaves.fm on GitHub">
+        <a href="<%= source_url %>" target="_blank" rel="noopener noreferrer" class="text-ink hover:text-interactive transition-colors" aria-label="synthwaves.fm on GitHub">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
           </svg>
         </a>
-        <%= link_to "Log in", new_session_path, class: "text-sm font-semibold text-ink underline-offset-4 hover:underline" %>
+        <%= link_to "Log in", new_session_path, class: "text-sm font-semibold text-ink underline-offset-4 hover:text-interactive hover:underline" %>
         <% if Flipper.enabled?(:open_registration) %>
-          <%= link_to "Sign up", new_registration_path, class: "text-sm font-semibold text-ink underline-offset-4 hover:underline" %>
+          <%= link_to "Sign up", new_registration_path, class: "text-sm font-semibold text-ink underline-offset-4 hover:text-interactive hover:underline" %>
         <% end %>
       </div>
     </nav>
   </header>
-  <section class="max-w-6xl mx-auto px-6 pt-10 sm:pt-16 pb-20 sm:pb-24 grid gap-14 lg:grid-cols-[1.1fr_1fr] items-center">
-    <div>
-      <h1 class="font-display font-black text-6xl sm:text-7xl md:text-8xl lg:text-9xl leading-[.88] text-ink">Stop renting your music.</h1>
-      <p class="mt-7 text-lg sm:text-xl leading-relaxed text-ink max-w-xl">
+  <%# The card reads on any part of the skyline: ink on the canvas at 80%. %>
+  <div class="relative flex-1 flex flex-col items-center px-4 sm:px-6 pt-[8vh] sm:pt-[12vh] pb-16">
+    <div data-hero-card class="w-full max-w-3xl bg-canvas/80 backdrop-blur-sm rounded-2xl px-6 py-8 sm:px-12 sm:py-12 text-center">
+      <div class="mb-5"><%= render Logo::Component.new(size: :lg) %></div>
+      <h1 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl leading-tight text-ink">Stop renting your music.</h1>
+      <p class="mt-6 text-lg sm:text-xl leading-relaxed text-ink">
         synthwaves.fm is an open-source streaming server for the music and videos you already own. Run it on your own hardware, connect the apps, and play your library anywhere. No subscription, no algorithm, no takedowns.
       </p>
-      <div class="mt-9 flex flex-col sm:flex-row gap-4">
+      <div class="mt-9 flex flex-col sm:flex-row justify-center gap-4">
         <%= render "static/landing/call_to_action", source_url: source_url %>
         <%= render Button::Component.new(label: "See what it does", behavior: :navigation, link_url: "#features", style: :ghost, size: :large) %>
       </div>
     </div>
-    <figure class="justify-self-center w-full max-w-lg bg-surface p-3 sm:p-3.5 rotate-1 sm:rotate-[2.5deg] art-lift">
-      <%= image_tag "hero2.webp", alt: "A neon city skyline at night, a striped sun setting behind it", width: 1408, height: 768, class: "block w-full h-auto" %>
-      <figcaption class="mt-3 mb-1 px-0.5 font-display font-black text-2xl text-headline">Greetings from your own server</figcaption>
-    </figure>
-  </section>
-</div>
-<div data-hero-stripes aria-hidden="true">
-  <div class="h-3 bg-decor-1"></div>
-  <div class="h-3 bg-decor-2"></div>
-  <div class="h-3 bg-decor-3"></div>
-  <div class="h-3 bg-decor-4"></div>
-</div>
+  </div>
+</section>
 <main>
   <section id="renting" class="py-24 md:py-32">
     <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 items-center">
       <div>
-        <h2 class="font-display font-extrabold text-5xl md:text-7xl leading-[.95] text-ink">Ten years of streaming, itemized.</h2>
+        <%= render "static/landing/heading", eyebrow: "The math of renting", title: "Ten years of streaming, itemized.", align: :start %>
         <p class="mt-6 text-lg text-muted leading-relaxed">
           A premium plan runs about $11 a month. It adds up quietly, and no matter how many years you pay, the library was never yours.
         </p>
@@ -72,25 +65,25 @@
 
   <section id="features" class="py-24 md:py-28">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="font-display font-extrabold text-5xl md:text-7xl leading-[.95] text-ink">Everything a collection needs</h2>
-      <p class="mt-4 text-lg text-muted leading-relaxed max-w-2xl">Music, videos, podcasts and radio, served from your own machine, with a web player built in.</p>
+      <%= render "static/landing/heading", eyebrow: "Features", title: "Everything a collection needs" %>
+      <p class="mt-4 mx-auto text-center text-lg text-muted leading-relaxed max-w-2xl">Music, videos, podcasts and radio, served from your own machine, with a web player built in.</p>
       <div class="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12">
-        <%= render "static/landing/feature", tile: "bg-decor-4 text-on-decor-4", title: "Music Library",
+        <%= render "static/landing/feature", title: "Music Library",
               body: "Upload your files and it reads their tags, or import playlists from YouTube. Browse by artist, album or track, and download any of it as a ZIP.",
               paths: ["M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"] %>
-        <%= render "static/landing/feature", tile: "bg-decor-3 text-on-decor-3", title: "Playlists",
+        <%= render "static/landing/feature", title: "Playlists",
               body: "Create, reorder and share playlists. Build them by hand, or make one from an album in a click.",
               paths: ["M4 6h16M4 10h16M4 14h10"] %>
-        <%= render "static/landing/feature", tile: "bg-decor-2 text-on-decor-2", title: "Stream Anywhere",
+        <%= render "static/landing/feature", title: "Stream Anywhere",
               body: "A full player with queue, shuffle and repeat, plus lock-screen and media-key controls on desktop and mobile.",
               paths: ["M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z", "M21 12a9 9 0 11-18 0 9 9 0 0118 0z"] %>
-        <%= render "static/landing/feature", tile: "bg-decor-1 text-on-decor-1", title: "Podcasts",
+        <%= render "static/landing/feature", title: "Podcasts",
               body: "Subscribe to podcast feeds and stream episodes alongside your music. New episodes arrive on their own.",
               paths: ["M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"] %>
-        <%= render "static/landing/feature", tile: "bg-decor-5 text-on-decor-5", title: "Internet Radio",
+        <%= render "static/landing/feature", title: "Internet Radio",
               body: "Browse live stations from public directories, add streams by URL, and keep your favorite stations next to your library.",
               paths: ["M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.829a5 5 0 010-7.07m7.072 0a5 5 0 010 7.07M13 12a1 1 0 11-2 0 1 1 0 012 0z"] %>
-        <%= render "static/landing/feature", tile: "bg-decor-3 text-on-decor-3", title: "Videos",
+        <%= render "static/landing/feature", title: "Videos",
               body: "Upload films and series, or push a whole folder from your terminal. Sort them into collections and watch with subtitles.",
               paths: ["M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"] %>
       </div>
@@ -99,11 +92,11 @@
 
   <section id="apps" class="py-24 md:py-28">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="font-display font-extrabold text-5xl md:text-7xl leading-[.95] text-ink">Apps for your Apple devices</h2>
-      <p class="mt-4 text-lg text-muted leading-relaxed max-w-2xl">Native apps for iPhone, iPad, Apple Watch and Mac. Enter your server's address and sign in: they play from your server, not ours.</p>
+      <%= render "static/landing/heading", eyebrow: "Apple apps", title: "Apps for your Apple devices" %>
+      <p class="mt-4 mx-auto text-center text-lg text-muted leading-relaxed max-w-2xl">Native apps for iPhone, iPad, Apple Watch and Mac. Enter your server's address and sign in: they play from your server, not ours.</p>
       <div class="mt-14 grid grid-cols-1 md:grid-cols-2 gap-8">
         <div class="bg-surface border border-line rounded-2xl p-8 flex flex-col">
-          <%= render "static/landing/feature", tile: "bg-decor-1 text-on-decor-1", title: "iPhone, iPad and Apple Watch",
+          <%= render "static/landing/feature", title: "iPhone, iPad and Apple Watch",
                 body: "Gapless playback, offline downloads, CarPlay, Live Activities and home screen widgets. The Watch app browses your albums and plays them from your wrist. Requires iOS 17 and watchOS 10.",
                 paths: ["M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"] %>
           <div class="mt-auto pt-8">
@@ -111,7 +104,7 @@
           </div>
         </div>
         <div class="bg-surface border border-line rounded-2xl p-8 flex flex-col">
-          <%= render "static/landing/feature", tile: "bg-decor-4 text-on-decor-4", title: "Mac",
+          <%= render "static/landing/feature", title: "Mac",
                 body: "A native app for your whole library, with an Up Next queue and YouTube playlist imports. Signed, notarized, and it updates itself. Requires macOS 26 or later.",
                 paths: ["M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"] %>
           <div class="mt-auto pt-8">
@@ -124,7 +117,7 @@
 
   <section class="py-24 md:py-28">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="font-display font-extrabold text-5xl md:text-7xl leading-[.95] text-ink">What ownership gets you</h2>
+      <%= render "static/landing/heading", eyebrow: "Own it, for real", title: "What ownership gets you" %>
       <div class="mt-12 divide-y divide-line border-y border-line">
         <%= render "static/landing/pillar", title: "Your files, forever",
               body: "Your collection lives on disk as real audio files. No licensing deal can pull an album from a server you own. Nothing grays out, nothing gets region-locked, nothing disappears overnight." %>
@@ -138,23 +131,23 @@
 
   <section id="self-host" class="py-24 md:py-28">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="font-display font-extrabold text-5xl md:text-7xl leading-[.95] text-ink">Runs on your own hardware</h2>
-      <p class="mt-4 text-lg text-muted leading-relaxed max-w-2xl">
+      <%= render "static/landing/heading", eyebrow: "Self-hosting", title: "Runs on your own hardware" %>
+      <p class="mt-4 mx-auto text-center text-lg text-muted leading-relaxed max-w-2xl">
         A home server or a small VPS is enough.
         <a href="<%= source_url %>#deployment" target="_blank" rel="noopener noreferrer" class="text-interactive underline underline-offset-4 hover:opacity-80">The README</a>
         walks you through setup.
       </p>
       <div class="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-12">
-        <%= render "static/landing/feature", tile: "bg-decor-4 text-on-decor-4", title: "One container",
+        <%= render "static/landing/feature", title: "One container",
               body: "The app, its background jobs and its web server run in one Docker container. Deploy it with Docker, or with Kamal from the included config.",
               paths: ["M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"] %>
-        <%= render "static/landing/feature", tile: "bg-decor-3 text-on-decor-3", title: "No database server",
+        <%= render "static/landing/feature", title: "No database server",
               body: "Every database is SQLite, so there's no Postgres or Redis to run or upgrade.",
               paths: ["M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"] %>
-        <%= render "static/landing/feature", tile: "bg-decor-2 text-on-decor-2", title: "Your disk or your bucket",
+        <%= render "static/landing/feature", title: "Your disk or your bucket",
               body: "Media lives on local disk by default. Set a few environment variables to keep it in any S3-compatible bucket instead.",
               paths: ["M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"] %>
-        <%= render "static/landing/feature", tile: "bg-decor-1 text-on-decor-1", title: "Open source",
+        <%= render "static/landing/feature", title: "Open source",
               body: "MIT-licensed and on GitHub. Read the code, fork it, change it.",
               paths: ["M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"] %>
       </div>
@@ -163,7 +156,7 @@
 
   <section class="pt-24 pb-28 md:pt-28 md:pb-36 text-center">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="font-display font-black text-6xl md:text-8xl leading-[.9] text-ink">Run your own server.</h2>
+      <h2 class="font-display font-bold text-3xl md:text-4xl leading-tight text-ink text-center">Run your own server.</h2>
       <p class="mt-4 text-lg text-muted">Clone the repo, start the container, add your music, and never pay for access again.</p>
       <div class="mt-10 flex justify-center">
         <%= render "static/landing/call_to_action", source_url: source_url %>

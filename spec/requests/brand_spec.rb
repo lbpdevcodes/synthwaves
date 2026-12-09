@@ -23,6 +23,10 @@ RSpec.describe "Brand", type: :request do
     it "sets ink copy on the canvas" do
       expect(page.at("body")["class"].split).to include("bg-canvas", "text-ink")
     end
+
+    it "lays the scheme's backdrop behind the page" do
+      expect(page.at("body")["class"].split).to include("app-backdrop")
+    end
   end
 
   describe "the landing layout" do

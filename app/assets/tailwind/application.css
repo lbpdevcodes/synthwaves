@@ -33,7 +33,19 @@
   --color-interactive: var(--hero-interactive);
 }
 
-/* A lift under album art and the landing postcard */
+/* The hero wordmark: the scheme's brand gradient as the letters' fill, with
+   its glow. A drop-shadow filter, because text-shadow can't follow
+   gradient-clipped text. Logo::Component is its only home (palette_spec). */
+@utility brand-wordmark {
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: var(--brand-glow);
+}
+
+/* A lift under album art */
 @utility art-lift {
   box-shadow: var(--art-lift);
 }

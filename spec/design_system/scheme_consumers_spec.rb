@@ -22,6 +22,15 @@ RSpec.describe "Design system scheme consumers" do
     expect(BrandHelper::META_COLOR).to eq(scheme.value("--brand-chrome"))
   end
 
+  # The browser draws scrollbars, select popups and unchecked boxes itself,
+  # light unless told otherwise; on a dark canvas they glare.
+  it "draws the browser's own controls as light or dark as the canvas" do
+    canvas = scheme.color("--color-canvas")
+    expected = (canvas.luminance < 0.18) ? "dark" : "light"
+    declared = File.read(DesignSystem::SchemeTokens::PATH)[/^\s*color-scheme:\s*(\w+);/, 1]
+    expect(declared).to eq(expected)
+  end
+
   %w[--font-display --font-body].each do |font|
     it "loads the #{font} family from the font stylesheet" do
       expect(BrandHelper::FONT_URL).to include("family=#{first_family(font).tr(" ", "+")}:")
