@@ -3,6 +3,9 @@ class AlbumsController < ApplicationController
   include ModalForm
   include DestroyRedirect
 
+  # Enough for a whole album, as Apple shows one; a podcast's album pages on.
+  TRACKS_PER_PAGE = 100
+
   def index
     @query = params[:q]
     @sort = sort_column(Album, default: "created_at")
@@ -29,7 +32,10 @@ class AlbumsController < ApplicationController
     @display_year = @album.year || @album.tracks.where.not(release_year: nil).pick(:release_year)
     @genre_tags = @album.tracks.joins(:tags).where(tags: {tag_type: "genre"}).distinct.pluck("tags.name").first(5)
     @all_tracks = @album.tracks
-    @pagy, @tracks = pagy(:offset, scope)
+    @pagy, @tracks = pagy(:offset, scope.preload(TrackRow::Component::PRELOAD), limit: TRACKS_PER_PAGE)
+    @discs = @tracks.group_by(&:disc_number)
+    @multi_disc = @sort == "disc_number" && @album.multi_disc?
+    @more_albums = @album.more_by_artist.load
     @favorited_track_ids = Current.user.favorited_ids_for("Track")
   end
 

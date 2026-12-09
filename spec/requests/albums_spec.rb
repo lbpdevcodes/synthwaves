@@ -158,6 +158,112 @@ RSpec.describe "Albums", type: :request do
       it "names the album's artist under its title, as a link" do
         expect(page_content.at_css("[data-collection-hero] a[href='#{artist_path(album.artist)}']").text.strip).to eq(album.artist.name)
       end
+
+      it "lists the songs without a headings row, as Apple's album page does" do
+        expect(page_content.at_css("[data-track-list-headings]")).to be_nil
+      end
+    end
+
+    it "gives the genre and year in the hero's meta line" do
+      album = create(:album, genre: "Synthwave", year: 2013, artist: create(:artist, user: user))
+      create(:track, album: album, artist: album.artist)
+
+      get album_path(album)
+
+      expect(page_content.at_css("[data-collection-meta]").text.strip).to eq("Synthwave · 2013")
+    end
+
+    it "counts the songs and their length under the list" do
+      album = create(:album, year: 2013, artist: create(:artist, user: user))
+      create(:track, album: album, artist: album.artist, duration: 30 * 60)
+      create(:track, album: album, artist: album.artist, duration: 18 * 60)
+
+      get album_path(album)
+
+      expect(page_content.at_css("[data-album-footer]").text.squish).to eq("2013 2 songs, 48 minutes")
+    end
+
+    describe "discs" do
+      let(:album) { create(:album, artist: create(:artist, user: user)) }
+
+      def song(title, disc, number) = create(:track, album: album, artist: album.artist, title: title, disc_number: disc, track_number: number)
+
+      def disc_headings = page_content.css("[data-track-list-rows] [data-disc-heading]").map { |heading| heading.text.strip }
+
+      it "opens each disc with its number when the album has more than one" do
+        song("Two One", 2, 1)
+        song("One One", 1, 1)
+
+        get album_path(album)
+
+        expect(disc_headings).to eq(["Disc 1", "Disc 2"])
+        expect(page_content.text.index("Disc 2")).to be > page_content.text.index("One One")
+      end
+
+      it "names no disc when there is only one" do
+        song("One One", 1, 1)
+
+        get album_path(album)
+
+        expect(disc_headings).to be_empty
+      end
+
+      it "names no disc when the songs are sorted some other way" do
+        song("Two One", 2, 1)
+        song("One One", 1, 1)
+
+        get album_path(album, sort: "title")
+
+        expect(disc_headings).to be_empty
+      end
+    end
+
+    describe "More by the artist" do
+      let(:artist) { create(:artist, name: "Kavinsky", user: user) }
+      let(:album) { create(:album, title: "OutRun", artist: artist, year: 2013) }
+
+      def more_by = page_content.at_css("[data-more-by]")
+
+      it "shelves the artist's other albums, newest first, subtitled with the year" do
+        create(:album, title: "Nightcall", artist: artist, year: 2010)
+        create(:album, title: "Reborn", artist: artist, year: 2022)
+
+        get album_path(album)
+
+        expect(more_by.at_css("h2").text.strip).to eq("More by Kavinsky")
+        expect(more_by.css("[data-album-card-title]").map { |title| title.text.strip }).to eq(["Reborn", "Nightcall"])
+        expect(more_by.css("[data-album-card-subtitle]").map { |year| year.text.strip }).to eq(["2022", "2010"])
+      end
+
+      it "leaves out other artists' albums" do
+        create(:album, title: "Someone Else's", artist: create(:artist, user: user))
+        create(:album, title: "Nightcall", artist: artist)
+
+        get album_path(album)
+
+        expect(more_by.text).not_to include("Someone Else's")
+      end
+
+      it "isn't there when the artist has no other album" do
+        get album_path(album)
+
+        expect(more_by).to be_nil
+      end
+    end
+
+    it "costs the same queries for 1 song as for 3, and for 1 other album as for 3" do
+      artist = create(:artist, user: user)
+      album = create(:album, artist: artist)
+      create(:track, album: album, artist: artist, user: user)
+      create(:album, :with_cover_image, artist: artist)
+      get album_path(album)
+      one = queries_during { get album_path(album) }
+
+      create_list(:track, 2, album: album, artist: artist, user: user)
+      create_list(:album, 2, :with_cover_image, artist: artist)
+      several = queries_during { get album_path(album) }
+
+      expect(several).to eq(one)
     end
 
     it "groups management actions in an overflow menu" do
@@ -242,23 +348,23 @@ RSpec.describe "Albums", type: :request do
       expect(response.body.index(track_a.title)).to be < response.body.index(track_b.title)
     end
 
-    it "paginates when more than 24 tracks" do
+    it "shows a 30-song album whole, on one page" do
       album = create(:album, artist: create(:artist, user: user))
-      25.times { |i| create(:track, album: album, track_number: i + 1, title: "Track #{(i + 1).to_s.rjust(3, "0")}") }
+      30.times { |i| create(:track, album: album, artist: album.artist, track_number: i + 1) }
+
+      get album_path(album)
+
+      expect(page_content.css("[data-track-list-rows] [data-controller~='song-row']").size).to eq(30)
+      expect(response.body).not_to include("page=2")
+    end
+
+    it "pages after 100 songs" do
+      album = create(:album, artist: create(:artist, user: user))
+      101.times { |i| create(:track, album: album, artist: album.artist, track_number: i + 1) }
 
       get album_path(album)
 
       expect(response.body).to include("page=2")
-    end
-
-    it "displays total play length" do
-      album = create(:album, artist: create(:artist, user: user))
-      create(:track, album: album, duration: 180.0)
-      create(:track, album: album, duration: 60.0)
-
-      get album_path(album)
-
-      expect(response.body).to include("4:00")
     end
 
     it "does not show pagination nav with 20 or fewer tracks" do

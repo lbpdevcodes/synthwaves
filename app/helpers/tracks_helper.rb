@@ -16,6 +16,10 @@ module TracksHelper
     DurationFormatter.clock(seconds)
   end
 
+  def duration_in_words(seconds)
+    DurationFormatter.words(seconds)
+  end
+
   # The song-row values the player reads (track_builder.js): what to play, and what the player bar and the
   # lock screen show. A track row, a Top Songs tile and the song page's Play all carry them.
   def song_row_data(track)

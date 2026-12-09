@@ -42,6 +42,19 @@ class Album < ApplicationRecord
     "#{id}-#{updated_at.to_i}"
   end
 
+  MORE_BY_ARTIST = 12
+
+  # The shelf under an album page, as on Apple Music: the artist's other
+  # albums, newest first.
+  def more_by_artist
+    artist.albums.where.not(id: id).order(year: :desc, created_at: :desc)
+      .includes(cover_image_attachment: :blob).limit(MORE_BY_ARTIST)
+  end
+
+  def multi_disc?
+    tracks.distinct.count(:disc_number) > 1
+  end
+
   private
 
   def library_links_changing?

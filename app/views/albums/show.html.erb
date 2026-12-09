@@ -9,7 +9,7 @@
   <%= render "shared/back_link", label: "Albums", path: albums_path %>
   <%= render CollectionHero::Component.new(
         title: @album.title,
-        meta: [@display_year, album_genres(@album, @genre_tags), "#{pluralize(@total_tracks, "song")}, #{format_duration(@total_duration)}"]
+        meta: [album_genres(@album, @genre_tags), @display_year]
       ) do |hero| %>
     <% hero.with_art do %>
       <%= cover_image_or_placeholder(@album.cover_image, size: :fill, rounded: "", lazy: false) %>
@@ -41,32 +41,54 @@
     <% end %>
   <% end %>
   <turbo-frame id="album-tracks" data-turbo-action="advance">
-    <form action="<%= album_path(@album) %>" method="get" data-controller="search" data-search-target="form" class="mb-4 flex items-center gap-3">
-      <label for="sort" class="text-sm text-muted font-medium">Sort by</label>
-      <select name="sort" id="sort" data-action="change->search#submit" class="text-sm rounded-lg border border-line-strong bg-raised text-ink px-3 py-2 focus:outline-interactive">
+    <form action="<%= album_path(@album) %>" method="get" data-controller="search" data-search-target="form" class="mb-2 flex items-center justify-end gap-2">
+      <label for="sort" class="text-xs text-muted">Sort by</label>
+      <select name="sort" id="sort" data-action="change->search#submit" class="text-xs rounded-md border border-line-strong bg-raised text-ink px-2 py-1 focus:outline-interactive">
         <% Track::ALBUM_SORT_OPTIONS.each do |value, label| %>
           <option value="<%= value %>" <%= "selected" if value == @sort %>><%= label %></option>
-          <% end %>
-        </select>
-        <select name="direction" id="direction" data-action="change->search#submit" class="text-sm rounded-lg border border-line-strong bg-raised text-ink px-3 py-2 focus:outline-interactive">
-          <option value="asc" <%= "selected" if @direction == "asc" %>>Ascending</option>
+        <% end %>
+      </select>
+      <select name="direction" id="direction" aria-label="Direction" data-action="change->search#submit" class="text-xs rounded-md border border-line-strong bg-raised text-ink px-2 py-1 focus:outline-interactive">
+        <option value="asc" <%= "selected" if @direction == "asc" %>>Ascending</option>
         <option value="desc" <%= "selected" if @direction == "desc" %>>Descending</option>
       </select>
     </form>
 
-    <%= render TrackList::Component.new do %>
-      <% @tracks.each do |track| %>
-        <%= render TrackRow::Component.new(track: track, number: (@sort == "disc_number" ? track.track_number : nil), link_title: true, link_subtitle: true, show_album: false, hide_artist_if: @album.artist) do |c| %>
-          <% c.with_trailing do %>
-            <%= render TrackActions::Component.new(track: track, favorited: @favorited_track_ids.include?(track.id)) %>
+    <%= render TrackList::Component.new(headings: false) do %>
+      <% @discs.each do |disc, tracks| %>
+        <% if @multi_disc %>
+          <div class="col-span-full px-3 pt-4 pb-1 text-sm font-semibold text-muted" data-disc-heading>Disc <%= disc %></div>
+        <% end %>
+        <% tracks.each do |track| %>
+          <%= render TrackRow::Component.new(track: track, number: (@sort == "disc_number" ? track.track_number : nil), link_title: true, link_subtitle: true, show_album: false, hide_artist_if: @album.artist) do |c| %>
+            <% c.with_trailing do %>
+              <%= render TrackActions::Component.new(track: track, favorited: @favorited_track_ids.include?(track.id)) %>
+            <% end %>
           <% end %>
         <% end %>
       <% end %>
     <% end %>
-            <% if @pagy.pages > 1 %>
-              <div class="mt-6 flex justify-center">
-                <%== @pagy.series_nav %>
-              </div>
-            <% end %>
-          </turbo-frame>
-        </div>
+    <% if @pagy.pages > 1 %>
+      <div class="mt-6 flex justify-center">
+        <%== @pagy.series_nav %>
+      </div>
+    <% end %>
+  </turbo-frame>
+
+  <div class="mt-6 mb-10 px-3 text-sm text-muted space-y-0.5" data-album-footer>
+    <% if @display_year %>
+      <p><%= @display_year %></p>
+    <% end %>
+    <p><%= pluralize(@total_tracks, "song") %>, <%= duration_in_words(@total_duration) %></p>
+  </div>
+
+  <% if @more_albums.any? %>
+    <div data-more-by>
+      <%= render "library/section", title: "More by #{@album.artist.name}" do %>
+        <% @more_albums.each do |album| %>
+          <%= render "albums/card", album: album, subtitle: album.year, css: "w-40 flex-shrink-0" %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
