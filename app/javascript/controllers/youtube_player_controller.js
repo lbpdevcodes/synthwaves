@@ -95,7 +95,7 @@ export default class extends Controller {
     if (!pip) {
       pip = document.createElement("div")
       pip.id = "youtube-pip"
-      pip.className = "hidden fixed bottom-28 right-4 z-50 rounded-lg shadow-2xl overflow-hidden"
+      pip.className = "hidden fixed pip-dock z-50 rounded-lg shadow-2xl overflow-hidden"
       pip.innerHTML = `
         <div class="relative">
           <div id="youtube-pip-iframe"></div>

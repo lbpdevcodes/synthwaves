@@ -1,5 +1,12 @@
 module BottomTabBar
+  # The phone's (and any touch screen's) navigation, along the bottom edge
+  # under the mini player: Home, Search, Library and Watch, as in Apple Music.
+  # Library is current across every Listen page, so it stands in for the
+  # sidebar's library section.
   class Component < ViewComponent::Base
+    LIBRARY_PREFIXES = %w[/music /artists /albums /tracks /playlists /smart-playlists /favorites
+      /internet-radio /external_streams /podcasts /play_histories /downloads /tv?tab=podcasts].freeze
+
     def initialize(current_path:, user:)
       @current_path = current_path
       @user = user
@@ -7,23 +14,17 @@ module BottomTabBar
 
     def tabs
       @tabs ||= [
-        Navigation::Item.new(label: "Library", path: helpers.library_path, icon: :library, prefixes: %w[/library /playlists /favorites]),
-        Navigation::Item.new(label: "Listen", path: helpers.music_path, icon: :listen, prefixes: %w[/music /artists /albums /tracks]),
-        Navigation::Item.new(label: "Watch", path: helpers.tv_path, icon: :watch),
-        Navigation::Item.new(label: "Search", path: helpers.search_path, icon: :search)
+        Navigation::Item.new(label: "Home", path: helpers.library_path, icon: :home),
+        Navigation::Item.new(label: "Search", path: helpers.search_path, icon: :search),
+        Navigation::Item.new(label: "Library", path: helpers.music_path, icon: :library, prefixes: LIBRARY_PREFIXES),
+        Navigation::Item.new(label: "Watch", path: helpers.tv_path, icon: :watch, prefixes: %w[/tv /videos /folders])
       ]
     end
 
-    def tab_classes(tab)
-      if navigation.current?(tab)
-        "text-primary-strong"
-      else
-        "text-muted hover:text-ink"
-      end
-    end
+    def current?(tab) = navigation.current?(tab)
 
-    def icon_svg(tab)
-      helpers.icon(tab.icon)
+    def tab_classes(tab)
+      current?(tab) ? "text-primary-strong" : "text-muted hover:text-ink"
     end
 
     private

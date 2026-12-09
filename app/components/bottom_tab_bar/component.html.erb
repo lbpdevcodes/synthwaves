@@ -1,8 +1,8 @@
-<nav class="bottom-tab-bar fixed bottom-16 left-0 right-0 z-50 md:hidden bg-surface border-t border-line">
-  <div class="flex justify-around items-center py-2">
+<nav class="bottom-tab-bar fixed bottom-0 left-0 right-0 z-50 bg-surface border-t border-line" aria-label="Tabs">
+  <div class="flex justify-around items-center py-1.5">
     <% tabs.each do |tab| %>
-      <%= link_to tab.path, class: "flex flex-col items-center gap-1 px-4 py-1.5 #{tab_classes(tab)}" do %>
-        <%= icon_svg(tab).html_safe %>
+      <%= link_to tab.path, class: "flex flex-col items-center gap-0.5 px-4 py-1 #{tab_classes(tab)}", aria: { current: ("page" if current?(tab)) } do %>
+        <%= helpers.icon(tab.icon) %>
         <span class="text-[11px] font-semibold"><%= tab.label %></span>
       <% end %>
     <% end %>

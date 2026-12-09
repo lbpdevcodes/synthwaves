@@ -108,7 +108,7 @@ RSpec.describe "Downloads", type: :request do
       get download_path(download)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Download")
+      expect(page_html).to include("Download")
     end
 
     it "does not show another user's download" do

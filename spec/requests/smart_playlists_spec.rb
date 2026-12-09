@@ -27,7 +27,7 @@ RSpec.describe "SmartPlaylists", type: :request do
 
     it "shows playlist name and description" do
       get smart_playlist_path(:recently_added)
-      expect(response.body).to include("Recently Added")
+      expect(page_html).to include("Recently Added")
       expect(response.body).to include("Tracks added in the last 30 days")
     end
 

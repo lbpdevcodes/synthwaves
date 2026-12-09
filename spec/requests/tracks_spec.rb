@@ -140,14 +140,14 @@ RSpec.describe "Tracks", type: :request do
 
       get track_path(track)
 
-      expect(response.body).to include("Chill Vibes")
-      expect(response.body).to include("Workout Mix")
+      expect(page_html).to include("Chill Vibes")
+      expect(page_html).to include("Workout Mix")
     end
 
     it "does not display playlist memberships section when track is in no playlists" do
       get track_path(track)
 
-      doc = Nokogiri::HTML(response.body)
+      doc = page_content
       memberships_icon = doc.at_css('svg path[d="M4 6h16M4 10h16M4 14h16M4 18h16"]')
       expect(memberships_icon).to be_nil
     end
@@ -161,8 +161,8 @@ RSpec.describe "Tracks", type: :request do
 
       get track_path(track)
 
-      expect(response.body).to include("My Playlist")
-      expect(response.body).not_to include("Other User Playlist")
+      expect(page_html).to include("My Playlist")
+      expect(page_html).not_to include("Other User Playlist")
     end
 
     it "renders download icon button only when audio file is attached" do

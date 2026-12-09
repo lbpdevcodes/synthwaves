@@ -49,7 +49,7 @@ RSpec.describe "Playlists", type: :request do
 
       get playlists_path
 
-      card = Nokogiri::HTML(response.body).at_css("a[href='#{smart_playlist_path(:favorites)}']")
+      card = page_content.at_css("a[href='#{smart_playlist_path(:favorites)}']")
       expect(card).to be_present
       expect(card.text.squish).to include("Favorites 2 tracks")
     end

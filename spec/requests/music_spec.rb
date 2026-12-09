@@ -78,7 +78,7 @@ RSpec.describe "Music", type: :request do
       get music_path(tab: "playlists")
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include("My Chill Mix")
+      expect(page_html).to include("My Chill Mix")
     end
 
     it "pins a Favorites card on the playlists tab linking to the favorites playlist" do
@@ -88,7 +88,7 @@ RSpec.describe "Music", type: :request do
 
       get music_path(tab: "playlists")
 
-      card = Nokogiri::HTML(response.body).at_css("a[href='#{smart_playlist_path(:favorites)}']")
+      card = page_content.at_css("a[href='#{smart_playlist_path(:favorites)}']")
       expect(card).to be_present
       expect(card.text.squish).to include("Favorites 2 tracks")
     end
