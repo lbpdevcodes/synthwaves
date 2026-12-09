@@ -34,5 +34,16 @@ class Artist < ApplicationRecord
     user.artists.named(name).first || user.artists.create!(name: name)
   end
 
+  TOP_TRACKS = 10
+
+  # The artist's page leads with these: the most-played songs, then album
+  # order (oldest album first) where the plays are even, so an artist nobody
+  # has played yet opens with their first album.
+  def top_tracks
+    tracks.joins(:album).left_joins(:play_histories).group("tracks.id")
+      .order(Arel.sql("COUNT(play_histories.id) DESC"), "albums.year", "albums.id", "tracks.disc_number", "tracks.track_number")
+      .limit(TOP_TRACKS)
+  end
+
   private
 end

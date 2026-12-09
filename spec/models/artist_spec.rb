@@ -79,4 +79,45 @@ RSpec.describe Artist, type: :model do
       end
     end
   end
+
+  describe "#top_tracks" do
+    let(:user) { create(:user) }
+    let(:artist) { create(:artist, user: user) }
+    let(:album) { create(:album, artist: artist, year: 1987) }
+
+    def song(title, number, on: album) = create(:track, title: title, artist: artist, album: on, user: user, disc_number: 1, track_number: number)
+
+    def play(track, times) = create_list(:play_history, times, user: user, track: track)
+
+    it "puts the most-played songs first" do
+      opener = song("Opener", 1)
+      hit = song("Hit", 2)
+      play(hit, 3)
+      play(opener, 1)
+
+      expect(artist.top_tracks.map(&:title)).to eq(["Hit", "Opener"])
+    end
+
+    it "follows album order where the plays are even, oldest album first" do
+      later = create(:album, artist: artist, year: 1990)
+      song("Later Opener", 1, on: later)
+      song("Second", 2)
+      song("First", 1)
+
+      expect(artist.top_tracks.map(&:title)).to eq(["First", "Second", "Later Opener"])
+    end
+
+    it "lists ten at most" do
+      11.times { |n| song("Song #{n}", n + 1) }
+
+      expect(artist.top_tracks.length).to eq(10)
+    end
+
+    it "lists only the artist's own songs" do
+      song("Mine", 1)
+      create(:track, title: "Theirs")
+
+      expect(artist.top_tracks.map(&:title)).to eq(["Mine"])
+    end
+  end
 end

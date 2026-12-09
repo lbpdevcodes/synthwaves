@@ -5,23 +5,49 @@
 <% end %>
 <% content_for :meta_type, "music.musician" %>
 
-<div class="w-full">
-  <div class="mb-6">
-    <%= render Button::Component.new(label: "← Artists", behavior: :navigation, link_url: artists_path, style: :link) %>
-  </div>
-
-  <div class="flex items-center gap-3 mb-6">
-    <h1 class="text-3xl font-bold font-display"><%= @artist.name %></h1>
-    <%= render "favorites/button", favorable: @artist, favorited: Current.user.favorites.exists?(favorable: @artist) %>
-    <%= render Button::Component.new(label: "Edit", behavior: :navigation, link_url: edit_artist_path(@artist), style: :secondary, size: :small, turbo_frame: "modal") %>
-    <%= render Button::Component.new(label: "New album", behavior: :navigation, link_url: new_album_path(artist_id: @artist.id), style: :secondary, size: :small, turbo_frame: "modal") %>
-    <%= render Button::Component.new(label: "Upload tracks", behavior: :navigation, link_url: new_track_upload_path(artist_id: @artist.id), style: :secondary, size: :small, turbo_frame: "modal") %>
-    <%= button_to "Delete", artist_path(@artist), method: :delete, class: "inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-danger bg-raised hover:bg-raised-strong rounded-lg transition-colors", data: { turbo_confirm: artist_delete_confirmation(@artist) } %>
-  </div>
-
-  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-    <% @albums.each do |album| %>
-      <%= render "artists/album_card", album: album %>
+<div class="w-full" data-controller="play-all">
+  <%= render "shared/back_link", label: "Artists", path: artists_path %>
+  <%= render CollectionHero::Component.new(
+        title: @artist.name,
+        eyebrow: "Artist",
+        meta: [pluralize(@albums.size, "album"), pluralize(@albums.sum { |album| album.tracks.size }, "song")],
+        round: true
+      ) do |hero| %>
+    <% hero.with_art do %>
+      <%= cover_image_or_placeholder(@albums.reverse.find { |album| album.cover_image.attached? }&.cover_image, size: :fill, rounded: "", lazy: false) %>
     <% end %>
-  </div>
+    <% hero.with_actions do %>
+      <%= render "favorites/button", favorable: @artist, favorited: Current.user.favorites.exists?(favorable: @artist) %>
+    <% end %>
+    <% hero.with_menu do %>
+      <%= render Button::Component.new(label: "New album", behavior: :navigation, link_url: new_album_path(artist_id: @artist.id), style: :menu_item, turbo_frame: "modal") %>
+      <%= render Button::Component.new(label: "Upload tracks", behavior: :navigation, link_url: new_track_upload_path(artist_id: @artist.id), style: :menu_item, turbo_frame: "modal") %>
+      <%= render Button::Component.new(label: "Edit", behavior: :navigation, link_url: edit_artist_path(@artist), style: :menu_item, turbo_frame: "modal") %>
+      <%= button_to "Delete", artist_path(@artist), method: :delete, class: "block w-full text-left px-4 py-2 text-sm text-danger hover:bg-raised", data: { turbo_confirm: artist_delete_confirmation(@artist) } %>
+    <% end %>
+  <% end %>
+
+  <% if @top_tracks.any? %>
+    <section class="mb-10">
+      <h2 class="text-xl font-semibold text-ink mb-3">Top Songs</h2>
+      <%= render TrackList::Component.new do %>
+        <% @top_tracks.each_with_index do |track, i| %>
+          <%= render TrackRow::Component.new(track: track, number: i + 1, link_title: true, link_subtitle: true, hide_artist_if: @artist, show_art: true) do |c| %>
+            <% c.with_trailing do %>
+              <%= render TrackActions::Component.new(track: track, favorited: @favorited_track_ids.include?(track.id)) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+
+  <section>
+    <h2 class="text-xl font-semibold text-ink mb-3">Albums</h2>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+      <% @albums.each do |album| %>
+        <%= render "artists/album_card", album: album %>
+      <% end %>
+    </div>
+  </section>
 </div>
