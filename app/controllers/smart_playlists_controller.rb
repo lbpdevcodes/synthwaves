@@ -9,7 +9,8 @@ class SmartPlaylistsController < ApplicationController
 
   def show
     ids = SmartPlaylistService.track_ids(user: Current.user, playlist_id: @playlist_id)
-    @pagy, page_ids = pagy(:offset, ids, limit: 50)
+    @search = SmartPlaylistSearch.new(track_ids: ids, query: params[:q])
+    @pagy, page_ids = pagy(:offset, @search.matching_ids, limit: 50)
     @tracks = Track.where(id: page_ids).in_order_of(:id, page_ids).preload(TrackRow::Component::PRELOAD)
     @favorited_track_ids = Current.user.favorited_ids_for("Track")
   end
