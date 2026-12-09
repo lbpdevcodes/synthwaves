@@ -1,0 +1,18 @@
+<%# The error pages' layout. It runs above the session and CSP middleware
+    (see ErrorsController), so it carries no CSRF, CSP or importmap tags. %>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "synthwaves.fm" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="<%= brand_meta_color %>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="<%= brand_font_url %>" rel="stylesheet">
+    <%= favicon_link_tag "icon.svg", type: "image/svg+xml" %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+  </head>
+  <body class="bg-canvas app-backdrop text-ink font-body min-h-screen">
+    <%= yield %>
+  </body>
+</html>

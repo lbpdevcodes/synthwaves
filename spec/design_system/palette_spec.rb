@@ -14,11 +14,12 @@ RSpec.describe "Design system palette" do
   # The scheme, and the page head's copy of its chrome color
   let(:holds_values) { %w[app/assets/tailwind/scheme.css app/helpers/brand_helper.rb] }
 
-  # [path, line number, line] for every line of app source and of the
-  # scaffold templates that generate it, minus compiled CSS and the admin
+  # [path, line number, line] for every line of app source, of the scaffold
+  # templates that generate it and of public/'s pages (a stock error page
+  # there would shadow the scheme's), minus compiled CSS and the admin
   # engine's views, which don't load the app stylesheet.
   let(:source_lines) do
-    Dir.glob(["app/**/*.{erb,rb,js,css}", "lib/templates/**/*.tt"], base: Rails.root).sort.reject { |path| path.match?(%r{\Aapp/(assets/builds|views/madmin)/}) }.flat_map do |path|
+    Dir.glob(["app/**/*.{erb,rb,js,css}", "lib/templates/**/*.tt", "public/*.html"], base: Rails.root).sort.reject { |path| path.match?(%r{\Aapp/(assets/builds|views/madmin)/}) }.flat_map do |path|
       File.readlines(Rails.root.join(path)).each_with_index.map { |line, index| [path, index + 1, line] }
     end
   end
