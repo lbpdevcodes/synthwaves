@@ -8,6 +8,13 @@
    primary input is a finger, regardless of viewport width. */
 @custom-variant coarse (@media (pointer: coarse));
 
+/* The desktop shell: a screen 1024px wide or more with a mouse, where the
+   sidebar shows. Everything narrower, or touch, gets the phone shell. Keep it
+   in step with the shell's @media below. A car head unit may not report
+   pointer: coarse, so "not desktop" is the test for the compact shell, not
+   "coarse". */
+@custom-variant desktop (@media (min-width: 1024px) and (pointer: fine));
+
 /* Classes defined with @utility take variants (hover:, md:), which plain
    classes in @layer utilities don't. */
 
@@ -276,6 +283,7 @@ a, button, [data-action], input, select, label {
   }
 }
 
+/* The desktop shell. The desktop: variant at the top repeats this query. */
 @media (min-width: 1024px) and (pointer: fine) {
   :root {
     --tabbar-h: 0rem;
@@ -319,7 +327,8 @@ a, button, [data-action], input, select, label {
   #player-bar [data-player-target="progressBar"] {
     height: 0.5rem;
   }
-  /* Decluttered on touch: playlist merge menu, sleep timer, visualizer, crossfade */
+  /* Decluttered on touch: the playlist merge menu. The player's crossfade,
+     sleep timer and visualizer show in the desktop shell only (desktop:). */
   .coarse-hide {
     display: none;
   }
