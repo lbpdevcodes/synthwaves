@@ -22,6 +22,7 @@ module CollectionLayout
       empty_label: "items",
       view_toggle: true,
       search: true,
+      autofocus: true,
       content_frame: nil
     )
       @collection = collection
@@ -39,6 +40,7 @@ module CollectionLayout
       @empty_label = empty_label
       @view_toggle = view_toggle
       @search = search
+      @autofocus = autofocus
       @content_frame = content_frame
     end
 
@@ -50,6 +52,7 @@ module CollectionLayout
 
     def view_toggle? = @view_toggle
     def search? = @search
+    def autofocus? = @autofocus
     def has_sort? = sort_options.present?
     def has_tab? = tab.present?
     def has_pagination? = pagy.present?
