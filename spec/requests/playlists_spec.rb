@@ -17,8 +17,8 @@ RSpec.describe "Playlists", type: :request do
 
       get playlists_path, params: {q: "Chill"}
 
-      expect(response.body).to include("Chill Vibes")
-      expect(response.body).not_to include("Rock Anthems")
+      expect(page_html).to include("Chill Vibes")
+      expect(page_html).not_to include("Rock Anthems")
     end
 
     it "sorts playlists by recently added (newest first) by default" do
@@ -27,7 +27,7 @@ RSpec.describe "Playlists", type: :request do
 
       get playlists_path
 
-      expect(response.body.index("Newer Playlist")).to be < response.body.index("Older Playlist")
+      expect(page_html.index("Newer Playlist")).to be < page_html.index("Older Playlist")
     end
 
     it "sorts playlists by specified column and direction" do
@@ -288,7 +288,7 @@ RSpec.describe "Playlists", type: :request do
 
       get playlist_path(playlist), params: {q: "Neon"}
 
-      doc = Nokogiri::HTML(response.body)
+      doc = page_content
       header = doc.at_css("h1").parent
       expect(header.text).to include("3 tracks")
     end

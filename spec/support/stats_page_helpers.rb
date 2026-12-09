@@ -13,7 +13,7 @@ module StatsPageHelpers
     [row.css("span").last.text.strip, row.at_css("[style]")["style"]]
   end
 
-  def stats_page = Nokogiri::HTML(response.body)
+  def stats_page = page_content
 end
 
 RSpec.configure do |config|

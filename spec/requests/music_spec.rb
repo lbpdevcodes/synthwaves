@@ -113,7 +113,7 @@ RSpec.describe "Music", type: :request do
 
       get music_path(tab: "playlists")
 
-      expect(response.body.index("Fresh Playlist")).to be < response.body.index("Stale Playlist")
+      expect(page_html.index("Fresh Playlist")).to be < page_html.index("Stale Playlist")
     end
 
     it "renders the radio tab" do
@@ -124,7 +124,7 @@ RSpec.describe "Music", type: :request do
       get music_path(tab: "radio")
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include("Lofi Beats")
+      expect(page_html).to include("Lofi Beats")
     end
 
     it "renders the internet radio tab" do
@@ -135,7 +135,7 @@ RSpec.describe "Music", type: :request do
       get music_path(tab: "internet_radio")
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include("Jazz FM")
+      expect(page_html).to include("Jazz FM")
     end
 
     it "shows radio tab link" do
@@ -144,7 +144,7 @@ RSpec.describe "Music", type: :request do
 
       get music_path
 
-      expect(response.body).to include(">Radio</a>")
+      expect(page_html).to include(">Radio</a>")
     end
 
     it "shows internet radio tab link" do
@@ -153,7 +153,7 @@ RSpec.describe "Music", type: :request do
 
       get music_path
 
-      expect(response.body).to include(">Internet Radio</a>")
+      expect(page_html).to include(">Internet Radio</a>")
     end
 
     it "always shows the playlists tab link" do
@@ -162,7 +162,7 @@ RSpec.describe "Music", type: :request do
 
       get music_path
 
-      expect(response.body).to include(">Playlists</a>")
+      expect(page_html).to include(">Playlists</a>")
     end
 
     it "lists the playlists tab first" do
@@ -171,7 +171,7 @@ RSpec.describe "Music", type: :request do
 
       get music_path
 
-      expect(response.body.index(">Playlists</a>")).to be < response.body.index(">Artists</a>")
+      expect(page_html.index(">Playlists</a>")).to be < page_html.index(">Artists</a>")
     end
   end
 end

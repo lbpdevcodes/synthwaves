@@ -30,7 +30,7 @@ RSpec.describe "TV", type: :request do
       before { login_user(user) }
 
       def tabs
-        Nokogiri::HTML(response.body).css("a[href^='/tv?tab=']").map { |a| a.text.strip }
+        page_content.css("a[href^='/tv?tab=']").map { |a| a.text.strip }
       end
 
       it "opens on Videos and offers only the Videos and Podcasts tabs" do

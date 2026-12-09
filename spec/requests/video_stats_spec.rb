@@ -38,7 +38,7 @@ RSpec.describe "Video stats", type: :request do
       it "shows zeros and no charts" do
         get video_stats_path
         expect(tile_value("Videos")).to eq("0")
-        expect(response.body).not_to include("Genres", "By Decade", "By Resolution")
+        expect(page_html).not_to include("Genres", "By Decade", "By Resolution")
       end
     end
 
