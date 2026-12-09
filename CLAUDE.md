@@ -136,6 +136,7 @@ The rules:
 - **Focus rings are `interactive`.** A ring inset on a primary fill is `on-primary` (the TV filter's selected segment).
 - **Under `hero-backdrop`** (fullscreen now playing and the screensaver), `--color-interactive` is the scheme's `--hero-interactive`, for a hero where the usual interactive color reads under 3:1. Copy on the hero is `ink`, or sits on a `surface` card, as fullscreen now playing's does.
 - **The landing hero is the skyline image** (`hero2.webp`, full-bleed), not `hero-backdrop`. Only the wordmark (the page's h1), one line and the two buttons sit on it, at its foot, where `hero-fade` turns the picture into night, so the sun and the city stay clear (card SYN-110). The pitch is the first band under the hero.
+- **The artist banner** (`ArtistBanner::Component`) puts copy over a picture too: the artist's cover, blurred, under a `bg-media/40` scrim and `hero-fade`, with the name and pills at its foot and the back link on a `bg-media/60 text-on-media` chip. `contrast_spec` can't measure a picture, so check a change to it by eye on a bright cover.
 - **The brand gradient and glow have one home:** the hero's wordmark (`Logo::Component` at size `:lg`, through the `brand-wordmark` utility). Every other wordmark is `ink`.
 - **Landing sections open as the original page did:** an eyebrow in `headline` over a centered heading in the display face's capitals, through `static/landing/_heading`. Feature and pillar titles are the display face, in `ink`.
 - **The panel (`panel-backdrop`) is the landing's two app cards.** It holds ink and muted copy only: links, errors and faint text fall under 4.5:1 near its top, so modals stay on `surface`.
@@ -200,9 +201,16 @@ The Listen pages:
 - **`/music` is the Library** (`LibraryOverview`): the categories, counted where a count means something, and the Recently Added albums (`Album.recently_added`, shared with Home). `/music?tab=X` answers 301 to the page that tab became, filters kept (`MusicController::TAB_PAGES`).
 - **`/internet-radio` is Radio**: the user's own stations (`external_streams`) on a shelf above the station directory.
 - **Index pages** open with `PageHeader::Component`: a back link, the title, a subtitle and the page's actions.
-- **Album, playlist, smart playlist and artist pages** open with `CollectionHero::Component`: big art, an eyebrow, the title, a meta line, then Play, Shuffle, the page's own actions and a More menu. Play and Shuffle act on the page's `play-all` controller, which wraps the hero and the list, so they queue the rows on the page: up to 24 on an album page, 50 on a playlist page.
+- **Album, playlist, smart playlist and song pages** open with `CollectionHero::Component`, in Apple Music's arrangement (card SYN-116): the art, the title, a byline in the link color, a small uppercase meta line, then the Play and Shuffle pills, the page's own actions and a More menu. A phone centers it all under the art. There is no eyebrow.
+- **Play and Shuffle are labelled pills** (`PlayButtons::Component`, both `bg-primary`). They act on the page's `play-all` controller, which wraps the pills and the list, so they queue the rows on the page: up to 100 on an album page, 50 on a playlist or Songs page. A page that plays some other way passes its own button through the hero's `play_buttons` slot, with `PlayButtons::Component::PILL`.
 - **Shuffle plays.** `play_all#shufflePlay` sends `queue:playAll` with `shuffle: true` from a random row, and the queue turns the player's shuffle on. Saving a new order is **Shuffle saved order**, in the More menu.
-- **The artist page** leads with Top Songs (`Artist#top_tracks`: the ten most-played, then album order), above the albums.
+- **Album cards** are one partial, `albums/_card`, everywhere (Albums, Home, Library, Search, the artist page): the cover with a hairline ring, the title, and a subtitle (the artist, or the year where the artist goes without saying), with no box. It keeps the `collection-card` hooks, so the Albums grid's list view still lays them out.
+- **`/artists` is an A–Z list**, as on the iPhone: a round picture and the name on each row, under letter headers when sorted by name (the default), 100 a page. `Artist.sorted` orders the name `COLLATE NOCASE`, since SQLite's byte order files "abba" after "Zed". `Artist#index_letter` drops accents ("Édith" under E) and files anything else under #; the page groups with `group_by`, so a name NOCASE sorts late still lands in its letter.
+- **An artist's picture is `Artist#cover`**: the cover of their most recently added album that has one, read from loaded albums (`among:` takes a page's own).
+- **The album page**: the hero's meta line is the genre and year. The list has no headings row; an album on more than one disc, sorted by track number, opens each disc with "Disc N" inside the rows container (the queue reads only song rows). Under it, the year and "12 songs, 48 minutes" (`DurationFormatter.words`), then a **More by** shelf of the artist's other albums (`Album#more_by_artist`, newest first). The Sort control stays, small and to the right, for podcast albums.
+- **The artist page** opens with `ArtistBanner::Component`: a band across `<main>` (negative margins cancel its padding) of the artist's cover, blurred, under a `bg-media/40` scrim and `hero-fade`, with the name, the pills, favorite and a More menu at its foot and a back chip (`bg-media/60 text-on-media`) at the top. With no cover it is a plain `bg-raised` band. Then **Top Songs** (`Artist#top_tracks`: the ten most-played, then album order) as `TrackTile`s, then an **Albums** shelf, newest first (`Album.newest_first`).
+- **Songs** (`/tracks`) has the pills under its title and counts the songs.
+- **The song page** (`/tracks/:id`) is the hero (cover, title, artist, album and year), its Play the song's own `song-row`; favorite and add to playlist; Download, Enrich metadata (YouTube only), Edit and Delete in the More menu. Then the music video when there is one, the lyrics set large (`Lyrics::Component`'s `text_class`), and the details: track, disc, duration, bitrate, format, tags and the playlists the song is in.
 - **Search** shows artists and albums on shelves, and the songs in a playable `TrackList`.
 
 ### Playback Event Chain (Stimulus)
@@ -328,9 +336,13 @@ Every list of rows sits in a `TrackList::Component` (`album_column:`, `headings:
 
 `TrackActions::Component` draws favorite and add to playlist, then a More menu: Add to queue (`song-row#addToQueue`), Go to album, Go to artist, Download and Edit. A page adds its own items through `menu_items`: a playlist adds Remove from this playlist.
 
+`TracksHelper#song_row_data` holds the `data-song-row-*` values the player reads (`track_builder.js`): id, title, artist, album, duration, cover, podcast, gain, stream, YouTube id and the native URLs. A `TrackRow`, a `TrackTile` and the song page's Play all carry them.
+
+`TrackTile::Component` is a song in the artist page's Top Songs grid: the cover, the title, the album and year, and a `trailing` slot for `TrackActions`. Like a row, a tap plays from it and its siblings are the queue, so the page keeps all ten tiles in one container and runs the ranks down the columns with CSS (auto rows, so a short list leaves no gaps).
+
 A list of tracks costs the same queries for 1 row as for 50 (card SYN-92):
 
-- **Preload.** `TrackRow::Component::PRELOAD` names what a row and its `TrackActions` read: artist, album, cover and audio. A list preloads it, as the playlist, smart playlist, Songs, artist and search pages do.
+- **Preload.** `TrackRow::Component::PRELOAD` names what a row and its `TrackActions` read: artist, album, cover and audio. A list preloads it, as the album, playlist, smart playlist, Songs, artist and search pages do.
 - **Favorites.** The favorite button reads `current_user_favorite`, one lookup of the user's favorites per request.
 - **The add-to-playlist menu loads when it opens.**
   - The row carries only the button and an empty `turbo-frame`. On open, `playlist_menu_controller.js` sets the frame's `src` from its `data-src`.
