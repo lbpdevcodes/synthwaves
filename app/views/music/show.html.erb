@@ -13,7 +13,7 @@
     <div class="flex gap-1 mb-6 border-b border-line overflow-x-auto flex-nowrap">
       <% @available_tabs.each do |key| %>
         <%= link_to tab_labels[key], music_path(tab: key),
-              class: "px-4 py-2.5 text-sm font-medium transition-colors -mb-px whitespace-nowrap #{@tab == key ? 'text-ink border-b-2 border-primary-strong' : 'text-muted hover:text-ink'}" %>
+              class: "px-4 py-2.5 text-sm font-medium transition-colors whitespace-nowrap #{@tab == key ? 'text-ink border-b-2 border-primary-strong' : 'text-muted hover:text-ink'}" %>
       <% end %>
     </div>
 
