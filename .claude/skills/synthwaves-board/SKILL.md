@@ -1,6 +1,6 @@
 ---
 name: synthwaves-board
-description: Operate the Synthwaves account on https://gosynapse.io through its Synapse MCP server — the "Synthwaves" kanban board (project 13, board 15) that runs this project, plus all 148 tools the account key reaches across inbox, knowledge base, notes, contacts, media, assistants, channels, workflows, automations and webhooks. Triggers whenever the user mentions the board, a card, a ticket, the backlog, "what should I work on", or asks to read or change anything in the Synthwaves account. Scoped to this repo only; the fleet-wide synapse-api skill covers the other deployments.
+description: Operate the Synthwaves account on https://hooks.wynston.ai through its Synapse MCP server — the "Synthwaves" kanban board (project 13, board 15) that runs this project, plus all 148 tools the account key reaches across inbox, knowledge base, notes, contacts, media, assistants, channels, workflows, automations and webhooks. Triggers whenever the user mentions the board, a card, a ticket, the backlog, "what should I work on", or asks to read or change anything in the Synthwaves account. Scoped to this repo only; the fleet-wide synapse-api skill covers the other deployments.
 ---
 
 # Synthwaves board
@@ -14,13 +14,13 @@ not ask the user to paste it.
 
 | Item | Value |
 | --- | --- |
-| MCP server | `synapse` → `POST https://gosynapse.io/synapse/mcp` |
+| MCP server | `synapse` → `POST https://hooks.wynston.ai/synapse/mcp` |
 | Tool prefix | `mcp__synapse__<tool>` |
 | Key | `config/go_synapse_api_key` (gitignored, mode 600) |
 | Engine | `synapse 0.1.5` — 148 tools |
 | Rate limit | 60 requests per minute |
 | Project | **13** — `Synthwaves`, card key prefix `SYN` (the only project) |
-| Board | **15** — `Synthwaves` → https://gosynapse.io/synapse/boards/15 |
+| Board | **15** — `Synthwaves` → https://hooks.wynston.ai/synapse/boards/15 |
 | Assignee | Leo Policastro is person **1**. He is the only one. |
 
 Columns on board 15, left to right:
@@ -283,7 +283,7 @@ The tools appear only after Claude Code connects the server at startup. If
 
 ```bash
 claude mcp remove synapse -s local
-claude mcp add --transport http synapse https://gosynapse.io/synapse/mcp \
+claude mcp add --transport http synapse https://hooks.wynston.ai/synapse/mcp \
   -H "Authorization: Bearer $(tr -d '\n' < config/go_synapse_api_key)"
 ```
 
@@ -291,7 +291,7 @@ Until the restart, call the same tools over raw JSON-RPC. Cloudflare fronts this
 host and blocks unusual user agents with a 1010, so use `curl`:
 
 ```bash
-curl -sS -X POST https://gosynapse.io/synapse/mcp \
+curl -sS -X POST https://hooks.wynston.ai/synapse/mcp \
   -H "Authorization: Bearer $(tr -d '\n' < config/go_synapse_api_key)" \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call",
@@ -301,5 +301,5 @@ curl -sS -X POST https://gosynapse.io/synapse/mcp \
 The result arrives as JSON text at `.result.content[0].text`. A failed call
 returns `isError: true` with the reason in the same field. A dead or revoked key
 returns HTTP 401 with `-32001`; mint a new one at
-https://gosynapse.io/synapse/admin/access_keys and write it to
+https://hooks.wynston.ai/synapse/admin/access_keys and write it to
 `config/go_synapse_api_key`.

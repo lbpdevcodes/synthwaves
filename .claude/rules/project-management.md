@@ -1,7 +1,7 @@
 # Project Management
 
 Every piece of work in this repo runs through a card on the Synthwaves kanban
-board: project 13, board 15, at https://gosynapse.io/synapse/boards/15.
+board: project 13, board 15, at https://hooks.wynston.ai/synapse/boards/15.
 The `synthwaves-board` skill holds the column ids, the tool calls and the traps.
 Read that skill before you touch the board.
 
