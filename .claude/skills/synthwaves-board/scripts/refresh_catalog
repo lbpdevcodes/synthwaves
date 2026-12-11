@@ -12,7 +12,7 @@
 #
 # Overrides:
 #   GO_SYNAPSE_KEY_FILE   default: config/go_synapse_api_key
-#   GO_SYNAPSE_MCP_URL    default: https://gosynapse.io/synapse/mcp
+#   GO_SYNAPSE_MCP_URL    default: https://hooks.wynston.ai/synapse/mcp
 
 require "json"
 require "net/http"
@@ -23,7 +23,7 @@ REPO_ROOT = SKILL_DIR.parent.parent.parent
 REFERENCES = SKILL_DIR.join("references")
 
 DEFAULT_KEY_FILE = REPO_ROOT.join("config", "go_synapse_api_key")
-DEFAULT_URL = "https://gosynapse.io/synapse/mcp"
+DEFAULT_URL = "https://hooks.wynston.ai/synapse/mcp"
 
 SCRIPT_PATH = ".claude/skills/synthwaves-board/scripts/refresh_catalog"
 

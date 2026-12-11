@@ -7,5 +7,5 @@
 # The key is read from the file at load time; no syn_ string is ever written
 # into this config. See .claude/skills/synthwaves-board/SKILL.md.
 mcp add synapse --type http \
-  --url "https://gosynapse.io/synapse/mcp" \
+  --url "https://hooks.wynston.ai/synapse/mcp" \
   --header Authorization "Bearer $(tr -d '\n' < config/go_synapse_api_key)"
