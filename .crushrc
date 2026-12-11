@@ -1,0 +1,11 @@
+# Crush project config for synthwaves.fm
+#
+# The Synthwaves kanban board runs inside Synapse. Its 148 MCP tools (the board
+# plus inbox, knowledge, notes, contacts, and more) are reached through the
+# account access key stored gitignored at config/go_synapse_api_key.
+#
+# The key is read from the file at load time; no syn_ string is ever written
+# into this config. See .claude/skills/synthwaves-board/SKILL.md.
+mcp add synapse --type http \
+  --url "https://gosynapse.io/synapse/mcp" \
+  --header Authorization "Bearer $(tr -d '\n' < config/go_synapse_api_key)"
