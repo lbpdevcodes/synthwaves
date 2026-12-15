@@ -7,10 +7,10 @@ image: synthwaves_fm
 # Deploy to these servers.
 servers:
   web:
-    - 172.233.175.240
+    - 172.235.129.120
   job:
     hosts:
-      - 172.233.175.240
+      - 172.235.129.120
     cmd: bin/jobs
     # options:
     #   group-add: "988"
@@ -96,6 +96,8 @@ builder:
   #   - GITHUB_TOKEN
   #   - RAILS_MASTER_KEY
 
-# Use a different ssh user than root
-# ssh:
-#   user: app
+# This host also runs tendeuce's poker-ssh game, which publishes port 22, so sshd listens on 23234.
+ssh:
+  port: 23234
+  # Use a different ssh user than root
+  # user: app
