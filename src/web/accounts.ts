@@ -18,6 +18,21 @@ export const hashPassword = (password: string) => bcrypt.hash(password, COST);
 
 export const isEmailAddress = (text: string) => /^[^\s@]+@[^\s@]+$/.test(text.trim());
 
+export async function changePassword(db: D1Database, userId: number, password: string): Promise<void> {
+  await save(db, userId, "password_digest", await hashPassword(password));
+}
+
+// Stored as it is, since Subsonic's token is made from the password itself.
+export const setSubsonicPassword = (db: D1Database, userId: number, password: string): Promise<void> =>
+  save(db, userId, "subsonic_password", password);
+
+async function save(db: D1Database, userId: number, column: string, value: string): Promise<void> {
+  await db
+    .prepare(`UPDATE "users" SET "${column}" = ?, "updated_at" = ? WHERE "id" = ?`)
+    .bind(value, railsTimestamp(new Date()), userId)
+    .run();
+}
+
 // SecureRandom.hex.
 export const randomHex = (bytes: number) =>
   [...crypto.getRandomValues(new Uint8Array(bytes))].map((byte) => byte.toString(16).padStart(2, "0")).join("");

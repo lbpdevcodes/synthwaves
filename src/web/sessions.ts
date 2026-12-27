@@ -66,6 +66,13 @@ export async function endSession(c: Context<{ Bindings: Env }>): Promise<void> {
   deleteCookie(c, COOKIE, { path: "/" });
 }
 
+// Every session of the user's but this one.
+export async function endOtherSessions<E extends { Bindings: Env }>(c: Context<E>, userId: number): Promise<void> {
+  await c.env.DB.prepare(`DELETE FROM "sessions" WHERE "user_id" = ? AND "id" <> ?`)
+    .bind(userId, await sessionId(c))
+    .run();
+}
+
 async function sessionId<E extends { Bindings: Env }>(c: Context<E>): Promise<number | null> {
   const value = await getSignedCookie(c, c.env.SECRET_KEY_BASE, COOKIE);
   return value && /^\d+$/.test(value) ? Number(value) : null;

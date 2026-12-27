@@ -31,7 +31,7 @@ const USAGE = `Usage: bin/import_videos FOLDER [options]
     --animated     File every video as animated
     --host URL     Default: ENV[SYNTHWAVES_HOST] or https://synthwaves.fm
 
-Set SYNTHWAVES_CLIENT_ID and SYNTHWAVES_SECRET_KEY to an API key (create one at /api_keys).
+Set SYNTHWAVES_CLIENT_ID and SYNTHWAVES_SECRET_KEY to an API key (make one on your library's /settings page).
 `;
 
 const OPTIONS = {

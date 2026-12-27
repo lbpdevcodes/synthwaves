@@ -1,6 +1,6 @@
 # Web pages and sign-in
 
-**Web** (`src/web/`, mounted at `/`): sign-in, the profile page, the
+**Web** (`src/web/`, mounted at `/`): setup, sign-in, settings, the
 downloads, and what the [React app](react-app.md) reads.
 
 - `/session/new` is a plain login page (Hono JSX, `pages.tsx`), an HTML form with
@@ -12,8 +12,11 @@ downloads, and what the [React app](react-app.md) reads.
   Origin checked) adds a `sessions` row and sets a `session_id` cookie signed
   with `SECRET_KEY_BASE`. It lasts 400 days, a browser's limit, where Rails'
   `permanent` says 20 years.
-- `/profile` says who is signed in, with Sign out (a POST with
-  `_method=delete`).
+- `/settings` (`settings.tsx`, `settings-page.tsx`) is the account's own page, as
+  plain forms: what a Subsonic app needs to connect, API keys, the password, and
+  Sign out. A new key's secret is in the answer to the form that made it, and
+  nowhere after. Changing the password ends every other session. `/profile`
+  leads there.
 - `/up` answers 200, for a client to check before it connects.
 - The desktop app's builds (`downloads.ts`), from the private R2 bucket
   `synthwaves-releases` (the `RELEASES` binding): `/download/mac`,
