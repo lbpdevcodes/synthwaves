@@ -1,7 +1,7 @@
 // Loads a production snapshot of the Rails database into D1.
 //
 //   node scripts/import-production.ts --snapshot tmp/snapshots/production.sqlite3 \
-//     --field-keys tmp/snapshots/youtube_api_keys.json [--remote]
+//     --field-keys tmp/snapshots/youtube_api_keys.json [--remote --database <name>]
 //
 // The snapshot is one of Rails' nightly backups, and
 // --field-keys is the output of scripts/decrypt-rails-fields.rb. FIELD_ENCRYPTION_KEY
@@ -20,12 +20,20 @@ import { insertStatements, sequenceStatements, type Row, type Sequence } from ".
 const TABLES = LIBRARY_TABLES;
 
 const { values: options } = parseArgs({
-  options: { snapshot: { type: "string" }, "field-keys": { type: "string" }, remote: { type: "boolean" } },
+  options: {
+    snapshot: { type: "string" },
+    "field-keys": { type: "string" },
+    remote: { type: "boolean" },
+    database: { type: "string" },
+  },
 });
 if (!options.snapshot || !options["field-keys"]) throw new Error("--snapshot and --field-keys are required");
 
 const snapshot = new DatabaseSync(options.snapshot, { readOnly: true });
 const target = options.remote ? "--remote" : "--local";
+// wrangler.jsonc names no database, so a remote one goes by the name it has in the account.
+if (options.remote && !options.database) throw new Error("--remote needs --database, the D1 database's name");
+const database = options.database ?? "DB";
 
 function fieldEncryptionKey(): string {
   const fromEnv = process.env.FIELD_ENCRYPTION_KEY;
@@ -79,7 +87,7 @@ async function importSql(): Promise<string> {
 }
 
 function d1(args: string[]): string {
-  return execFileSync("npx", ["wrangler", "d1", "execute", "synthwaves", target, "--yes", ...args], {
+  return execFileSync("npx", ["wrangler", "d1", "execute", database, target, "--yes", ...args], {
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
   });

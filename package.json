@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
+    "deploy": "node scripts/deploy/main.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit && tsc --noEmit -p web",
-    "types": "wrangler types --strict-vars=false",
+    "types": "wrangler types --strict-vars=false --env-file .dev.vars.example",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "process": "node scripts/process/main.ts",

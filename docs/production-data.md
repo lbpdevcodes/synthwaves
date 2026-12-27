@@ -8,7 +8,7 @@
 - **Importing a snapshot of the Rails database:**
   1. Decrypt the one Rails-encrypted column from the Rails checkout:
      `cd ../synthwaves && bundle exec ruby ../synthwaves-api/scripts/decrypt-rails-fields.rb <snapshot> <keys.json>`
-  2. Load it: `node scripts/import-production.ts --snapshot <snapshot> --field-keys <keys.json> [--remote]`.
+  2. Load it: `node scripts/import-production.ts --snapshot <snapshot> --field-keys <keys.json> [--remote --database <name>]`.
      It replaces the target's rows, rebuilds `tracks_search`, and fails unless
      every table's count matches the snapshot with no foreign key violations.
   3. Delete `keys.json`, which holds the plaintext.
