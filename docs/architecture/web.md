@@ -9,6 +9,8 @@ downloads, and what the [React app](react-app.md) reads.
   Origin checked) adds a `sessions` row and sets a `session_id` cookie signed
   with `SECRET_KEY_BASE`. It lasts 400 days, a browser's limit, where Rails'
   `permanent` says 20 years.
+- `/api/v1/native/credentials` trades that cookie for the Subsonic credentials. The
+  desktop app makes its editing token from them, with `auth/native_token`.
 - `/profile` says who is signed in, with Sign out (a POST with
   `_method=delete`).
 - `/up` answers 200, for a client to check before it connects.
