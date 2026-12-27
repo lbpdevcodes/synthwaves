@@ -1,4 +1,4 @@
-// Uploads the music files in a folder to synthwaves.fm, each filed as a track with its own tags and cover.
+// Uploads the music files in a folder to your library, each filed as a track with its own tags and cover.
 // A track the server has already, with audio, is left as it is there. The files stay on this computer
 // unless --delete says otherwise.
 //
@@ -9,29 +9,30 @@ import { join, resolve, sep } from "node:path";
 import { SynthwavesApi } from "../lib/api.ts";
 import { Connection } from "../lib/connection.ts";
 import { ScriptError } from "../lib/errors.ts";
+import { libraryAt } from "../lib/library.ts";
 import { Uploads } from "../lib/uploads.ts";
 import { filesUnder, sortedByPath } from "./folder-scan.ts";
 import { keepAwake } from "./keep-awake.ts";
 import { MusicFolder } from "./music-folder.ts";
 import { isMusic, MusicImporter } from "./music-importer.ts";
 import { MusicLog } from "./music-log.ts";
-import { accountFor, HOST, isFolder, readOptions, runScript } from "./script.ts";
+import { accountFor, isFolder, readOptions, runScript } from "./script.ts";
 
 const USAGE = `Usage: bin/import_music FOLDER [options]
     --dry-run         List what it would upload, and upload nothing
     --exclude PATH    Leave out this folder (repeatable). Default: ~/Music/Music, the Music app's library,
                       unless FOLDER is inside it
     --delete          Delete each file from this computer once the server has it, and the folders that empties
-    --host URL        Default: ENV[SYNTHWAVES_HOST] or https://synthwaves.fm
+    --host URL        Your library's address. Default: ENV[SYNTHWAVES_HOST]
 
-Set SYNTHWAVES_CLIENT_ID and SYNTHWAVES_SECRET_KEY to an API key (create one at /api_keys).
+Set SYNTHWAVES_CLIENT_ID and SYNTHWAVES_SECRET_KEY to an API key (make one on your library's /settings page).
 `;
 
 const OPTIONS = {
   "dry-run": { type: "boolean" },
   exclude: { type: "string", multiple: true },
   delete: { type: "boolean" },
-  host: { type: "string", default: HOST },
+  host: { type: "string" },
 } as const;
 
 async function main(argv: string[], signal: AbortSignal): Promise<number> {
@@ -42,9 +43,10 @@ async function main(argv: string[], signal: AbortSignal): Promise<number> {
   }
   const folder = resolve(positionals[0]);
   if (!isFolder(folder)) throw new ScriptError(`no such folder: ${folder}`);
-  const account = values["dry-run"] ? null : accountFor(values.host);
+  const host = libraryAt(values.host);
+  const account = values["dry-run"] ? null : accountFor(host);
   const files = await musicUnder(folder, values.exclude);
-  const music = new MusicFolder(folder, files, new MusicLog(folder, values.host), process.stdout);
+  const music = new MusicFolder(folder, files, new MusicLog(folder, host), process.stdout);
   if (!account) {
     await music.plan();
     return 0;

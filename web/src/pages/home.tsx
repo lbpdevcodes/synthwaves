@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { QuietLink } from "../components/buttons";
 import { Mosaic, Cover } from "../components/cover";
-import { HeartIcon, PlayIcon, ShuffleIcon } from "../components/icons";
+import { HeartIcon, PlayIcon, SettingsIcon, ShuffleIcon } from "../components/icons";
 import { Loaded, Note, PageTitle, Shelf } from "../components/page";
 import { SongRow } from "../components/song-list";
 import { TileGrid } from "../components/tile-grid";
@@ -19,7 +20,15 @@ export function HomePage() {
 
   return (
     <>
-      <PageTitle>Listen</PageTitle>
+      <PageTitle
+        beside={
+          <QuietLink href="/settings" label="Settings">
+            <SettingsIcon />
+          </QuietLink>
+        }
+      >
+        Listen
+      </PageTitle>
       <QuickPlays favorites={playlists.data?.find(({ id }) => id === "favorites")?.cover_ids} />
       {recent.length > 0 && (
         <Shelf title="Playlists">

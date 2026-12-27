@@ -16,7 +16,7 @@ export const postJson = (path: string, body: unknown, headers: Record<string, st
 
 export const bearer = (token: string) => ({ headers: { authorization: `Bearer ${token}` } });
 
-// An API key as /api_keys makes one, hashed at bcrypt's lowest cost so tests stay fast.
+// An API key as /settings makes one, hashed at bcrypt's lowest cost so tests stay fast.
 export async function createApiKey(
   userId: number,
   { clientId = "bc_0123456789abcdef0123456789abcdef", secret = "s3cret-key", expiresAt = null as string | null } = {},

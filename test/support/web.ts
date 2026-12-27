@@ -29,11 +29,28 @@ const assets = {
   },
 };
 
-export const open = (path: string, cookie?: string, init: RequestInit = {}) =>
+export const open = (path: string, cookie?: string, init: RequestInit = {}, vars: Partial<Env> = {}) =>
   web.request(
     `${ORIGIN}${path}`,
     { ...init, headers: { ...(cookie ? { cookie } : {}), ...(init.headers as Record<string, string>) } },
-    { ...env, ASSETS: assets },
+    { ...env, ASSETS: assets, ...vars },
+  );
+
+// A form sent as the site's own page would send it.
+export const submit = (
+  path: string,
+  fields: Record<string, string>,
+  { cookie, headers, vars }: { cookie?: string; headers?: Record<string, string>; vars?: Partial<Env> } = {},
+) =>
+  open(
+    path,
+    cookie,
+    {
+      method: "POST",
+      headers: { origin: ORIGIN, "content-type": "application/x-www-form-urlencoded", ...headers },
+      body: new URLSearchParams(fields).toString(),
+    },
+    vars,
   );
 
 export const cookieFrom = (response: Response, name: string) =>

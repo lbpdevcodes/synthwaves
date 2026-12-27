@@ -1,6 +1,8 @@
 // Deploys a site to whichever Cloudflare account is signed in. wrangler.jsonc names no database or
 // bucket, so that anyone can deploy it: the first deploy makes them, and later ones keep them. Wrangler
 // can't migrate a database it has no id for, so the id comes from the Worker as it is deployed now.
+import { missingSecrets } from "./secrets.ts";
+
 export interface Ran {
   status: number | null;
   stdout: string;
@@ -13,6 +15,7 @@ export interface Site {
   migrate: (databaseId: string) => Ran;
   // With the name of a bucket to bind as MEDIA, or null to keep or make the site's own.
   deploy: (bucket: string | null) => Ran;
+  addSecrets: (secrets: Record<string, string>) => Ran;
 }
 
 interface Binding {
@@ -24,16 +27,26 @@ interface Binding {
 // What Cloudflare answers for a Worker that isn't there.
 const NO_WORKER = "code: 10007";
 
-export function deploySite(site: Site): void {
+// Answers a new site's setup code, which its owner makes the account with, or null.
+export function deploySite(site: Site): { setupCode: string | null } {
   const live = bindings(site);
   const existing = databaseIn(live);
   if (existing) migrate(site, existing);
   succeed(site.deploy(unboundBucket(live)), "The deploy failed.");
-  if (existing) return;
+  if (!existing) migrate(site, newDatabase(site));
+  return addMissingSecrets(site, live);
+}
 
+function newDatabase(site: Site): string {
   const made = databaseIn(bindings(site));
   if (!made) throw new Error(`${site.worker} was deployed with no database bound as DB.`);
-  migrate(site, made);
+  return made;
+}
+
+function addMissingSecrets(site: Site, live: Binding[]): { setupCode: string | null } {
+  const secrets = missingSecrets((name) => named(live, name) !== undefined);
+  if (Object.keys(secrets).length) succeed(site.addSecrets(secrets), "Adding the site's secrets failed.");
+  return { setupCode: secrets.SETUP_CODE ?? null };
 }
 
 // What the live Worker has bound: nothing, for a site not deployed yet. Any other trouble stops the

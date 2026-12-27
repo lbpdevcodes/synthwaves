@@ -49,14 +49,14 @@ export function choiceOption(option: string, value: string | undefined, choices:
   throw new ScriptError(`invalid argument: --${option} ${value}`);
 }
 
-export const HOST = process.env.SYNTHWAVES_HOST ?? "https://synthwaves.fm";
-
 // The API key, from the options when the command takes them, else from the environment.
 export function accountFor(host: string, given: { clientId?: string; secretKey?: string } = {}): Account {
   const clientId = given.clientId || process.env.SYNTHWAVES_CLIENT_ID;
   const secretKey = given.secretKey || process.env.SYNTHWAVES_SECRET_KEY;
   if (clientId && secretKey) return { host, clientId, secretKey };
-  throw new ScriptError("set SYNTHWAVES_CLIENT_ID and SYNTHWAVES_SECRET_KEY (create an API key at /api_keys)");
+  throw new ScriptError(
+    "set SYNTHWAVES_CLIENT_ID and SYNTHWAVES_SECRET_KEY (make an API key on your library's /settings page)",
+  );
 }
 
 export const isFile = (path: string): boolean => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;

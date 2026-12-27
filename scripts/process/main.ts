@@ -3,7 +3,7 @@
 // reading on each file, and reports each result. It runs until nothing is left that it hasn't tried,
 // and does nothing when nothing is pending.
 //
-//   SYNTHWAVES_CLIENT_ID=bc_... SYNTHWAVES_SECRET_KEY=... node scripts/process/main.ts [--host URL]
+//   SYNTHWAVES_CLIENT_ID=bc_... SYNTHWAVES_SECRET_KEY=... node scripts/process/main.ts --host URL
 //
 // Needs ffmpeg and ffprobe (brew install ffmpeg). Files stream to and from disk, never into memory, so
 // a film converts in the temp folder's room, not the Mac's RAM.
@@ -17,25 +17,29 @@ import type { ReadableStream as NodeWebStream } from "node:stream/web";
 import { parseArgs } from "node:util";
 import { parseFile } from "music-metadata";
 import { conversionStrategy } from "../../src/videos/conversion-strategy.ts";
-import { SynthwavesApi } from "../lib/api.ts";
+import { accountFor } from "../import/script.ts";
+import { SynthwavesApi, type Account } from "../lib/api.ts";
 import { execute, lastLine } from "../lib/command.ts";
 import { Connection } from "../lib/connection.ts";
 import { durationArgs, loudnessArgs, mp3Args, parseLoudness } from "../lib/ffmpeg.ts";
+import { libraryAt } from "../lib/library.ts";
 import { localFile } from "../lib/local-file.ts";
 import { conversionArgs, probeArgs, thumbnailArgs, videoDetails } from "../lib/video.ts";
 import { WorkApi, type WorkItem } from "./api.ts";
 import { tagsOf, type Tags } from "../lib/tags.ts";
 
-const { values } = parseArgs({
-  options: { host: { type: "string", default: process.env.SYNTHWAVES_HOST ?? "https://synthwaves.fm" } },
-});
-const clientId = process.env.SYNTHWAVES_CLIENT_ID;
-const secretKey = process.env.SYNTHWAVES_SECRET_KEY;
-if (!clientId || !secretKey) {
-  console.error("Set SYNTHWAVES_CLIENT_ID and SYNTHWAVES_SECRET_KEY (an API key from /api_keys).");
-  process.exit(2);
+const { values } = parseArgs({ options: { host: { type: "string" } } });
+const api = new WorkApi(new SynthwavesApi(new Connection(), account()));
+
+// Without one there is nothing to do, so it ends here.
+function account(): Account {
+  try {
+    return accountFor(libraryAt(values.host));
+  } catch (error) {
+    console.error((error as Error).message);
+    process.exit(2);
+  }
 }
-const api = new WorkApi(new SynthwavesApi(new Connection(), { host: values.host!, clientId, secretKey }));
 
 type Handler = (item: WorkItem, path: string) => Promise<Record<string, unknown>>;
 
