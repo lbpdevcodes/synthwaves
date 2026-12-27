@@ -11,10 +11,11 @@ On a machine without them, the import below is skipped.
 @~/software/synthwaves-ops/api/CLAUDE.md
 
 - Commits and code comments name cards as `SYN-n`. The board is private.
-- **A deploy reaches synthwaves.fm itself.** The route `synthwaves.fm/*` sends every
-  request to the Worker, and needs the domain's proxied DNS record. Touch no DNS record
+- **The maintainer's deploy reaches synthwaves.fm itself.** The route `synthwaves.fm/*`, set in the
+  dashboard, sends every request to the Worker, and needs the domain's proxied DNS record. Touch no DNS record
   or other zone setting without the user's go-ahead.
-- Put no account detail, backup location or other production fact in this repo.
+- Put no account detail, backup location or other production fact in this repo. Anyone can host it, so
+  a domain, id or bucket name in `wrangler.jsonc` would break their deploy.
 
 ## Commands
 
@@ -26,8 +27,9 @@ npm run build:web        # build the React app into public/app/ (wrangler dev an
 npm run lint             # ESLint, then Prettier --check
 npm run format           # Prettier --write
 npm run dev              # wrangler dev, on a local D1 in .wrangler/
-npx wrangler d1 migrations apply synthwaves --local   # migrate the dev database
-npx wrangler types --strict-vars=false   # regenerate worker-configuration.d.ts after editing wrangler.jsonc
+npx wrangler d1 migrations apply DB --local   # migrate the dev database
+npm run types            # regenerate worker-configuration.d.ts after editing wrangler.jsonc or .dev.vars.example
+npm run deploy           # migrate and deploy, to the account wrangler is signed in to
 ```
 
 ## Architecture

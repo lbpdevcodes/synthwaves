@@ -13,7 +13,7 @@
   ephemeral `enrichment_claims` and `enrichment_runs` (0007).
 - `npm run types` regenerates `worker-configuration.d.ts` with
   `--strict-vars=false`, so a var such as `PURGE_BLOBS` is a string, not the
-  one value `wrangler.jsonc` gives it.
+  one value `wrangler.jsonc` gives it. The secrets' names come from `.dev.vars.example`.
 - **D1 binds at most 100 parameters** per statement, and local D1 enforces it.
   Lists of ids go into the SQL as integer literals (`src/db/id-list.ts`).
 - **Statements copied from Rails carry literal values** (`src/db/literal.ts`),

@@ -4,10 +4,11 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-08",
   "compatibility_flags": ["nodejs_compat"],
-  // synthwaves.fm/* is a route (SYN-178), which sends every request to the Worker. It needs the domain's
-  // proxied DNS record: without the route or the record, the site is down.
-  "routes": [{ "pattern": "synthwaves.fm/*", "zone_name": "synthwaves.fm" }],
-  "workers_dev": false,
+  // Nothing here belongs to one account, so anyone can deploy it and take updates without conflicts. A
+  // site's own domain, and its STORAGE_ENDPOINT and STORAGE_BUCKET, are set in its Cloudflare dashboard,
+  // which a deploy leaves alone (keep_vars). See docs/deployment.md.
+  "keep_vars": true,
+  "workers_dev": true,
   "preview_urls": false,
   // Workers Logs: each request's and cron's outcome, logs and CPU time. Query strings stay out of them,
   // since Subsonic sends its credentials there (u with t and s, or p).
@@ -15,16 +16,12 @@
   "assets": { "directory": "./public", "binding": "ASSETS" },
   // The React app (web/) builds into public/app/ before wrangler dev and deploy.
   "build": { "command": "npm run build:web", "watch_dir": ["web/src"] },
-  // The R2 bucket synthwaves, through its S3 API: every object at the root, named by its blob key, copied
-  // from Rails' Linode folder (SYN-177). R2 encrypts every object at rest. STORAGE_ACCESS_KEY_ID and
-  // STORAGE_SECRET_ACCESS_KEY are secrets: an R2 token for this bucket only (.dev.vars has it as R2_*).
+  // Files are stored through R2's S3 API: every object at the bucket's root, named by its blob key.
   "vars": {
-    "STORAGE_ENDPOINT": "https://91ca54d7850d252a697743ed85f8491b.r2.cloudflarestorage.com",
-    "STORAGE_BUCKET": "synthwaves",
     "STORAGE_PREFIX": "",
     "STORAGE_REGION": "auto",
     // "on" lets the hourly sweep delete the blobs the writes recorded in blob_purges, rows and objects,
-    // as ActiveStorage::PurgeJob did. On since the cutover (SYN-178): D1 is the only library now.
+    // as ActiveStorage::PurgeJob did.
     "PURGE_BLOBS": "on",
     // MusicBrainz asks for at most one request a second: the wait before each (MIN_REQUEST_INTERVAL).
     "MUSICBRAINZ_INTERVAL_MS": "1100",
@@ -34,14 +31,7 @@
   "triggers": { "crons": ["*/5 * * * *", "17 * * * *", "0 3 * * *"] },
   // The desktop app's builds, which src/web/downloads.ts serves. Private, and apart from the library's
   // bucket.
-  "r2_buckets": [{ "binding": "RELEASES", "bucket_name": "synthwaves-releases" }],
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "synthwaves",
-      // Created in eastern North America (ENAM), near the bucket in Miami (SYN-174).
-      "database_id": "9b9efd51-b1ca-4651-8013-0bad21053839",
-      "migrations_dir": "migrations",
-    },
-  ],
+  "r2_buckets": [{ "binding": "RELEASES" }],
+  // No id: the first deploy makes the database, and later ones keep it (scripts/deploy/).
+  "d1_databases": [{ "binding": "DB", "migrations_dir": "migrations" }],
 }
