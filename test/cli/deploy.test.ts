@@ -20,10 +20,14 @@ function account({ now, after = [DATABASE], fails }: { now: object[] | null; aft
     if (step === "deployments status") return bindings ? ok({ versions: [{ version_id: "v1" }] }) : NO_WORKER;
     if (step === "versions view") return ok({ resources: { bindings } });
     steps.push(args.join(" "));
-    if (args[0] === "deploy") bindings = after;
     return ok();
   };
-  return { steps, site: { worker: "library", wrangler, migrate: (id: string) => wrangler(["migrate", id]) } };
+  const deploy = (bucket: string | null): Ran => {
+    steps.push(bucket ? `deploy with ${bucket}` : "deploy");
+    bindings = after;
+    return ok();
+  };
+  return { steps, site: { worker: "library", wrangler, deploy, migrate: (id: string) => wrangler(["migrate", id]) } };
 }
 
 describe("deploying a site", () => {
@@ -41,6 +45,27 @@ describe("deploying a site", () => {
     deploySite(site);
 
     expect(steps).toEqual(["deploy", "migrate db-1"]);
+  });
+
+  // Before SYN-204 a site named its bucket in a variable. A new bucket in its place would look like an
+  // empty library.
+  it("keeps the bucket a site already stores its files in", () => {
+    const named = { name: "STORAGE_BUCKET", type: "plain_text", text: "music" };
+    const { steps, site } = account({ now: [DATABASE, named] });
+
+    deploySite(site);
+
+    expect(steps).toEqual(["migrate db-1", "deploy with music"]);
+  });
+
+  it("leaves the bucket alone once the site has it bound", () => {
+    const named = { name: "STORAGE_BUCKET", type: "plain_text", text: "music" };
+    const bound = { name: "MEDIA", type: "r2_bucket", bucket_name: "films" };
+    const { steps, site } = account({ now: [DATABASE, named, bound] });
+
+    deploySite(site);
+
+    expect(steps).toEqual(["migrate db-1", "deploy"]);
   });
 
   it("treats a Worker with no database yet as a new site", () => {

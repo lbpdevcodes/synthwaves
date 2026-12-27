@@ -2,7 +2,7 @@ import type { Context } from "hono";
 import { railsTimestamp } from "../lib/rails-time";
 import type { SignedIn } from "../rest/authentication";
 import { json } from "../rest/respond";
-import { presignedGet } from "../storage/bucket";
+import { fileUrl } from "../storage/files";
 import { storedFloat } from "../rest/active-model";
 import { applyConversion, applyTags, finish } from "./results";
 import { applyVideoConversion, videoFailed } from "./video-results";
@@ -14,6 +14,7 @@ import { MAC_KINDS } from "./queue";
 const MAX_ATTEMPTS = 3;
 const MAC_KIND_LIST = MAC_KINDS.map((kind) => `'${kind}'`).join(", ");
 const LISTED = 50;
+const LINK_LASTS = 60 * 60;
 
 interface WorkRow {
   id: number;
@@ -46,6 +47,7 @@ export async function listWork(c: Context<SignedIn>): Promise<Response> {
   const gone = results.filter((row) => row.user_id === null || row.key === null).map((row) => row.id);
   if (gone.length) await db.prepare(`DELETE FROM "pending_work" WHERE "id" IN (${gone.join(", ")})`).run();
   const mine = results.filter((row) => row.key !== null && row.user_id === c.get("user").id).slice(0, LISTED);
+  const origin = new URL(c.req.url).origin;
   const work = await Promise.all(
     mine.map(async (row) => ({
       id: row.id,
@@ -53,7 +55,12 @@ export async function listWork(c: Context<SignedIn>): Promise<Response> {
       [row.record_type === "Track" ? "track_id" : "video_id"]: row.record_id,
       details: row.details === null ? null : JSON.parse(row.details),
       file: {
-        url: await presignedGet(c.env, row.key!),
+        url: await fileUrl(
+          c.env,
+          origin,
+          { key: row.key!, filename: row.filename!, content_type: row.content_type },
+          { expiresIn: LINK_LASTS },
+        ),
         filename: row.filename,
         content_type: row.content_type,
         byte_size: row.byte_size,

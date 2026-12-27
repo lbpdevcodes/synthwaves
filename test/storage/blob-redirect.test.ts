@@ -3,6 +3,7 @@ import { exports } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
 import { blobRedirectUrl } from "../../src/storage/blob-redirect";
 import { resetLibrary } from "../support/library";
+import { readLink } from "../support/links";
 
 const ORIGIN = "https://synthwaves.fm";
 
@@ -50,13 +51,13 @@ describe("blobRedirectUrl, as url_for(attachment) writes it", () => {
 });
 
 describe("GET /rails/active_storage/blobs/redirect/:signed_id/*filename", () => {
-  it("redirects to the blob in the bucket for five minutes, cached privately as long", async () => {
+  it("redirects to a five-minute link to the file, cached privately as long", async () => {
     const id = await storeBlob("Archangel.mp3", "audio/mpeg", "audio-key");
 
     const response = await fetchRedirect(await blobRedirectUrl(ORIGIN, env, { id, filename: "Archangel.mp3" }));
 
     expect(response.status).toBe(302);
-    expect(new URL(response.headers.get("location")!).pathname).toBe("/media/files/audio-key");
+    expect(readLink(response.headers.get("location")!)).toMatchObject({ key: "audio-key", lasts: 300 });
     expect(response.headers.get("cache-control")).toBe("max-age=300, private");
   });
 
@@ -64,7 +65,7 @@ describe("GET /rails/active_storage/blobs/redirect/:signed_id/*filename", () => 
     const id = await storeBlob("cover.jpg", "image/jpeg");
     const url = await blobRedirectUrl(ORIGIN, env, { id, filename: "cover.jpg" });
     const disposition = async (target: string) =>
-      new URL((await fetchRedirect(target)).headers.get("location")!).searchParams.get("response-content-disposition");
+      readLink((await fetchRedirect(target)).headers.get("location")!).disposition;
 
     expect(await disposition(url)).toMatch(/^inline;/);
     expect(await disposition(`${url}?disposition=attachment`)).toMatch(/^attachment;/);
@@ -74,9 +75,9 @@ describe("GET /rails/active_storage/blobs/redirect/:signed_id/*filename", () => 
     const id = await storeBlob("art.svg", "image/svg+xml");
     const url = await blobRedirectUrl(ORIGIN, env, { id, filename: "art.svg" });
 
-    const location = new URL((await fetchRedirect(`${url}?disposition=inline`)).headers.get("location")!);
+    const location = (await fetchRedirect(`${url}?disposition=inline`)).headers.get("location")!;
 
-    expect(location.searchParams.get("response-content-disposition")).toMatch(/^attachment;/);
+    expect(readLink(location).disposition).toMatch(/^attachment;/);
   });
 
   it("answers the older path without 'redirect' the same way", async () => {
@@ -88,10 +89,7 @@ describe("GET /rails/active_storage/blobs/redirect/:signed_id/*filename", () => 
 
     const response = await fetchRedirect(url);
 
-    expect([response.status, new URL(response.headers.get("location")!).pathname]).toEqual([
-      302,
-      "/media/files/cover-key",
-    ]);
+    expect([response.status, readLink(response.headers.get("location")!).key]).toEqual([302, "cover-key"]);
   });
 
   it("answers 404 for a signature it didn't make, a garbled id, or a blob that's gone", async () => {

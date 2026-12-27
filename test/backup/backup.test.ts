@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dumpStatements } from "../../src/backup/dump";
 import { BACKUP_TABLES, UNBACKED_TABLES } from "../../src/backup/tables";
 import worker from "../../src/index";
-import { fakeBucket } from "../support/bucket";
+import { testBucket, type TestBucket } from "../support/bucket";
 import {
   addToPlaylist,
   createAlbum,
@@ -15,7 +15,7 @@ import {
 } from "../support/library";
 import { createListener } from "../support/subsonic";
 
-let bucket: ReturnType<typeof fakeBucket>;
+let bucket: TestBucket;
 let track: number;
 
 beforeEach(async () => {
@@ -36,7 +36,7 @@ beforeEach(async () => {
   await env.DB.prepare(`DELETE FROM tracks WHERE id = ?`)
     .bind(await createTrack(listener, album, artist, "Gone"))
     .run();
-  bucket = fakeBucket();
+  bucket = await testBucket();
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -79,8 +79,8 @@ describe("the nightly backup", () => {
 
     await scheduled("0 3 * * *");
 
-    const stored = bucket.object("backups/d1/2026-12-15.sql.gz");
-    expect(stored?.headers.get("content-type")).toBe("application/gzip");
+    const stored = await bucket.object("backups/d1/2026-12-15.sql.gz");
+    expect(stored?.type).toBe("application/gzip");
     const sql = await gunzip(stored!.bytes);
     expect(sql.startsWith("-- synthwaves D1 backup, 2026-12-15.")).toBe(true);
     expect(sql.endsWith(`${expected.join("\n")}\n`)).toBe(true);
@@ -105,9 +105,9 @@ describe("the nightly backup", () => {
   it("deletes the dump from a week before", async () => {
     await scheduled("0 3 * * *");
 
-    expect(bucket.requests).toContainEqual({
-      method: "DELETE",
-      path: bucket.pathOf("backups/d1/2026-12-08.sql.gz"),
+    expect(bucket.calls).toContainEqual({
+      method: "delete",
+      key: "backups/d1/2026-12-08.sql.gz",
     });
   });
 
@@ -123,6 +123,6 @@ describe("the nightly backup", () => {
     await scheduled("* * * * *");
     await scheduled("17 * * * *");
 
-    expect(bucket.objects.size).toBe(0);
+    expect(await bucket.keys()).toEqual([]);
   });
 });

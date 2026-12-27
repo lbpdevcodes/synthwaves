@@ -19,10 +19,9 @@ export class WorkApi {
   readonly #api: SynthwavesApi;
   readonly #uploads: Uploads;
 
-  // Every file goes up in one PUT, however large, so storage refuses one over 5 GB.
   constructor(api: SynthwavesApi) {
     this.#api = api;
-    this.#uploads = new Uploads(api, SILENT, { limit: Infinity });
+    this.#uploads = new Uploads(api, SILENT);
   }
 
   async pending(): Promise<WorkItem[]> {

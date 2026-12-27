@@ -2,7 +2,7 @@ import { Hono, type Context } from "hono";
 import { csrf } from "hono/csrf";
 import { railsTimestamp } from "../lib/rails-time";
 import { attachedBlob } from "../storage/attachments";
-import { blobUrl } from "../storage/blobs";
+import { fileUrl } from "../storage/files";
 import { findAlbum, listAlbums } from "./albums";
 import { findArtist, listArtists } from "./artists";
 import { coverResponse } from "./covers";
@@ -18,6 +18,8 @@ import { sessionUser, type SessionUser } from "./sessions";
 export const library = new Hono<{ Bindings: Env; Variables: { user: SessionUser } }>();
 
 const idParam = (c: Context) => Number(c.req.param("id")) || 0;
+
+const originOf = (c: Context) => new URL(c.req.url).origin;
 
 const found = (c: Context, record: object | null) => (record ? c.json(record) : c.json({ error: "Not found" }, 404));
 
@@ -58,7 +60,7 @@ library.get("/videos", async (c) => c.json(await listVideos(c.env.DB, c.get("use
 library.get("/shows/:id", async (c) => found(c, await findShow(c.env.DB, c.get("user").id, idParam(c))));
 library.get("/videos/:id", async (c) => found(c, await findVideo(c.env.DB, c.get("user").id, idParam(c))));
 library.get("/videos/:id/file", async (c) => {
-  const url = await videoFileUrl(c.env, c.get("user").id, idParam(c));
+  const url = await videoFileUrl(c.env, originOf(c), c.get("user").id, idParam(c));
   return url ? c.redirect(url, 302) : found(c, null);
 });
 library.get("/videos/:id/subtitles/:subtitle", async (c) => {
@@ -73,15 +75,15 @@ library.put("/videos/:id/position", async (c) => {
 
 library.get("/covers/:id", (c) => coverResponse(c.env, c.get("user").id, idParam(c)));
 
-// The track's audio, by a redirect to its signed URL in storage. The player's <audio> asks here, on
-// this origin with the cookie, so storage needs no CORS and the URL is signed when it plays.
+// The track's audio, by a redirect to a signed link (storage/files.ts). The player's <audio> asks
+// here with the cookie, and the desktop app hands the link itself to its player, which has no cookie.
 library.get("/tracks/:id/audio", async (c) => {
   const track = await c.env.DB.prepare(`SELECT "id" FROM "tracks" WHERE "id" = ? AND "user_id" = ?`)
     .bind(Number(c.req.param("id")) || 0, c.get("user").id)
     .first<{ id: number }>();
   const audio = track && (await attachedBlob(c.env.DB, "Track", track.id, "audio_file"));
   if (!audio) return c.json({ error: "Not found" }, 404);
-  return c.redirect(await blobUrl(c.env, audio), 302);
+  return c.redirect(await fileUrl(c.env, originOf(c), audio), 302);
 });
 
 // PlayHistoriesController#create: the player records a play once a track has played for half its

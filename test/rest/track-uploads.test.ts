@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signedBlobId } from "../../src/storage/blob-redirect";
 import { attachAudio, createAlbum, createArtist, createTrack, createUser, resetLibrary } from "../support/library";
-import { fakeBucket } from "../support/bucket";
+import { testBucket, type TestBucket } from "../support/bucket";
 import { send, sendForm, sendJson, sendMultipart } from "../support/rest";
 import { createListener } from "../support/subsonic";
 
@@ -12,12 +12,12 @@ const MP3 = new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0, 0, 0, 0, 0, ...new Array(
 const NOISE = new TextEncoder().encode("no magic here");
 
 let listener: number;
-let bucket: ReturnType<typeof fakeBucket>;
+let bucket: TestBucket;
 
 beforeEach(async () => {
   await resetLibrary();
   listener = await createListener();
-  bucket = fakeBucket();
+  bucket = await testBucket();
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -68,7 +68,7 @@ describe("POST /api/v1/tracks/:id/audio", () => {
     expect(await all("SELECT record_type, record_id, name, blob_id FROM active_storage_attachments")).toEqual([
       { record_type: "Track", record_id: track, name: "audio_file", blob_id: blob.id },
     ]);
-    expect(bucket.object(blob.key as string)!.bytes).toEqual(MP3);
+    expect((await bucket.object(blob.key as string))!.bytes).toEqual(MP3);
     expect(await one(`SELECT * FROM tracks WHERE id = ${track}`)).toMatchObject({
       download_status: "completed",
       download_error: null,
@@ -102,7 +102,7 @@ describe("POST /api/v1/tracks/:id/audio", () => {
 
     const { status } = await upload({ audio_file: file(MP3, "Archangel.mp3") });
 
-    expect([status, await count("active_storage_blobs"), bucket.requests]).toEqual([200, 1, []]);
+    expect([status, await count("active_storage_blobs"), bucket.calls]).toEqual([200, 1, []]);
     expect(await one(`SELECT download_status, updated_at FROM tracks WHERE id = ${track}`)).toEqual({
       download_status: "failed",
       updated_at: LONG_AGO,
@@ -165,7 +165,7 @@ describe("POST /api/v1/tracks with an audio_file", () => {
     expect(await all("SELECT record_type, record_id, name, blob_id FROM active_storage_attachments")).toEqual([
       { record_type: "Track", record_id: body.id, name: "audio_file", blob_id: blob.id },
     ]);
-    expect([blob.content_type, bucket.object(blob.key as string)!.bytes]).toEqual(["audio/mpeg", MP3]);
+    expect([blob.content_type, (await bucket.object(blob.key as string))!.bytes]).toEqual(["audio/mpeg", MP3]);
     expect(await all("SELECT track_title, artist_name, album_title FROM tracks_search")).toEqual([
       { track_title: "Night Bus", artist_name: "Unknown Artist", album_title: "Unknown Album" },
     ]);
@@ -193,7 +193,7 @@ describe("POST /api/v1/tracks with an audio_file", () => {
 
     expect([status, body]).toEqual([422, { errors: ["Title can't be blank"] }]);
     expect([await count("artists"), await count("albums"), await count("tracks")]).toEqual([1, 1, 0]);
-    expect([await count("active_storage_blobs"), bucket.requests]).toEqual([0, []]);
+    expect([await count("active_storage_blobs"), bucket.calls]).toEqual([0, []]);
   });
 
   it("takes the upload before track params", async () => {
@@ -252,7 +252,7 @@ describe("POST /api/v1/tracks with a signed_blob_id", () => {
     expect(await all("SELECT record_type, record_id, name, blob_id FROM active_storage_attachments")).toEqual([
       { record_type: "Track", record_id: body.id, name: "audio_file", blob_id: blob },
     ]);
-    expect([await count("active_storage_blobs"), bucket.requests]).toEqual([1, []]);
+    expect([await count("active_storage_blobs"), bucket.calls]).toEqual([1, []]);
     expect(await all("SELECT track_title FROM tracks_search")).toEqual([{ track_title: "Archangel (Edit)" }]);
     expect(status).toBe(201);
   });
@@ -313,7 +313,7 @@ describe("POST /api/v1/tracks with a direct upload not yet identified", () => {
   const post = async () => sendJson("POST", "/api/v1/tracks", { signed_blob_id: await signedBlobId(env, fresh) });
 
   it("names the blob's type from its file", async () => {
-    bucket.objects.set(bucket.pathOf("fresh"), { bytes: FLAC, headers: new Headers() });
+    await bucket.store("fresh", FLAC);
 
     const { status } = await post();
 

@@ -1,5 +1,5 @@
 // Uploads one local video file (a movie, or an episode of a series) to synthwaves.fm. The file streams
-// from disk straight to storage through a presigned URL, and stays where it is.
+// from disk, in parts when it is large, and stays where it is.
 //
 // Whatever would need converting is converted here first, into a temporary MP4 with the Mac worker's own
 // settings: the whole video when it isn't H.264, only the sound when it is surround or not AAC, and only

@@ -3,6 +3,7 @@ import { importApi } from "./import/app";
 import { mcp } from "./mcp/app";
 import { restV1 } from "./rest/app";
 import { activeStorage } from "./storage/blob-redirect";
+import { files } from "./storage/files";
 import { backUpDatabase } from "./backup/nightly";
 import { runScheduledEnrichment } from "./enrichment/run";
 import { purgeRecordedBlobs } from "./storage/purges";
@@ -19,6 +20,7 @@ app.route("/api/v1", restV1);
 app.route("/api/import", importApi);
 app.route("/mcp", mcp);
 app.route("/rails/active_storage", activeStorage);
+app.route("/files", files);
 app.route("/", web);
 
 // The crons in wrangler.jsonc, each with its job. Several can fire in the same minute, each its own run.

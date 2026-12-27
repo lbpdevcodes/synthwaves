@@ -1,7 +1,7 @@
 import { env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enrichWaitingTracks } from "../../src/enrichment/enricher";
-import { fakeBucket } from "../support/bucket";
+import { fakeNetwork } from "../support/network";
 import { createAlbum, createArtist, createTrack, resetLibrary } from "../support/library";
 import { createListener } from "../support/subsonic";
 
@@ -22,7 +22,7 @@ beforeEach(async () => {
   )
     .bind(track)
     .run();
-  fakeBucket(async (request) =>
+  fakeNetwork(async (request) =>
     new URL(request.url).host === "musicbrainz.org" ? Response.json({ recordings: [] }) : null,
   );
 });

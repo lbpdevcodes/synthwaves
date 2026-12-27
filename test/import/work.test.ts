@@ -2,20 +2,21 @@ import { env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signedBlobId } from "../../src/storage/blob-redirect";
 import { createAlbum, createArtist, createTrack, resetLibrary } from "../support/library";
-import { fakeBucket } from "../support/bucket";
+import { testBucket, type TestBucket } from "../support/bucket";
 import { callTool, createMcpKey } from "../support/mcp";
 import { sendJson, sendMultipart } from "../support/rest";
 import { createListener } from "../support/subsonic";
+import { readLink } from "../support/links";
 
 const LONG_AGO = "2026-01-01 00:00:00.000000";
 
 let listener: number;
-let bucket: ReturnType<typeof fakeBucket>;
+let bucket: TestBucket;
 
 beforeEach(async () => {
   await resetLibrary();
   listener = await createListener();
-  bucket = fakeBucket();
+  bucket = await testBucket();
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -120,10 +121,7 @@ describe("what the Worker leaves for the Mac worker", () => {
     )
       .bind(LONG_AGO)
       .first<number>("id"))!;
-    bucket.objects.set(bucket.pathOf("movie"), {
-      bytes: new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]),
-      headers: new Headers(),
-    });
+    await bucket.store("movie", new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]));
 
     const { body } = await sendJson("POST", "/api/import/videos", { signed_blob_id: await signedBlobId(env, id) });
 
@@ -151,7 +149,7 @@ const report = (id: number, body: Record<string, unknown>) => sendJson("POST", `
 const fail = (id: number, error: string) => sendJson("POST", `/api/import/work/${id}/failure`, { error });
 
 describe("GET /api/import/work", () => {
-  it("lists the user's pending work oldest first, each with a presigned URL for its file", async () => {
+  it("lists the user's pending work oldest first, each with an hour-long link to its file", async () => {
     const { track, work } = await uploadedTrack();
     const key = (await env.DB.prepare(
       `SELECT b.key FROM active_storage_blobs b JOIN active_storage_attachments a ON a.blob_id = b.id WHERE a.record_id = ?`,
@@ -174,10 +172,8 @@ describe("GET /api/import/work", () => {
         expect.objectContaining({ id: work.loudness, kind: "loudness", track_id: track, details: null }),
       ],
     });
-    const url = new URL((body as { work: { file: { url: string } }[] }).work[0]!.file.url);
-    expect(`${url.origin}${url.pathname}`).toBe(`https://test-bucket.us-mia-1.linodeobjects.com/media/files/${key}`);
-    expect(url.searchParams.get("X-Amz-Expires")).toBe("3600");
-    expect(url.searchParams.has("X-Amz-Signature")).toBe(true);
+    const { url } = (body as { work: { file: { url: string } }[] }).work[0]!.file;
+    expect(readLink(url)).toMatchObject({ for: "read", key, lasts: 3600 });
   });
 
   it("leaves out work that failed three times", async () => {

@@ -1,4 +1,4 @@
-// A stand-in for the YouTube Data API and its thumbnail host, for fakeBucket's `elsewhere`: playlists, their items a page at a time, and video details, from the fixtures given. A
+// A stand-in for the YouTube Data API and its thumbnail host, for fakeNetwork: playlists, their items a page at a time, and video details, from the fixtures given. A
 // playlist id in `failures` answers that response instead. It goes by path, whatever the host: the API
 // under /youtube/v3/ and thumbnails under /vi/ (a path with "missing" in it is gone).
 export interface FakeVideo {

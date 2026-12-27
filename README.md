@@ -44,7 +44,7 @@ You need Node 26. The import commands and their tests also need [ffmpeg](https:/
    npm run dev -- --local-upstream localhost:8787
    ```
 
-The library starts empty. Uploading and playing files also needs an R2 bucket and its keys in `.dev.vars`.
+The library starts empty. Files you upload are kept in `.wrangler/`, beside the database.
 
 ## Import music and video
 
@@ -77,8 +77,8 @@ Every pull request runs these on GitHub, and merging to `main` deploys synthwave
 
 The aim is that anyone can fork this, connect it to their own Cloudflare account, and take updates with GitHub's "Sync fork". It isn't that simple yet:
 
-- **Works now:** `npm run deploy` creates your own database and keeps it on later deploys.
-- **Still by hand:** the storage bucket and its keys, the first account, and API keys. [`docs/deployment.md`](docs/deployment.md) lists what to set.
+- **Works now:** `npm run deploy` creates your own database and file storage, and keeps them on later deploys.
+- **Still by hand:** two secrets, the first account, and API keys. [`docs/deployment.md`](docs/deployment.md) lists what to set.
 
 Expect to need Cloudflare's paid Workers plan, since checking a password takes more processing time than the free one allows.
 

@@ -1,51 +1,52 @@
 import { literal } from "../db/literal";
 import { toI } from "../lib/ruby";
 import { attachedBlob } from "../storage/attachments";
-import { blobUrl, type StoredBlob } from "../storage/blobs";
+import type { StoredBlob } from "../storage/blobs";
+import { fileUrl } from "../storage/files";
 import { notFound, redirect } from "../storage/responses";
 import { SubsonicError } from "./envelope";
 import type { Request } from "./methods";
 
 // media_controller.rb, video_controller.rb#stream and #get_thumbnail, and folders_controller.rb
-// #get_folder_cover. Each answers with a redirect straight to the file's presigned URL, where Rails
+// #get_folder_cover. Each answers with a redirect straight to the file's signed link, where Rails
 // redirects to its own blob URL, which redirects there. Images come at their own size, whatever size
 // asks: a Worker can't resize them.
 
 // stream and download: any of the user's tracks that has audio.
-export async function stream({ db, env, user, params }: Request): Promise<Response> {
+export async function stream({ db, env, origin, user, params }: Request): Promise<Response> {
   const track = await owned(db, "tracks", user.id, toI(params.get("id")));
   const audio = track && (await attachedBlob(db, "Track", track, "audio_file"));
   if (!audio) throw new SubsonicError(70, "Song not found");
-  return redirect(await blobUrl(env, audio));
+  return redirect(await fileUrl(env, origin, audio));
 }
 
 // getCoverArt: the album's cover. The id is "<album id>-<updated at>", and to_i reads the album id.
-export async function getCoverArt({ db, env, user, params }: Request): Promise<Response> {
+export async function getCoverArt({ db, env, origin, user, params }: Request): Promise<Response> {
   const album = await owned(db, "albums", user.id, toI(params.get("id")));
   const cover = album && (await attachedBlob(db, "Album", album, "cover_image"));
-  return cover ? redirect(await blobUrl(env, cover)) : notFound();
+  return cover ? redirect(await fileUrl(env, origin, cover)) : notFound();
 }
 
 // videoStream: a ready video's file.
-export async function videoStream({ db, env, user, params }: Request): Promise<Response> {
+export async function videoStream({ db, env, origin, user, params }: Request): Promise<Response> {
   const video = await owned(db, "videos", user.id, toI(params.get("id")), `AND "videos"."status" = 'ready'`);
   const file = video && (await attachedBlob(db, "Video", video, "file"));
   if (!file) throw new SubsonicError(70, "Video not found");
-  return redirect(await blobUrl(env, file));
+  return redirect(await fileUrl(env, origin, file));
 }
 
 // getVideoThumbnail: any of the user's videos' thumbnail.
-export async function getVideoThumbnail({ db, env, user, params }: Request): Promise<Response> {
+export async function getVideoThumbnail({ db, env, origin, user, params }: Request): Promise<Response> {
   const video = await owned(db, "videos", user.id, toI(params.get("id")));
   const thumbnail = video && (await attachedBlob(db, "Video", video, "thumbnail"));
-  return thumbnail ? redirect(await blobUrl(env, thumbnail)) : notFound();
+  return thumbnail ? redirect(await fileUrl(env, origin, thumbnail)) : notFound();
 }
 
 // getFolderCover: Folder#cover.
-export async function getFolderCover({ db, env, user, params }: Request): Promise<Response> {
+export async function getFolderCover({ db, env, origin, user, params }: Request): Promise<Response> {
   const folder = await owned(db, "folders", user.id, toI(params.get("id")));
   const cover = folder && (await folderCover(db, folder));
-  return cover ? redirect(await blobUrl(env, cover)) : notFound();
+  return cover ? redirect(await fileUrl(env, origin, cover)) : notFound();
 }
 
 // Its own cover, else its first ready episode's thumbnail by season and episode, else the first cover

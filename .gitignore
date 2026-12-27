@@ -8,4 +8,4 @@ tmp/
 # The React app's build (npm run build:web)
 public/app/
 # npm run deploy makes this while it runs
-wrangler.no-workers-dev.json
+wrangler.site.json

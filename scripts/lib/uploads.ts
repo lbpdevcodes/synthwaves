@@ -3,17 +3,17 @@ import type { SynthwavesApi } from "./api.ts";
 import { described, type LocalFile } from "./local-file.ts";
 import { Meter, type Printer } from "./meter.ts";
 import { PartedUpload, type Wait } from "./parted-upload.ts";
-import { putToStorage, type PresignedPut } from "./storage.ts";
+import { putToStorage, type SignedPut } from "./storage.ts";
 
-// The largest file storage takes in one PUT. A larger one goes up in parts.
-export const ONE_PUT_LIMIT = 5_000_000_000;
+// Cloudflare takes at most 100 MB in one request on its Free and Pro plans. A larger file goes up in parts.
+export const ONE_PUT_LIMIT = 100_000_000;
 
 export interface UploadOptions {
   limit?: number;
   wait?: Wait;
 }
 
-// Sends local files straight to storage, and answers each one's signed blob id, to file it with.
+// Sends local files to storage, and answers each one's signed blob id, to file it with.
 export class Uploads {
   readonly #api: SynthwavesApi;
   readonly #out: Printer;
@@ -33,7 +33,7 @@ export class Uploads {
   }
 
   async #storeWhole(file: LocalFile, meter: Meter): Promise<string> {
-    const { signed_id, direct_upload } = await this.#api.post<{ signed_id: string; direct_upload: PresignedPut }>(
+    const { signed_id, direct_upload } = await this.#api.post<{ signed_id: string; direct_upload: SignedPut }>(
       "api/import/direct_uploads",
       { failure: "direct upload rejected", body: described(file) },
     );

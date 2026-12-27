@@ -10,6 +10,7 @@ import {
   resetLibrary,
 } from "../support/library";
 import { createListener, subsonicJson, subsonicResponse } from "../support/subsonic";
+import { readLink } from "../support/links";
 
 let listener: number;
 
@@ -18,11 +19,11 @@ beforeEach(async () => {
   listener = await createListener();
 });
 
-// The object a redirect points at, under the bucket's prefix.
+// The file a redirect leads to.
 async function redirectedTo(method: string, params: Record<string, string>) {
   const response = await subsonicResponse(method, params);
   const location = response.headers.get("location");
-  return { status: response.status, key: location && new URL(location).pathname.replace("/media/files/", "") };
+  return { status: response.status, key: location && readLink(location).key };
 }
 
 // Rails' head :not_found: a 404 with an empty body, unlike a method Subsonic doesn't have.

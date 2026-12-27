@@ -21,9 +21,10 @@
   counting as one, and local D1 doesn't enforce it. `test/support/d1-queries.ts`
   counts them as Cloudflare does, so a test can hold a long input under it (a
   YouTube import of 1,100 videos, 50 `update_tracks` edits).
-- **Storage:** `test/support/bucket.ts` fakes the bucket: PUT, GET with a Range,
-  HEAD, DELETE, and S3 uploads in parts. `failNext(403)` makes the next request
-  fail; a 5xx would be retried by aws4fetch.
+- **Storage:** tests use the real local R2 behind `MEDIA`. `testBucket()` empties it and notes
+  each call the Worker makes, and `failNext()` makes the next one fail. `readLink()`
+  (`test/support/links.ts`) reads what a signed link says. `fakeNetwork()` answers requests to
+  other hosts.
 - **Time:** `vi.useFakeTimers({ toFake: ["Date"] })` moves the Worker's clock too
   (token expiry, rate-limit windows), since it runs in the test's isolate.
 - **On GitHub:** `.github/workflows/ci.yml` runs the types, lint, web build and every

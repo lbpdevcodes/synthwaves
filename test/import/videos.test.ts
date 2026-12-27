@@ -2,7 +2,7 @@ import { env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signedBlobId } from "../../src/storage/blob-redirect";
 import { createFolder, resetLibrary } from "../support/library";
-import { fakeBucket } from "../support/bucket";
+import { testBucket, type TestBucket } from "../support/bucket";
 import { sendJson } from "../support/rest";
 import { createListener } from "../support/subsonic";
 
@@ -20,12 +20,12 @@ const PLAYABLE = {
 };
 
 let listener: number;
-let bucket: ReturnType<typeof fakeBucket>;
+let bucket: TestBucket;
 
 beforeEach(async () => {
   await resetLibrary();
   listener = await createListener();
-  bucket = fakeBucket();
+  bucket = await testBucket();
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -42,7 +42,7 @@ async function uploaded(filename: string, bytes = MP4): Promise<string> {
   )
     .bind(key, filename, bytes.length, LONG_AGO)
     .first<number>("id"))!;
-  bucket.objects.set(bucket.pathOf(key), { bytes, headers: new Headers() });
+  await bucket.store(key, bytes);
   return signedBlobId(env, id);
 }
 

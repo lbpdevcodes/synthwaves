@@ -10,7 +10,8 @@ import {
   resetLibrary,
 } from "../support/library";
 import { encryptField } from "../../src/crypto/field-encryption";
-import { fakeBucket } from "../support/bucket";
+import { testBucket } from "../support/bucket";
+import { fakeNetwork } from "../support/network";
 import { countQueries } from "../support/d1-queries";
 import { callTool, createMcpKey } from "../support/mcp";
 import { createListener } from "../support/subsonic";
@@ -286,7 +287,7 @@ describe("MCP favorite tools", () => {
 
 describe("MCP upload_track", () => {
   it("files the audio under the artist and album given, titled by its file name", async () => {
-    const bucket = fakeBucket();
+    const bucket = await testBucket();
 
     const { json } = await callTool("upload_track", {
       filename: "Endorphin.mp3",
@@ -296,7 +297,7 @@ describe("MCP upload_track", () => {
     });
 
     expect(json).toMatchObject({ title: "Endorphin", created: true, has_audio: true, artist: { id: burial } });
-    expect(bucket.objects.size).toBe(1);
+    expect(await bucket.keys()).toHaveLength(1);
   });
 
   it("refuses bytes that aren't strict base64", async () => {
@@ -337,7 +338,7 @@ describe("MCP import_youtube_playlist", () => {
       },
     );
     vi.restoreAllMocks();
-    fakeBucket(youtube.handle);
+    fakeNetwork(youtube.handle);
   });
 
   it("imports a playlist's metadata and answers the summary, as music by default", async () => {

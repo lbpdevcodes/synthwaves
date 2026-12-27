@@ -1,4 +1,3 @@
-import { bucketClient, objectUrl } from "./bucket";
 import { RailsCrash } from "../rest/rails-params";
 import { contentType } from "./marcel";
 
@@ -44,8 +43,9 @@ export async function identifying(env: Env, db: D1Database, blob: AttachingBlob)
 }
 
 async function firstChunk(env: Env, key: string): Promise<Uint8Array> {
-  const response = await bucketClient(env).fetch(objectUrl(env, key), { headers: { range: `bytes=0-${CHUNK - 1}` } });
-  if (response.status === 404) throw new AttachFailed("ActiveStorage::FileNotFoundError");
-  if (!response.ok) throw new AttachFailed(/<Message>([^<]*)<\/Message>/.exec(await response.text())?.[1] ?? "");
-  return new Uint8Array(await response.arrayBuffer());
+  const stored = await env.MEDIA.get(key, { range: { offset: 0, length: CHUNK } }).catch((error: Error) => {
+    throw new AttachFailed(error.message);
+  });
+  if (!stored) throw new AttachFailed("ActiveStorage::FileNotFoundError");
+  return new Uint8Array(await stored.arrayBuffer());
 }

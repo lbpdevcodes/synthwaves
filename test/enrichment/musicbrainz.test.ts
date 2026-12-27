@@ -2,7 +2,7 @@ import { env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enrichWaitingTracks } from "../../src/enrichment/enricher";
 import worker from "../../src/index";
-import { fakeBucket } from "../support/bucket";
+import { fakeNetwork } from "../support/network";
 import { createAlbum, createArtist, createTrack, resetLibrary } from "../support/library";
 import { sendJson, sendMultipart } from "../support/rest";
 import { createListener } from "../support/subsonic";
@@ -22,7 +22,7 @@ beforeEach(async () => {
   track = await createTrack(listener, album, artist, "Archangel", { duration: 238.5, track_number: 2 });
   requests = [];
   answers = [];
-  fakeBucket(async (request) => {
+  fakeNetwork(async (request) => {
     const url = new URL(request.url);
     if (url.host !== "musicbrainz.org") return null;
     expect(request.headers.get("user-agent")).toBe("SynthwavesFM/1.0 (https://synthwaves.fm)");

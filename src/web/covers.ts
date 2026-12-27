@@ -1,7 +1,6 @@
-import { bucketClient, objectUrl } from "../storage/bucket";
 import { isInlineImage } from "../storage/blobs";
 
-// A picture itself, not a redirect to a signed URL: that URL is new each time, so a browser would fetch
+// A picture itself, not a redirect to a signed link: that link is new each time, so a browser would fetch
 // every cover again on every visit. A blob's bytes never change, so the browser keeps it for a year.
 const KEEP = "private, max-age=31536000, immutable";
 
@@ -20,11 +19,8 @@ export async function coverResponse(env: Env, userId: number, blobId: number): P
     .first<{ key: string; content_type: string | null }>();
   if (!blob || !isInlineImage(blob.content_type)) return new Response(null, { status: 404 });
 
-  const stored = await bucketClient(env).fetch(objectUrl(env, blob.key));
-  if (!stored.ok) {
-    await stored.body?.cancel();
-    return new Response(null, { status: 502, headers: { "cache-control": "no-store" } });
-  }
+  const stored = await env.MEDIA.get(blob.key).catch(() => null);
+  if (!stored) return new Response(null, { status: 502, headers: { "cache-control": "no-store" } });
   return new Response(stored.body, {
     headers: { "content-type": blob.content_type!, "cache-control": KEEP, "x-content-type-options": "nosniff" },
   });

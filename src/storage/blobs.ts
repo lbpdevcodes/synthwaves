@@ -1,6 +1,4 @@
 import { contentDisposition } from "./content-disposition";
-import { objectUrl } from "./bucket";
-import { presign } from "./presign";
 
 export interface StoredBlob {
   key: string;
@@ -37,39 +35,13 @@ const SERVE_AS_BINARY = new Set([
 export const isInlineImage = (contentType: string | null) =>
   contentType !== null && contentType.startsWith("image/") && ALLOWED_INLINE.has(contentType);
 
-// ActiveStorage.service_urls_expire_in.
-const EXPIRES_IN = 5 * 60;
-
-// Blob#url as Rails' blob redirect asks for it, signed for the bucket: inline unless the type must
-// download or the URL asks for an attachment, with the type it is served as. The apps follow it at once, as they follow Rails' redirects.
-export interface UrlOptions {
-  now?: Date;
-  expiresIn?: number; // seconds the URL works for
-  disposition?: string; // the blob redirect's ?disposition=; only "attachment" changes anything
-}
-
-export async function blobUrl(
-  env: Env,
-  blob: StoredBlob,
-  { now = new Date(), expiresIn = EXPIRES_IN, disposition }: UrlOptions = {},
-): Promise<string> {
-  const binary = blob.content_type !== null && SERVE_AS_BINARY.has(blob.content_type);
-  // forced_disposition_for_serving, else what the URL asked for, else inline.
-  const forced = binary || blob.content_type === null || !ALLOWED_INLINE.has(blob.content_type);
-  const inline = !forced && disposition !== "attachment";
-  const url = new URL(objectUrl(env, blob.key));
-  url.searchParams.set(
-    "response-content-disposition",
-    contentDisposition(inline ? "inline" : "attachment", blob.filename),
-  );
-  const servedAs = binary ? "application/octet-stream" : blob.content_type;
-  if (servedAs !== null) url.searchParams.set("response-content-type", servedAs);
-  const signed = await presign(url, {
-    accessKeyId: env.STORAGE_ACCESS_KEY_ID,
-    secretAccessKey: env.STORAGE_SECRET_ACCESS_KEY,
-    region: env.STORAGE_REGION,
-    now,
-    expiresIn,
-  });
-  return signed.toString();
+// How Rails' blob redirect has a file served: inline only for a type a browser may show in place, unless
+// the URL asks for an attachment, and never as a type a browser would run.
+export function servedAs(blob: StoredBlob, disposition?: string): { type: string; disposition: string } {
+  const runs = blob.content_type === null || SERVE_AS_BINARY.has(blob.content_type);
+  const inline = !runs && ALLOWED_INLINE.has(blob.content_type!) && disposition !== "attachment";
+  return {
+    type: runs ? "application/octet-stream" : blob.content_type!,
+    disposition: contentDisposition(inline ? "inline" : "attachment", blob.filename),
+  };
 }

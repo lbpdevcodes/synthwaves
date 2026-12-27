@@ -1,10 +1,10 @@
 # Production data
 
-- **Storage:** the Worker stores into an R2 bucket through its S3 API. Every object sits
+- **Storage:** the Worker stores into an R2 bucket. Every object sits
   at the bucket's root, named by its `active_storage_blobs.key`. The bucket has no public
-  address, so only the Worker's presigned URLs reach a file.
+  address, so only the Worker's signed links reach a file.
 - R2 refuses a multipart upload whose parts, the last aside, differ in size
-  (`InvalidPart`). `partSizeFor` always gives equal parts.
+  (`InvalidPart`). `PART_SIZE` is the same for every part.
 - **Importing a snapshot of the Rails database:**
   1. Decrypt the one Rails-encrypted column from the Rails checkout:
      `cd ../synthwaves && bundle exec ruby ../synthwaves-api/scripts/decrypt-rails-fields.rb <snapshot> <keys.json>`

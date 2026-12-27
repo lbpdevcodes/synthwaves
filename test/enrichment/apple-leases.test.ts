@@ -1,7 +1,7 @@
 import { env } from "cloudflare:test";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { enrichFromAppleMusic } from "../../src/enrichment/apple-music-enricher";
-import { fakeBucket } from "../support/bucket";
+import { fakeNetwork } from "../support/network";
 import { createAlbum, createArtist, createTrack, resetLibrary } from "../support/library";
 import { createListener } from "../support/subsonic";
 
@@ -60,7 +60,7 @@ describe("Apple Music enrichment leases", () => {
     let answerFirst!: (response: Response) => void;
     const started = new Promise<void>((resolve) => (markStarted = resolve));
     const firstAnswer = new Promise<Response>((resolve) => (answerFirst = resolve));
-    fakeBucket(async (request) => {
+    fakeNetwork(async (request) => {
       const url = new URL(request.url);
       if (url.host === "musicbrainz.org") return Response.json({ recordings: [] });
       if (url.host !== "api.music.apple.com") return null;

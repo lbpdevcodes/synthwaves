@@ -6,8 +6,7 @@
 //   SYNTHWAVES_CLIENT_ID=bc_... SYNTHWAVES_SECRET_KEY=... node scripts/process/main.ts [--host URL]
 //
 // Needs ffmpeg and ffprobe (brew install ffmpeg). Files stream to and from disk, never into memory, so
-// a film converts in the temp folder's room, not the Mac's RAM. A converted file over 5 GB is refused by
-// storage's one-PUT limit: send that one with bin/import_video, which uploads in parts.
+// a film converts in the temp folder's room, not the Mac's RAM.
 import { createWriteStream, existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";

@@ -17,7 +17,6 @@
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-virtual": "^3.15.4",
-    "aws4fetch": "^1.0.20",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.3",

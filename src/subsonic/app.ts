@@ -17,7 +17,7 @@ subsonic.on(["GET", "POST"], "/:method", async (c) => {
   const params = await SubsonicParams.from(c.req);
   const user = await authenticate(c.env.DB, params);
   const body = user
-    ? await answer(method, { db: c.env.DB, env: c.env, user, params })
+    ? await answer(method, { db: c.env.DB, env: c.env, origin: new URL(c.req.url).origin, user, params })
     : failure(40, "Wrong username or password");
   return body instanceof Response ? body : render(body, params.get("f"));
 });

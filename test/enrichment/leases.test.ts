@@ -1,7 +1,7 @@
 import { env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enrichWaitingTracks } from "../../src/enrichment/enricher";
-import { fakeBucket } from "../support/bucket";
+import { fakeNetwork } from "../support/network";
 import { createAlbum, createArtist, createTrack, resetLibrary } from "../support/library";
 import { createListener } from "../support/subsonic";
 
@@ -35,7 +35,7 @@ beforeEach(async () => {
   requests = 0;
   started = new Promise<void>((resolve) => (markStarted = resolve));
   const firstAnswer = new Promise<Response>((resolve) => (answerFirst = resolve));
-  fakeBucket(async (request) => {
+  fakeNetwork(async (request) => {
     if (new URL(request.url).host !== "musicbrainz.org") return null;
     requests += 1;
     if (requests === 1) {

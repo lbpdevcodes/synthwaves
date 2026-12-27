@@ -2,21 +2,21 @@ import { env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../../src/index";
 import { attach, createAlbum, createArtist, createTrack, resetLibrary } from "../support/library";
-import { fakeBucket } from "../support/bucket";
+import { testBucket, type TestBucket } from "../support/bucket";
 import { send } from "../support/rest";
 import { createListener } from "../support/subsonic";
 
 let listener: number;
 let artist: number;
 let album: number;
-let bucket: ReturnType<typeof fakeBucket>;
+let bucket: TestBucket;
 
 beforeEach(async () => {
   await resetLibrary();
   listener = await createListener();
   artist = await createArtist(listener, "Burial");
   album = await createAlbum(listener, artist, "Untrue");
-  bucket = fakeBucket();
+  bucket = await testBucket();
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -46,7 +46,7 @@ describe("a destroy records the blobs it orphans, and deletes nothing in the buc
 
     expect(await all("SELECT key FROM blob_purges")).toEqual([{ key: "audio" }]);
     expect(await all("SELECT key FROM active_storage_blobs")).toEqual([{ key: "audio" }]);
-    expect(bucket.requests).toEqual([]);
+    expect(bucket.calls).toEqual([]);
   });
 
   it("an album's cover and its tracks' audio", async () => {
@@ -57,7 +57,7 @@ describe("a destroy records the blobs it orphans, and deletes nothing in the buc
     await send("DELETE", `/api/v1/albums/${album}`);
 
     expect(await all("SELECT key FROM blob_purges ORDER BY key")).toEqual([{ key: "audio" }, { key: "cover" }]);
-    expect(bucket.requests).toEqual([]);
+    expect(bucket.calls).toEqual([]);
   });
 });
 
@@ -69,7 +69,7 @@ describe("the purge sweep", () => {
 
     await sweep("off");
 
-    expect(bucket.requests).toEqual([]);
+    expect(bucket.calls).toEqual([]);
     expect(await all("SELECT key FROM active_storage_blobs")).toEqual([{ key: "audio" }]);
     expect(await all("SELECT key FROM blob_purges")).toEqual([{ key: "audio" }]);
   });
@@ -81,7 +81,7 @@ describe("the purge sweep", () => {
 
     await sweep("on");
 
-    expect(bucket.requests).toEqual([{ method: "DELETE", path: bucket.pathOf("audio") }]);
+    expect(bucket.calls).toEqual([{ method: "delete", key: "audio" }]);
     expect(await all("SELECT key FROM active_storage_blobs")).toEqual([]);
     expect(await all("SELECT key FROM blob_purges")).toEqual([]);
   });
@@ -92,7 +92,7 @@ describe("the purge sweep", () => {
 
     await sweep("on");
 
-    expect(bucket.requests).toEqual([{ method: "DELETE", path: bucket.pathOf("cover") }]);
+    expect(bucket.calls).toEqual([{ method: "delete", key: "cover" }]);
     expect(await all("SELECT key FROM blob_purges")).toEqual([]);
   });
 
@@ -110,7 +110,7 @@ describe("the purge sweep", () => {
 
     await sweep("on");
 
-    expect(bucket.requests).toEqual([]);
+    expect(bucket.calls).toEqual([]);
     expect(await all("SELECT key FROM active_storage_blobs")).toEqual([{ key: "audio" }]);
     expect(await all("SELECT key FROM blob_purges")).toEqual([]);
   });

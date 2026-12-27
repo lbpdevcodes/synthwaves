@@ -2,7 +2,7 @@ import { env } from "cloudflare:test";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../../src/index";
 import { acquireRun, releaseRun } from "../../src/enrichment/runs";
-import { fakeBucket } from "../support/bucket";
+import { fakeNetwork } from "../support/network";
 import { createAlbum, createArtist, createTrack, resetLibrary } from "../support/library";
 import { createListener } from "../support/subsonic";
 
@@ -32,7 +32,7 @@ beforeEach(async () => {
   requests = [];
   appleRequests = [];
   answerMusicBrainz = () => Response.json({ recordings: [] });
-  fakeBucket(async (request) => {
+  fakeNetwork(async (request) => {
     const url = new URL(request.url);
     if (url.host === "musicbrainz.org") {
       requests.push(url);
