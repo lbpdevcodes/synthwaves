@@ -28,14 +28,14 @@ You need Node 26. The import commands and their tests also need [ffmpeg](https:/
 3. Create the local database:
 
    ```bash
-   npx wrangler d1 migrations apply synthwaves --local
+   npx wrangler d1 migrations apply DB --local
    ```
 
 4. Add an account, since there is no sign-up page. This one is `me@example.com` with the password `synthwave`:
 
    ```bash
    HASH=$(node -e 'console.log(require("bcryptjs").hashSync("synthwave", 12))')
-   npx wrangler d1 execute synthwaves --local --command "INSERT INTO users (email_address, password_digest, created_at, updated_at) VALUES ('me@example.com', '$HASH', datetime('now'), datetime('now'))"
+   npx wrangler d1 execute DB --local --command "INSERT INTO users (email_address, password_digest, created_at, updated_at) VALUES ('me@example.com', '$HASH', datetime('now'), datetime('now'))"
    ```
 
 5. Start it, then open <http://localhost:8787>:
@@ -75,7 +75,12 @@ Every pull request runs these on GitHub, and merging to `main` deploys synthwave
 
 ## Host your own
 
-This repo is set up for one site, so a copy needs its own values in `wrangler.jsonc`: the route, the D1 database id, and the R2 buckets and storage address. The secrets it needs are listed in `.dev.vars.example`.
+The aim is that anyone can fork this, connect it to their own Cloudflare account, and take updates with GitHub's "Sync fork". It isn't that simple yet:
+
+- **Works now:** `npm run deploy` creates your own database and keeps it on later deploys.
+- **Still by hand:** the storage bucket and its keys, the first account, and API keys. [`docs/deployment.md`](docs/deployment.md) lists what to set.
+
+Expect to need Cloudflare's paid Workers plan, since checking a password takes more processing time than the free one allows.
 
 ## License
 
