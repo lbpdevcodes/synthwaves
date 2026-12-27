@@ -5,7 +5,7 @@ export type Params = ReadonlyMap<string, string>;
 
 // request.request_parameters: a JSON or form body. A JSON body that doesn't parse is a 400, as
 // ActionDispatch's ParamsParser answers. Values other than strings, numbers and booleans are left out.
-async function bodyParams(c: Context): Promise<Params> {
+export async function bodyParams(c: Context): Promise<Params> {
   const type = c.req.header("content-type") ?? "";
   if (/json/i.test(type)) return fromObject(await parsedJson(await c.req.text()));
   if (/x-www-form-urlencoded|multipart\/form-data/i.test(type)) return fromObject(await c.req.parseBody());

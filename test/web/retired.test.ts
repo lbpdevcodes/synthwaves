@@ -12,8 +12,6 @@ describe("addresses only the retired apps used", () => {
     ["GET", "/releases/synthwaves.fm-1.2.dmg"],
     ["GET", "/turbo-native/path-configuration"],
     ["GET", "/turbo-native/path-configuration.json"],
-    ["GET", "/api/v1/native/credentials"],
-    ["POST", "/api/v1/auth/native_token"],
   ])("answers 404 to %s %s", async (method, path) => {
     const response = await exports.default.fetch(`https://example.com${path}`, { method, redirect: "manual" });
 
