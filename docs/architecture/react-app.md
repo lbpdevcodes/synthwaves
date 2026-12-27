@@ -36,6 +36,8 @@ the rail as bottom tabs. Editing playlists and uploading stay with the other cli
     does.
   - `GET /web/videos`: what to continue, the folders and the movies. A folder with `tv` videos is a
     show, any other a collection. `GET /web/shows/:id` answers either, in order.
+    Each movie says its genres and when it was added, and each folder its genres and how many of its
+    videos were finished, for the desktop app's filters.
   - `GET /web/videos/:id`, its `/file` (a redirect signed for six hours, since a film is asked for in
     pieces), its `/subtitles/:id`, and `PUT /web/videos/:id/position`. Positions are the ones Subsonic
     bookmarks (`src/videos/playback-position.ts`). Under a minute, or past 95%, a video starts over.
