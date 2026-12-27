@@ -1,0 +1,887 @@
+{
+  "initialize": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {
+      "tools": {
+        "listChanged": true
+      },
+      "prompts": {
+        "listChanged": true
+      },
+      "resources": {
+        "listChanged": true
+      },
+      "logging": {}
+    },
+    "serverInfo": {
+      "name": "synthwaves",
+      "version": "2.3.0"
+    },
+    "instructions": "Synthwaves is a self-hosted music streaming library. These tools manage\nthe authenticated user's personal library: search and browse artists,\nalbums, and tracks; create and organize playlists; favorite items;\nupload audio; and import YouTube playlists.\n\nReads are safe. Writes mutate the real library immediately — creating,\nrenaming, and deleting playlists, adding/removing/reordering playlist\ntracks, re-tagging tracks, favoriting, and uploading audio all take\neffect at once. Deleting a playlist never deletes its tracks.\n\nKey facts:\n- All IDs are per-user. \"Record not found\" means the ID does not exist\n  in this user's library.\n- get_playlist returns playlist_track_id values. Pass those (not track\n  IDs) to remove_playlist_track(s) and reorder_playlist.\n- Tracks from import_youtube_playlist have has_audio=false: that tool\n  imports metadata only. The server does not download YouTube audio\n  (datacenter IPs are bot-checked); audio is pushed later by a separate\n  local process, so freshly imported music is not playable yet.\n- upload_track expects base64-encoded audio bytes. Embedded tags are\n  read automatically; explicit metadata arguments override them.\n- update_tracks repairs metadata on tracks that already exist. Name\n  artists and albums by NAME, not id; matching ignores case, so\n  \"caifanes\" joins an existing \"CAIFANES\" rather than making a second\n  artist. Changing a track's artist moves its album along, so the album\n  belongs to the artist that now owns the song. Each edit stands alone\n  and the reply reports every row, so a sheet is safe to re-send.\n- update_artist renames one artist in place; tracks and albums keep\n  pointing at it. It never merges: renaming onto a name the library\n  already holds is refused.\n- update_album edits one album's title, year, genre or artist. Changing\n  the artist moves EVERY TRACK on that album too, so one call can move a\n  whole tracklist — the fastest way to repair an import filed under an\n  uploader's channel.\n- merge_artists and merge_albums fold a duplicate into the record that\n  survives and DELETE the source. They take ids, never names. Use them\n  for a genuine duplicate (\"Mana\" beside \"Maná\") that update_artist\n  cannot fix, because renaming onto a name already in use is refused.\n  Neither can be undone, so read both records first.\n- Nothing else deletes an artist or an album. Rows left empty by a move\n  are swept by a maintenance task a person runs.\n\nEfficient workflow for large playlists (hundreds/thousands of tracks):\n- Read with get_playlist using compact=true and page/per_page (max 500\n  per page).\n- Resolve song names to track IDs in bulk with match_tracks (max 200\n  queries per call) — never one search call per song.\n- Edit in chunks of at most 500 ids per call. add_tracks_to_playlist\n  appends and skips tracks the playlist already holds;\n  remove_playlist_tracks removes many entries at once. Both accumulate,\n  so repeat the call until the edit is complete.\n- No tool takes a playlist's full contents. An agent cannot reliably\n  emit thousands of ids in one call, so chunk the edit instead.\n\nRepairing metadata in bulk: audit with get_playlist or list_tracks, then\nsend the whole correction sheet to update_tracks, at most 50 edits per\ncall — never one call per track.\n"
+  },
+  "tools": [
+    {
+      "name": "search",
+      "description": "Search the user's library across artists, albums, and tracks by title/name fragment. Supports filtering by genre, year range, category, tags, or favorites only.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Title/name fragment to match"
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["artist", "album", "track"]
+            },
+            "description": "Record types to search; defaults to all"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Per-type result cap, default 20"
+          },
+          "genre": {
+            "type": "string"
+          },
+          "year_from": {
+            "type": "integer"
+          },
+          "year_to": {
+            "type": "integer"
+          },
+          "favorites_only": {
+            "type": "boolean",
+            "description": "Only return favorited records"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["music", "podcast"],
+            "description": "Default music"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Filter tracks by tag names"
+          }
+        },
+        "required": ["query"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "match_tracks",
+      "description": "Resolve many free-form track queries to library track IDs in one call — use this instead of one search call per song. Each query is \"Artist - Title\" or a bare title. Per query returns the best match in the user's library: confidence exact (full title match, case-insensitive, artist must match too if given) or partial (title substring). Feed the resolved IDs to add_tracks_to_playlist, at most 500 per call.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 200
+          }
+        },
+        "required": ["queries"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "list_artists",
+      "description": "List the user's artists. Filter by name fragment or category; sortable.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Name fragment filter"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["music", "podcast"]
+          },
+          "sort": {
+            "type": "string",
+            "enum": ["name", "created_at"],
+            "description": "Default created_at"
+          },
+          "direction": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Default desc"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Default 100"
+          }
+        },
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_artist",
+      "description": "Get one artist by ID, including their albums (newest first).",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "artist_id": {
+            "type": "integer"
+          }
+        },
+        "required": ["artist_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "update_artist",
+      "description": "Rename an artist, or change whether it is music or a podcast. Renaming rewrites the name on the artist itself; every track and album keeps pointing at it, and the search index follows. Use this to fix a misspelling or an accent (\"Mana\" to \"Maná\"). It does NOT merge: renaming onto a name the library already holds is refused, because two artists cannot share a name. To move one artist's tracks onto another, retag the tracks with update_tracks instead.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "artist_id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["music", "podcast"]
+          }
+        },
+        "required": ["artist_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "merge_artists",
+      "description": "Fold one artist into another and DELETE the source. Use this for a genuine duplicate the library holds twice — \"Mana\" beside \"Maná\" — which update_artist cannot fix, because renaming onto a name already in use is refused. The source's albums, tracks and favorites move to the target; an album whose title the target already uses is folded into that copy rather than duplicated. Takes IDs, never names: look both artists up first, because this CANNOT BE UNDONE. The reply says how many albums and tracks moved.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "target_artist_id": {
+            "type": "integer",
+            "description": "The artist that survives"
+          },
+          "source_artist_id": {
+            "type": "integer",
+            "description": "The artist absorbed, then deleted"
+          }
+        },
+        "required": ["target_artist_id", "source_artist_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "list_albums",
+      "description": "List the user's albums. Filter by title fragment or artist; sortable.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Title fragment filter"
+          },
+          "artist_id": {
+            "type": "integer",
+            "description": "Only albums by this artist"
+          },
+          "sort": {
+            "type": "string",
+            "enum": ["title", "year", "created_at"],
+            "description": "Default created_at"
+          },
+          "direction": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Default desc"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Default 100"
+          }
+        },
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_album",
+      "description": "Get one album by ID, including its tracks in disc/track order and total duration in seconds.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "album_id": {
+            "type": "integer"
+          }
+        },
+        "required": ["album_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "update_album",
+      "description": "Edit an album: its title, year, genre, or the artist it belongs to. The artist is given by NAME, not id, and is matched case-insensitively, so \"caifanes\" joins an existing \"CAIFANES\"; a name the library does not hold is created. WARNING: changing the artist moves EVERY TRACK on the album to that artist too, not just the album row — one call can move a whole tracklist. Use it to repair an import that filed a real album under the uploader's channel. Titles must be unique within an artist, so retitling onto a title that artist already has is refused.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "album_id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "genre": {
+            "type": "string"
+          },
+          "artist": {
+            "type": "string",
+            "description": "Artist name, not id. Moves the album's tracks too."
+          }
+        },
+        "required": ["album_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "merge_albums",
+      "description": "Fold one album into another and DELETE the source. The source's tracks move to the target and take the target's artist; the target keeps its own cover image, or inherits the source's when it has none. Use this for one release the library holds twice under different titles. Takes IDs, never titles: look both albums up first, because this CANNOT BE UNDONE. The reply says how many tracks moved.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "target_album_id": {
+            "type": "integer",
+            "description": "The album that survives"
+          },
+          "source_album_id": {
+            "type": "integer",
+            "description": "The album absorbed, then deleted"
+          }
+        },
+        "required": ["target_album_id", "source_album_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "list_tracks",
+      "description": "List the user's tracks. Filter by title fragment (full-text), album, artist, or genre; sortable.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Title fragment filter (full-text search)"
+          },
+          "album_id": {
+            "type": "integer"
+          },
+          "artist_id": {
+            "type": "integer"
+          },
+          "genre": {
+            "type": "string"
+          },
+          "sort": {
+            "type": "string",
+            "enum": ["title", "created_at"],
+            "description": "Default created_at"
+          },
+          "direction": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Default desc"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Default 50"
+          }
+        },
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_track",
+      "description": "Get one track by ID with full detail: has_audio, lyrics, download status, loudness, YouTube source.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "track_id": {
+            "type": "integer"
+          }
+        },
+        "required": ["track_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "update_tracks",
+      "description": "Re-tag existing tracks in bulk — artist, title, album and year. Pass a list of edits, each naming a track_id plus the tags to change; omitted tags are left alone. Artists and albums are given by NAME, not id, and are matched case-insensitively, so \"caifanes\" joins an existing \"CAIFANES\" instead of creating a second artist. An unknown name creates the record. Changing the artist moves the album with it, so the track's album belongs to the artist that now owns the song; name an album to move the track to a different one. Each edit succeeds or fails on its own — the reply reports updated, failed, and a per-track result — so a sheet is safe to re-send. Send at most 50 edits per call. Setting year stops MusicBrainz from filling that track's year later.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "edits": {
+            "type": "array",
+            "minItems": 1,
+            "description": "One entry per track; at most 50 per call",
+            "items": {
+              "type": "object",
+              "properties": {
+                "track_id": {
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "artist": {
+                  "type": "string",
+                  "description": "Artist name, not id"
+                },
+                "album": {
+                  "type": "string",
+                  "description": "Album title, not id"
+                },
+                "year": {
+                  "type": "integer",
+                  "description": "Release year"
+                }
+              },
+              "required": ["track_id"]
+            }
+          }
+        },
+        "required": ["edits"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "list_playlists",
+      "description": "List the user's playlists with track counts. Filter by name fragment; sortable.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Name fragment filter"
+          },
+          "sort": {
+            "type": "string",
+            "enum": ["name", "playlist_tracks_count", "updated_at", "created_at"],
+            "description": "Default created_at"
+          },
+          "direction": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Default desc"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Default 100"
+          }
+        },
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_playlist",
+      "description": "Get one playlist by ID with its tracks in position order. Each entry carries a playlist_track_id — pass that (not the track ID) to remove_playlist_track(s) and reorder_playlist. Large playlists: pass compact=true and page/per_page to avoid huge payloads; without page the full playlist is returned.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "playlist_id": {
+            "type": "integer"
+          },
+          "compact": {
+            "type": "boolean",
+            "description": "Flat per-track rows (position, playlist_track_id, track_id, title, artist, duration) instead of the full embedded track payload. Strongly recommended for large playlists."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Return one page of tracks; omit to return the whole playlist"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "description": "Tracks per page (default 50 when page is given, max 500)"
+          }
+        },
+        "required": ["playlist_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "list_favorites",
+      "description": "List the user's favorites, most recent first. Filter to one record type.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["Track", "Album", "Artist"]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Default 100"
+          }
+        },
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "create_playlist",
+      "description": "Create a playlist. Optionally seed it with track_ids, added in the given order. Send at most 500 track_ids per call, then append the rest with add_tracks_to_playlist. Use search or list_tracks to find track IDs first.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "track_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Tracks to add, in the given order; unknown IDs are skipped, at most 500 per call"
+          }
+        },
+        "required": ["name"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "update_playlist",
+      "description": "Rename a playlist.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "playlist_id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": ["playlist_id", "name"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "delete_playlist",
+      "description": "Delete a playlist. The tracks in it are NOT deleted — only the playlist and its track order.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "playlist_id": {
+            "type": "integer"
+          }
+        },
+        "required": ["playlist_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "add_tracks_to_playlist",
+      "description": "Add tracks to a playlist, either by track_ids (added in the given order) or by album_id (adds the album's tracks in disc/track order). Pass exactly one. Duplicates already in the playlist are skipped. Send at most 500 track_ids per call — split a longer list and call again, because appends accumulate.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "playlist_id": {
+            "type": "integer"
+          },
+          "track_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
+            "description": "Tracks to append, in order; at most 500 per call"
+          },
+          "album_id": {
+            "type": "integer"
+          }
+        },
+        "required": ["playlist_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "remove_playlist_track",
+      "description": "Remove one entry from a playlist by its playlist_track_id (from get_playlist — NOT the track ID). The track itself stays in the library.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "playlist_id": {
+            "type": "integer"
+          },
+          "playlist_track_id": {
+            "type": "integer"
+          }
+        },
+        "required": ["playlist_id", "playlist_track_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "remove_playlist_tracks",
+      "description": "Remove many entries from a playlist in one call. Pass exactly one of playlist_track_ids (entry IDs from get_playlist — NOT track IDs) or track_ids (removes every entry with those track IDs, including duplicates). Unknown IDs are ignored. The tracks themselves stay in the library. Send at most 500 ids per call — split a longer list and call again, because removals accumulate.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "playlist_id": {
+            "type": "integer"
+          },
+          "playlist_track_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
+            "description": "Entry IDs to remove; at most 500 per call"
+          },
+          "track_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
+            "description": "Track IDs to remove; at most 500 per call"
+          }
+        },
+        "required": ["playlist_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "reorder_playlist",
+      "description": "Set the full track order of a playlist. Pass every playlist_track_id (from get_playlist) in the desired order. Unknown IDs are ignored.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "playlist_id": {
+            "type": "integer"
+          },
+          "playlist_track_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1
+          }
+        },
+        "required": ["playlist_id", "playlist_track_ids"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "create_playlist_from_album",
+      "description": "Create a playlist containing every track of an album (in disc/track order). The playlist is named after the album unless name is given.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "album_id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "description": "Playlist name; defaults to the album title"
+          }
+        },
+        "required": ["album_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "favorite",
+      "description": "Favorite a track, album, or artist. Idempotent: favoriting an already-favorited record succeeds and changes nothing.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "favorable_type": {
+            "type": "string",
+            "enum": ["Track", "Album", "Artist"]
+          },
+          "favorable_id": {
+            "type": "integer"
+          }
+        },
+        "required": ["favorable_type", "favorable_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "unfavorite",
+      "description": "Unfavorite a track, album, or artist. Idempotent: a record that is not favorited returns removed: false rather than an error.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "favorable_type": {
+            "type": "string",
+            "enum": ["Track", "Album", "Artist"]
+          },
+          "favorable_id": {
+            "type": "integer"
+          }
+        },
+        "required": ["favorable_type", "favorable_id"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "upload_track",
+      "description": "Upload an audio file as a new track. audio_base64 must be the base64-encoded file bytes (max ~50 MB decoded). Embedded tags (title/artist/album/year/genre/track/disc) are read automatically; any metadata argument you pass overrides the embedded tag. Conversion, loudness analysis, search indexing, and MusicBrainz enrichment run in the background.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "description": "Original filename with extension, e.g. song.mp3"
+          },
+          "audio_base64": {
+            "type": "string",
+            "description": "Base64-encoded audio bytes"
+          },
+          "title": {
+            "type": "string"
+          },
+          "artist_name": {
+            "type": "string"
+          },
+          "album_title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "genre": {
+            "type": "string"
+          },
+          "track_number": {
+            "type": "integer"
+          },
+          "disc_number": {
+            "type": "integer"
+          }
+        },
+        "required": ["filename", "audio_base64"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "import_youtube_playlist",
+      "description": "Import a YouTube playlist's METADATA; the tracks have has_audio=false. The server does NOT download the audio — YouTube bot-checks datacenter IPs, so audio is pushed later by a separate local process. Tell the user the music is not playable until that runs. Music is filed by who performed each video (its YouTube release note or its own channel, never the playlist owner) into that artist's album or \"Singles\", and the playlist itself becomes a library playlist of the same name unless playlist_id or new_playlist_name names another. A podcast becomes one album under its channel. album_id is set only when every track landed in one album. Re-running an import skips videos already imported.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "YouTube playlist URL"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["music", "podcast"],
+            "description": "Default music"
+          },
+          "playlist_id": {
+            "type": "integer",
+            "description": "Existing playlist to receive the tracks"
+          },
+          "new_playlist_name": {
+            "type": "string",
+            "description": "Playlist to file the tracks into, created unless one already has this name"
+          }
+        },
+        "required": ["url"],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    }
+  ]
+}

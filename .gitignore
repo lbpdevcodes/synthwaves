@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+coverage/
+config/*_api_key
+tmp/
+# The React app's build (npm run build:web)
+public/app/

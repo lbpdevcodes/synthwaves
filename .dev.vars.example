@@ -1,0 +1,20 @@
+# Copy to .dev.vars for wrangler dev and scripts/import-production.ts.
+# A base64 32-byte key: openssl rand -base64 32
+FIELD_ENCRYPTION_KEY=""
+
+# The Worker's R2 API token, for presigned media URLs. Parity runs need any values here,
+# since it compares which object a URL names, not whether it fetches.
+STORAGE_ACCESS_KEY_ID=""
+STORAGE_SECRET_ACCESS_KEY=""
+
+# Signs REST API tokens and blob URLs: openssl rand -hex 64
+SECRET_KEY_BASE=""
+
+# Apple Music's catalog search, for enrichment (src/enrichment/apple-music.ts): the team id, the key id
+# and the .p8 private key from developer.apple.com. Unset, the work waits.
+APPLE_MUSIC_TEAM_ID=""
+APPLE_MUSIC_KEY_ID=""
+APPLE_MUSIC_PRIVATE_KEY=""
+
+# Operator-only bearer token for POST /api/import/enrichment/run: openssl rand -hex 64
+ENRICHMENT_TRIGGER_SECRET=""

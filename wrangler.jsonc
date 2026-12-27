@@ -1,0 +1,48 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "synthwaves-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["nodejs_compat"],
+  // synthwaves.fm/* is a route (SYN-178), which sends every request to the Worker. It needs the domain's
+  // proxied DNS record: without the route or the record, the site is down.
+  "routes": [{ "pattern": "synthwaves.fm/*", "zone_name": "synthwaves.fm" }],
+  "workers_dev": false,
+  "preview_urls": false,
+  // Workers Logs: each request's and cron's outcome, logs and CPU time. Query strings stay out of them,
+  // since Subsonic sends its credentials there (u with t and s, or p).
+  "observability": { "enabled": true, "redact_query_string": true },
+  // Turbo for the login page, copied from the turbo-rails gem production runs (8.0.23).
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // The React app (web/) builds into public/app/ before wrangler dev and deploy.
+  "build": { "command": "npm run build:web", "watch_dir": ["web/src"] },
+  // The R2 bucket synthwaves, through its S3 API: every object at the root, named by its blob key, copied
+  // from Rails' Linode folder (SYN-177). R2 encrypts every object at rest. STORAGE_ACCESS_KEY_ID and
+  // STORAGE_SECRET_ACCESS_KEY are secrets: an R2 token for this bucket only (.dev.vars has it as R2_*).
+  "vars": {
+    "STORAGE_ENDPOINT": "https://91ca54d7850d252a697743ed85f8491b.r2.cloudflarestorage.com",
+    "STORAGE_BUCKET": "synthwaves",
+    "STORAGE_PREFIX": "",
+    "STORAGE_REGION": "auto",
+    // "on" lets the hourly sweep delete the blobs the writes recorded in blob_purges, rows and objects,
+    // as ActiveStorage::PurgeJob did. On since the cutover (SYN-178): D1 is the only library now.
+    "PURGE_BLOBS": "on",
+    // MusicBrainz asks for at most one request a second: the wait before each (MIN_REQUEST_INTERVAL).
+    "MUSICBRAINZ_INTERVAL_MS": "1100",
+  },
+  // Every five minutes: MusicBrainz and Apple Music enrichment. At :17 each hour: the blob purge sweep.
+  // At 3am: the backup. src/index.ts gives each its job.
+  "triggers": { "crons": ["*/5 * * * *", "17 * * * *", "0 3 * * *"] },
+  // The Mac app's disk images and its Sparkle feed, which src/web/releases.ts serves. Private, and apart
+  // from the library's bucket.
+  "r2_buckets": [{ "binding": "RELEASES", "bucket_name": "synthwaves-releases" }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "synthwaves",
+      // Created in eastern North America (ENAM), near the bucket in Miami (SYN-174).
+      "database_id": "9b9efd51-b1ca-4651-8013-0bad21053839",
+      "migrations_dir": "migrations",
+    },
+  ],
+}

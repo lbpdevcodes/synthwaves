@@ -1,0 +1,130 @@
+@import "tailwindcss";
+/* Rails' scheme, copied as it is (../synthwaves/app/assets/tailwind/scheme.css): the roles are the only
+   color utilities, so the app names roles (bg-surface text-ink), never a color. */
+@import "./scheme.css";
+
+/* The page's ground: night, with a little violet dusk at the top. The grid is Now Playing's alone, so
+   covers and titles stand out everywhere else. */
+@utility app-backdrop {
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--palette-midnight), var(--palette-night) 45%);
+  }
+}
+
+@layer base {
+  html {
+    /* A tap acts at once, with no gray flash and no double-tap zoom. */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    user-select: none;
+  }
+}
+
+@layer components {
+  /* The shell. --player is the bar's height, and no bar shows until something plays. */
+  .shell {
+    --player: 0px;
+    --tabs: 4.5rem;
+    padding-bottom: calc(var(--player) + var(--tabs) + env(safe-area-inset-bottom) + 1.5rem);
+
+    &:has([aria-label="Player"]) {
+      --player: 6rem;
+    }
+
+    @media (width >= 40rem) {
+      --tabs: 0px;
+      padding-left: 6.5rem;
+    }
+  }
+
+  /* Now Playing: the cover is the sun, setting behind the seek line as the song goes. Its lower half
+     has the slats of a synthwave sun. */
+  .sky {
+    container-type: size;
+    position: relative;
+    /* Down to the line itself, which runs through the middle of its touch area. */
+    height: calc(100% + 2rem);
+    overflow: hidden;
+  }
+
+  .sun {
+    --size: min(94cqh, 82cqw);
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - var(--size) / 2);
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    overflow: hidden;
+    transform: translateY(calc(var(--set) * 50%));
+    mask-image: linear-gradient(
+      #000 62%,
+      transparent 62% 63%,
+      #000 63% 70%,
+      transparent 70% 71.5%,
+      #000 71.5% 78%,
+      transparent 78% 80%,
+      #000 80% 86%,
+      transparent 86% 88.5%,
+      #000 88.5% 93%,
+      transparent 93% 96%,
+      #000 96%
+    );
+  }
+
+  .horizon {
+    --line: 6px;
+    position: relative;
+    z-index: 1;
+    display: block;
+    flex: none;
+    width: 100%;
+    height: 4rem;
+    margin: 0;
+    appearance: none;
+    background:
+      linear-gradient(90deg, var(--color-primary-strong), var(--color-primary-strong)) 0 50% / var(--at) var(--line)
+        no-repeat,
+      linear-gradient(var(--color-line-strong), var(--color-line-strong)) 0 50% / 100% var(--line) no-repeat;
+    cursor: pointer;
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: var(--color-ink);
+      box-shadow: 0 0 24px 4px var(--color-primary-strong);
+    }
+
+    &::-moz-range-thumb {
+      width: 2rem;
+      height: 2rem;
+      border: 0;
+      border-radius: 50%;
+      background: var(--color-ink);
+      box-shadow: 0 0 24px 4px var(--color-primary-strong);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--color-interactive);
+      outline-offset: -12px;
+    }
+  }
+}
+
+/* Subtitles to read from the driver's seat while parked. */
+video::cue {
+  font: 600 1.75rem / 1.35 var(--font-body);
+  background: color-mix(in srgb, var(--color-media) 60%, transparent);
+}
