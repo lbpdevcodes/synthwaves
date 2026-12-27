@@ -38,7 +38,7 @@ The library starts empty. Files you upload are kept in `.wrangler/`, beside the 
 
 ## Import music and video
 
-Set `SYNTHWAVES_CLIENT_ID` and `SYNTHWAVES_SECRET_KEY` to an API key's values, then run one of these. Make the key on your library's Settings page. Each explains its options with `--help`. They upload to synthwaves.fm unless you pass `--host`.
+Set `SYNTHWAVES_CLIENT_ID` and `SYNTHWAVES_SECRET_KEY` to an API key's values, then run one of these. Make the key on your library's Settings page. Each explains its options with `--help`. Say which library is yours with `--host`, or set `SYNTHWAVES_HOST`.
 
 | Command             | What it uploads                |
 | ------------------- | ------------------------------ |

@@ -49,8 +49,6 @@ export function choiceOption(option: string, value: string | undefined, choices:
   throw new ScriptError(`invalid argument: --${option} ${value}`);
 }
 
-export const HOST = process.env.SYNTHWAVES_HOST ?? "https://synthwaves.fm";
-
 // The API key, from the options when the command takes them, else from the environment.
 export function accountFor(host: string, given: { clientId?: string; secretKey?: string } = {}): Account {
   const clientId = given.clientId || process.env.SYNTHWAVES_CLIENT_ID;

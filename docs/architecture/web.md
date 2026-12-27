@@ -20,11 +20,8 @@ downloads, and what the [React app](react-app.md) reads.
   nowhere after. Changing the password ends every other session. `/profile`
   leads there.
 - `/up` answers 200, for a client to check before it connects.
-- The desktop app's builds (`downloads.ts`), from the private R2 bucket
-  `synthwaves-releases` (the `RELEASES` binding): `/download/mac`,
-  `/download/windows` and `/download/linux`, with `/download` the Mac's. They read
-  `synthwaves.fm.dmg`, `.exe` and `.AppImage` under `desktop/`. A new build is an
-  upload there, with `npx cf r2 objects`; it needs no deploy.
+- `/download` (`downloads.ts`), and each platform's address under it, leads to the
+  desktop app's latest release on GitHub. One build works with any library.
 - **Plain HTTP goes to HTTPS, on every path** (`force-ssl.ts`, Rails'
   `force_ssl`). GET and HEAD get a 301 and other methods a 308, and every
   HTTPS answer the Worker makes carries HSTS (two years, subdomains

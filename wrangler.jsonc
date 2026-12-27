@@ -25,9 +25,8 @@
   // Every five minutes: MusicBrainz and Apple Music enrichment. At :17 each hour: the blob purge sweep.
   // At 3am: the backup. src/index.ts gives each its job.
   "triggers": { "crons": ["*/5 * * * *", "17 * * * *", "0 3 * * *"] },
-  // MEDIA holds the library's files, and RELEASES the desktop app's builds (src/web/downloads.ts). Neither
-  // names a bucket, for the same reason as the database below.
-  "r2_buckets": [{ "binding": "MEDIA" }, { "binding": "RELEASES" }],
+  // The library's files. It names no bucket, for the same reason as the database below.
+  "r2_buckets": [{ "binding": "MEDIA" }],
   // No id: the first deploy makes the database, and later ones keep it (scripts/deploy/).
   "d1_databases": [{ "binding": "DB", "migrations_dir": "migrations" }],
 }

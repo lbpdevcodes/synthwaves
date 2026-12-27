@@ -1,12 +1,13 @@
 // Downloads the audio of tracks imported from YouTube with this computer's yt-dlp (YouTube turns servers
-// away), pushes each file to synthwaves.fm, and deletes its own copy.
+// away), pushes each file to your library, and deletes its own copy.
 import { readdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { SynthwavesApi } from "../lib/api.ts";
 import { execute, lastLine } from "../lib/command.ts";
 import { Connection } from "../lib/connection.ts";
 import { ScriptError } from "../lib/errors.ts";
-import { accountFor, HOST, integerOption, readOptions, runScript } from "./script.ts";
+import { libraryAt } from "../lib/library.ts";
+import { accountFor, integerOption, readOptions, runScript } from "./script.ts";
 import { inTemporaryFolder } from "./temporary.ts";
 
 const USAGE = `Usage: bin/import_audio PLAYLIST_URL [options]
@@ -16,7 +17,7 @@ const USAGE = `Usage: bin/import_audio PLAYLIST_URL [options]
     --category C           Import category (default: music)
     --playlist ID          Add imported tracks to an existing playlist
     --new-playlist NAME    Add imported tracks to a new playlist
-    --host URL             Default: ENV[SYNTHWAVES_HOST] or https://synthwaves.fm
+    --host URL             Your library's address. Default: ENV[SYNTHWAVES_HOST]
     --client-id ID         Default: ENV[SYNTHWAVES_CLIENT_ID]
     --secret-key KEY       Default: ENV[SYNTHWAVES_SECRET_KEY]
 `;
@@ -27,7 +28,7 @@ const OPTIONS = {
   category: { type: "string", default: "music" },
   playlist: { type: "string" },
   "new-playlist": { type: "string" },
-  host: { type: "string", default: HOST },
+  host: { type: "string" },
   "client-id": { type: "string" },
   "secret-key": { type: "string" },
 } as const;
@@ -60,7 +61,8 @@ async function main(argv: string[], signal: AbortSignal): Promise<number> {
   const playlist_id = integerOption("playlist", values.playlist);
   const url = positionals[0];
   if (!url && album === undefined) throw new ScriptError("pass a playlist URL or --album ID");
-  const account = accountFor(values.host, { clientId: values["client-id"], secretKey: values["secret-key"] });
+  const host = libraryAt(values.host);
+  const account = accountFor(host, { clientId: values["client-id"], secretKey: values["secret-key"] });
   await ytDlp(["--version"], signal);
 
   const api = new SynthwavesApi(new Connection(signal), account);
