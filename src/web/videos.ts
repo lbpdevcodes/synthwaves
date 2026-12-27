@@ -75,13 +75,63 @@ export async function listFolders(db: D1Database, userId: number) {
   return results;
 }
 
+interface Detail {
+  id: number;
+  folder_id: number | null;
+  added_at: string;
+  finished: number;
+}
+
+// What the videos page filters and sorts by, beyond what every list of videos says.
+async function details(db: D1Database, userId: number) {
+  const [videos, genres] = await Promise.all([
+    db
+      .prepare(
+        `SELECT "videos"."id", "folder_id", "videos"."created_at" AS "added_at", COALESCE(${FINISHED}, 0) AS "finished"
+         FROM "videos" LEFT JOIN "video_playback_positions" AS "seen" ON "seen"."video_id" = "videos"."id" AND "seen"."user_id" = ?1
+         WHERE "videos"."user_id" = ?1 AND "videos"."status" = 'ready'`,
+      )
+      .bind(userId)
+      .all<Detail>(),
+    db
+      .prepare(
+        `SELECT "videos"."id", "tags"."name" FROM "videos"
+         INNER JOIN "taggings" ON "taggable_type" = 'Video' AND "taggable_id" = "videos"."id"
+         INNER JOIN "tags" ON "tags"."id" = "tag_id" AND "tag_type" = 'genre'
+         WHERE "videos"."user_id" = ? AND "videos"."status" = 'ready' ORDER BY "tags"."name"`,
+      )
+      .bind(userId)
+      .all<{ id: number; name: string }>(),
+  ]);
+  const named = Map.groupBy(genres.results, ({ id }) => id);
+  return videos.results.map((video) => ({ ...video, genres: (named.get(video.id) ?? []).map(({ name }) => name) }));
+}
+
 export async function listVideos(db: D1Database, userId: number) {
-  const [partWay, folders, all] = await Promise.all([
+  const [partWay, folders, all, more] = await Promise.all([
     continuing(db, userId),
     listFolders(db, userId),
     movies(db, userId),
+    details(db, userId),
   ]);
-  return { continuing: partWay, folders, movies: all };
+  const byId = new Map(more.map((video) => [video.id, video]));
+  const byFolder = Map.groupBy(more, ({ folder_id }) => folder_id);
+  return {
+    continuing: partWay,
+    folders: folders.map((folder) => {
+      const held = byFolder.get(folder.id) ?? [];
+      return {
+        ...folder,
+        genres: [...new Set(held.flatMap(({ genres }) => genres))].sort(),
+        finished_count: held.filter(({ finished }) => finished === 1).length,
+      };
+    }),
+    movies: all.map((movie) => ({
+      ...movie,
+      added_at: byId.get(movie.id)?.added_at ?? null,
+      genres: byId.get(movie.id)?.genres ?? [],
+    })),
+  };
 }
 
 export const everyVideo = (db: D1Database, userId: number) => entries(db, userId, "TRUE", byTitle);

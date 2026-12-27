@@ -8,6 +8,7 @@ import {
   createVideo,
   resetLibrary,
   savePosition,
+  tagGenre,
 } from "../support/library";
 import { createVisitor, open, read, send, signedIn } from "../support/web";
 import { readLink } from "../support/links";
@@ -37,10 +38,22 @@ interface Entry {
   position: number;
   finished: boolean;
 }
+interface Listed extends Entry {
+  added_at: string;
+  genres: string[];
+}
 interface Videos {
   continuing: Entry[];
-  folders: { id: number; name: string; kind: string; videos_count: number; cover_id: number | null }[];
-  movies: Entry[];
+  folders: {
+    id: number;
+    name: string;
+    kind: string;
+    videos_count: number;
+    cover_id: number | null;
+    genres: string[];
+    finished_count: number;
+  }[];
+  movies: Listed[];
 }
 const videos = () => read<Videos>("/web/videos");
 const titles = (entries: Entry[]) => entries.map(({ title }) => title);
@@ -64,8 +77,16 @@ describe("GET /web/videos", () => {
     await createFolder(listener, "Empty");
 
     expect((await videos()).folders).toEqual([
-      { id: collection, name: "Batman", kind: "collection", videos_count: 1, cover_id: null },
-      { id: show, name: "South Park", kind: "show", videos_count: 2, cover_id: null },
+      {
+        id: collection,
+        name: "Batman",
+        kind: "collection",
+        videos_count: 1,
+        cover_id: null,
+        genres: [],
+        finished_count: 0,
+      },
+      { id: show, name: "South Park", kind: "show", videos_count: 2, cover_id: null, genres: [], finished_count: 0 },
     ]);
   });
 
@@ -88,6 +109,30 @@ describe("GET /web/videos", () => {
     await savePosition(listener, await movie("finished"), 5900);
 
     expect(titles((await videos()).continuing)).toEqual(["half way"]);
+  });
+});
+
+describe("what GET /web/videos says to filter and sort by", () => {
+  it("gives a movie its genres, A to Z, and when it was added", async () => {
+    const dune = await movie("Dune", { created_at: "2026-03-01 10:00:00.000000" });
+    await tagGenre(listener, dune, "science fiction");
+    await tagGenre(listener, dune, "adventure");
+    await movie("Plain");
+
+    const [first, second] = (await videos()).movies;
+    expect(first).toMatchObject({ added_at: "2026-03-01 10:00:00.000000", genres: ["adventure", "science fiction"] });
+    expect(second!.genres).toEqual([]);
+  });
+
+  it("gives a folder every genre in it once, and how many of its videos were finished", async () => {
+    const show = await createFolder(listener, "South Park");
+    const [first, second] = [await episode(show, 1, 1), await episode(show, 1, 2)];
+    for (const one of [first, second]) await tagGenre(listener, one, "comedy");
+    await tagGenre(listener, second, "animation");
+    await savePosition(listener, first, 1319);
+    await savePosition(listener, second, 600);
+
+    expect((await videos()).folders[0]).toMatchObject({ genres: ["animation", "comedy"], finished_count: 1 });
   });
 });
 
