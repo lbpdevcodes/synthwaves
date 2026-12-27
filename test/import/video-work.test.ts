@@ -1,8 +1,8 @@
 import { env } from "cloudflare:test";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signedBlobId } from "../../src/storage/blob-redirect";
 import { resetLibrary } from "../support/library";
-import { fakeBucket } from "../support/bucket";
+import { testBucket } from "../support/bucket";
 import { sendJson } from "../support/rest";
 import { createListener } from "../support/subsonic";
 
@@ -21,15 +21,14 @@ async function blob(key: string, filename: string, contentType: string, byteSize
     .first<number>("id"))!;
 }
 
+afterEach(() => vi.restoreAllMocks());
+
 beforeEach(async () => {
   await resetLibrary();
   await createListener();
-  const bucket = fakeBucket();
+  const bucket = await testBucket();
   source = await blob("movie", "Heat.mkv", "video/x-matroska", 4000);
-  bucket.objects.set(bucket.pathOf("movie"), {
-    bytes: new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]),
-    headers: new Headers(),
-  });
+  await bucket.store("movie", new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]));
   const { body } = await sendJson("POST", "/api/import/videos", {
     signed_blob_id: await signedBlobId(env, source),
     title: "Heat",

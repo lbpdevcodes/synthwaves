@@ -3,7 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { enrichFromAppleMusic } from "../../src/enrichment/apple-music-enricher";
 import { enrichWaitingTracks } from "../../src/enrichment/enricher";
 import worker from "../../src/index";
-import { fakeBucket } from "../support/bucket";
+import { fakeNetwork } from "../support/network";
 import { createAlbum, createArtist, createTrack, resetLibrary } from "../support/library";
 import { createListener } from "../support/subsonic";
 
@@ -35,7 +35,7 @@ beforeEach(async () => {
   track = await createTrack(listener, album, artist, "Archangel", { duration: 238.5, track_number: 2 });
   requests = [];
   answers = [];
-  fakeBucket(async (request) => {
+  fakeNetwork(async (request) => {
     const url = new URL(request.url);
     if (url.host === "musicbrainz.org") return Response.json({ recordings: [] });
     if (url.host !== "api.music.apple.com") return null;

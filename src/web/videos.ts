@@ -1,5 +1,5 @@
 import { attachedBlob } from "../storage/attachments";
-import { blobUrl } from "../storage/blobs";
+import { fileUrl } from "../storage/files";
 import { storePlaybackPosition } from "../videos/playback-position";
 
 // A film's length and more. A player asks for more of the file by the same URL as it goes, so five
@@ -119,10 +119,10 @@ export async function findVideo(db: D1Database, userId: number, id: number) {
   };
 }
 
-// The video's file, by a redirect to its signed URL, or null when there is none.
-export async function videoFileUrl(env: Env, userId: number, id: number): Promise<string | null> {
+// The video's file, by a redirect to a signed link, or null when there is none.
+export async function videoFileUrl(env: Env, origin: string, userId: number, id: number): Promise<string | null> {
   const file = (await findEntry(env.DB, userId, id)) && (await attachedBlob(env.DB, "Video", id, "file"));
-  return file ? blobUrl(env, file, { expiresIn: SIGNED_FOR }) : null;
+  return file ? fileUrl(env, origin, file, { expiresIn: SIGNED_FOR }) : null;
 }
 
 export const subtitleText = (db: D1Database, userId: number, videoId: number, id: number) =>

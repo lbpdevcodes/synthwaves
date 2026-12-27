@@ -8,9 +8,10 @@
   stops if it can't tell whether the site exists.
 - **What a site sets in its own dashboard,** which deploys leave alone:
   - its domain, under the Worker's Settings, Domains & Routes;
-  - `STORAGE_ENDPOINT` and `STORAGE_BUCKET`, as variables;
-  - the secrets listed in `.dev.vars.example`. Setting one redeploys the live version with its old
-    vars, so change the storage vars and secrets together, then deploy straight away.
+  - the secrets listed in `.dev.vars.example`. Setting one redeploys the live version.
+- **A site from before SYN-204** named its bucket in the variable `STORAGE_BUCKET`. Its next
+  `npm run deploy` binds that bucket as `MEDIA`, and later ones keep it. The `STORAGE_*` variables and
+  secrets are unused after that.
 - **On Cloudflare's builds,** connect the repo with `main` as the production branch, no builds for other
   branches, and `npm run deploy` as the deploy command. Merging to `main` then deploys.
 - **`WORKERS_DEV=off`**, as a build variable, turns off the `workers.dev` address of a site that has its

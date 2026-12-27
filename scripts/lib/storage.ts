@@ -3,7 +3,7 @@ import { URL } from "node:url";
 import type { Connection } from "./connection.ts";
 import { ScriptError } from "./errors.ts";
 
-export interface PresignedPut {
+export interface SignedPut {
   url: string;
   headers: Record<string, string>;
 }
@@ -11,11 +11,11 @@ export interface PresignedPut {
 // Storage answers only once the whole body is in, and may take a while to confirm a large one.
 const QUIET_MS = 600_000;
 
-// PUTs bytes to a presigned storage URL as they come off the disk, saying how many have gone. Answers
+// PUTs bytes to a signed link as they come off the disk, saying how many have gone. Answers
 // the ETag storage gave them.
 export async function putToStorage(
   connection: Connection,
-  { url, headers }: PresignedPut,
+  { url, headers }: SignedPut,
   bytes: Readable,
   byteSize: number,
   sent: (total: number) => void,
@@ -32,8 +32,11 @@ export async function putToStorage(
   throw new ScriptError(`storage rejected the upload (${answer.status}): ${reasonIn(answer.text)}`);
 }
 
-// S3-style storage explains a refusal in XML: <Code> and <Message>.
-function reasonIn(xml: string): string {
-  const found = [/<Code>(.*?)<\/Code>/.exec(xml)?.[1], /<Message>(.*?)<\/Message>/.exec(xml)?.[1]];
-  return found.filter((detail) => detail !== undefined).join(": ") || "no details";
+// The server says why in JSON. Cloudflare, refusing a request itself, answers a page of HTML.
+function reasonIn(text: string): string {
+  try {
+    return (JSON.parse(text) as { error?: string }).error ?? "no details";
+  } catch {
+    return "no details";
+  }
 }

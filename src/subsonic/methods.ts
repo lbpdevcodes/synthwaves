@@ -22,6 +22,7 @@ import type { XmlHash } from "./xml";
 export interface Request {
   db: D1Database;
   env: Env;
+  origin: string; // the address the request came to
   user: User;
   params: SubsonicParams;
 }

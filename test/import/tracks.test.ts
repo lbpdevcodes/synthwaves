@@ -11,7 +11,7 @@ import {
   createTrack,
   resetLibrary,
 } from "../support/library";
-import { fakeBucket } from "../support/bucket";
+import { testBucket, type TestBucket } from "../support/bucket";
 import { sendJson, sendMultipart } from "../support/rest";
 import { createListener } from "../support/subsonic";
 
@@ -19,13 +19,13 @@ const LONG_AGO = "2026-01-01 00:00:00.000000";
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]);
 
 let listener: number;
-let bucket: ReturnType<typeof fakeBucket>;
+let bucket: TestBucket;
 let blob: number;
 
 beforeEach(async () => {
   await resetLibrary();
   listener = await createListener();
-  bucket = fakeBucket();
+  bucket = await testBucket();
   blob = (await env.DB.prepare(
     `INSERT INTO active_storage_blobs (key, filename, content_type, metadata, service_name, byte_size, checksum, created_at)
      VALUES ('direct', 'Archangel.flac', 'audio/flac', '{"identified":true}', 'linode', 1234, 'sum', ?) RETURNING id`,
@@ -134,7 +134,7 @@ describe("POST /api/import/tracks", () => {
     expect(
       await all("SELECT record_type, record_id FROM active_storage_attachments WHERE name = 'cover_image'"),
     ).toEqual([{ record_type: "Album", record_id: album.id }]);
-    expect(bucket.objects.size).toBe(1);
+    expect(await bucket.keys()).toHaveLength(1);
   });
 
   it("keeps an album's own cover", async () => {
@@ -170,11 +170,11 @@ describe("POST /api/import/tracks", () => {
       { title: "Side A", artist: "Unknown Artist", album: "Unknown Album", created: true },
     ]);
     expect(await one("SELECT file_format, file_size FROM tracks")).toEqual({ file_format: "ogg", file_size: 3 });
-    expect(bucket.objects.size).toBe(1);
+    expect(await bucket.keys()).toHaveLength(1);
   });
 
   it("answers 500 and files nothing when storage refuses the file", async () => {
-    bucket.failNext(403, "AccessDenied", "Access Denied");
+    bucket.failNext();
     const form = new FormData();
     form.append("audio_file", new File([new Uint8Array([1, 2, 3])], "Side A.ogg"));
 
@@ -204,7 +204,7 @@ describe("POST /api/import/tracks with a direct upload not yet identified", () =
     sendJson("POST", "/api/import/tracks", { signed_blob_id: await signedBlobId(env, unidentified), ...body });
 
   it("names the blob's type from the first 4 KB of its file", async () => {
-    bucket.objects.set(bucket.pathOf("fresh"), { bytes: FLAC, headers: new Headers() });
+    await bucket.store("fresh", FLAC);
 
     const { status } = await postFresh();
 
@@ -224,7 +224,7 @@ describe("POST /api/import/tracks with a direct upload not yet identified", () =
   });
 
   it("leaves the blob unidentified when the track doesn't save", async () => {
-    bucket.objects.set(bucket.pathOf("fresh"), { bytes: FLAC, headers: new Headers() });
+    await bucket.store("fresh", FLAC);
 
     const { status } = await postFresh({ title: "" });
 

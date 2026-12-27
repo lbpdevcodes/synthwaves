@@ -1,7 +1,8 @@
 import { env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { encryptField } from "../../src/crypto/field-encryption";
-import { fakeBucket } from "../support/bucket";
+import { testBucket, type TestBucket } from "../support/bucket";
+import { fakeNetwork } from "../support/network";
 import { countQueries } from "../support/d1-queries";
 import { addToPlaylist, attachAudio, createArtist, createPlaylist, resetLibrary } from "../support/library";
 import { sendJson } from "../support/rest";
@@ -82,24 +83,25 @@ const FAILURES = {
 
 let listener: number;
 let youtube: ReturnType<typeof fakeYoutube>;
-let bucket: ReturnType<typeof fakeBucket>;
+let bucket: TestBucket;
 
 const setKey = async (key: string | null) =>
   env.DB.prepare(`UPDATE users SET youtube_api_key = ? WHERE id = ?`)
     .bind(key === null ? null : await encryptField(key, env.FIELD_ENCRYPTION_KEY), listener)
     .run();
 
-const useYoutube = (options: Parameters<typeof fakeYoutube>[2] = {}) => {
+const useYoutube = async (options: Parameters<typeof fakeYoutube>[2] = {}) => {
   youtube = fakeYoutube(PLAYLISTS, VIDEOS, { failures: FAILURES, ...options });
   vi.restoreAllMocks();
-  bucket = fakeBucket(youtube.handle);
+  bucket = await testBucket();
+  fakeNetwork(youtube.handle);
 };
 
 beforeEach(async () => {
   await resetLibrary();
   listener = await createListener();
   await setKey("yt-test-key");
-  useYoutube();
+  await useYoutube();
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -295,7 +297,7 @@ describe("POST /api/v1/youtube_imports files music", () => {
   });
 
   it("reading every page of a long playlist and every video's details", async () => {
-    useYoutube({ pageSize: 2 });
+    await useYoutube({ pageSize: 2 });
 
     const answer = await importing({ url: url("PLmix") });
 
@@ -315,7 +317,8 @@ describe("POST /api/v1/youtube_imports files a long playlist", () => {
     const videos = Object.fromEntries(items.map((item) => [item.id, { channel: "Uploader", duration: "PT3M" }]));
     youtube = fakeYoutube({ PLlong: { title: "Everything", channel: "Curator", items } }, videos);
     vi.restoreAllMocks();
-    bucket = fakeBucket(youtube.handle);
+    bucket = await testBucket();
+    fakeNetwork(youtube.handle);
     const queries = countQueries(env.DB);
 
     const answer = await importing({ url: url("PLlong") });
@@ -361,7 +364,7 @@ describe("POST /api/v1/youtube_imports files a full-album rip", () => {
        WHERE attachments.record_type = 'Album' AND attachments.name = 'cover_image'`,
     );
     expect(covers).toMatchObject([{ filename: "cover.jpg", content_type: "image/jpeg" }]);
-    expect(bucket.object(covers[0]!.key)?.bytes).toEqual(JPEG);
+    expect((await bucket.object(covers[0]!.key))?.bytes).toEqual(JPEG);
   });
 
   it("once, however often it is imported", async () => {

@@ -17,13 +17,6 @@ export default defineConfig(async () => {
               miniflare: {
                 bindings: {
                   TEST_MIGRATIONS: migrations,
-                  // The bucket the tests' URLs name, whatever wrangler.jsonc deploys to.
-                  STORAGE_ENDPOINT: "https://us-mia-1.linodeobjects.com",
-                  STORAGE_BUCKET: "test-bucket",
-                  STORAGE_PREFIX: "media/files",
-                  STORAGE_REGION: "us-mia-1",
-                  STORAGE_ACCESS_KEY_ID: "TESTACCESSKEY",
-                  STORAGE_SECRET_ACCESS_KEY: "test-secret-access-key",
                   SECRET_KEY_BASE: "test-secret-key-base",
                   FIELD_ENCRYPTION_KEY: btoa(String.fromCharCode(...new Uint8Array(32).fill(5))),
                 },

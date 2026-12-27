@@ -3,7 +3,7 @@ import type { SynthwavesApi } from "./api.ts";
 import { ScriptError } from "./errors.ts";
 import { checksumOf, described, openStretch, type LocalFile, type Stretch } from "./local-file.ts";
 import type { Meter, Printer } from "./meter.ts";
-import { putToStorage, type PresignedPut } from "./storage.ts";
+import { putToStorage, type SignedPut } from "./storage.ts";
 
 export type Wait = (seconds: number) => Promise<void>;
 
@@ -20,8 +20,8 @@ interface Part extends Stretch {
 const ATTEMPTS = 3;
 const PATH = "api/import/multipart_upload";
 
-// A file larger than storage takes in one PUT: the server starts the upload and signs each part's PUT,
-// storage takes the parts, and the server joins them into the blob it hands back.
+// A file too large for one PUT: the server starts the upload and signs a link for each
+// part, and the server joins them into the blob it hands back.
 export class PartedUpload {
   readonly #api: SynthwavesApi;
   readonly #out: Printer;
@@ -75,7 +75,7 @@ export class PartedUpload {
 
   async #send(started: Started, file: LocalFile, part: Part, meter: Meter): Promise<string> {
     const checksum = await checksumOf(openStretch(file, part));
-    const target = await this.#api.post<PresignedPut>(`${PATH}/parts`, {
+    const target = await this.#api.post<SignedPut>(`${PATH}/parts`, {
       failure: `${nameOf(part, file)} rejected`,
       body: { ...ids(started), part_number: part.number, byte_size: part.byteSize, checksum },
     });

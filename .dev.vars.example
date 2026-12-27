@@ -2,14 +2,7 @@
 # A base64 32-byte key: openssl rand -base64 32
 FIELD_ENCRYPTION_KEY=""
 
-# Where files are stored: R2's S3 address (https://<account id>.r2.cloudflarestorage.com), the bucket, and
-# an R2 API token for it.
-STORAGE_ENDPOINT=""
-STORAGE_BUCKET=""
-STORAGE_ACCESS_KEY_ID=""
-STORAGE_SECRET_ACCESS_KEY=""
-
-# Signs REST API tokens and blob URLs: openssl rand -hex 64
+# Signs sign-ins, API tokens and links to files: openssl rand -hex 64
 SECRET_KEY_BASE=""
 
 # Apple Music's catalog search, for enrichment (src/enrichment/apple-music.ts): the team id, the key id

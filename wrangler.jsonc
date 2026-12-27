@@ -5,8 +5,7 @@
   "compatibility_date": "2026-12-08",
   "compatibility_flags": ["nodejs_compat"],
   // Nothing here belongs to one account, so anyone can deploy it and take updates without conflicts. A
-  // site's own domain, and its STORAGE_ENDPOINT and STORAGE_BUCKET, are set in its Cloudflare dashboard,
-  // which a deploy leaves alone (keep_vars). See docs/deployment.md.
+  // site's own domain and secrets are set in its Cloudflare dashboard, which a deploy leaves alone. See docs/deployment.md.
   "keep_vars": true,
   "workers_dev": true,
   "preview_urls": false,
@@ -16,10 +15,7 @@
   "assets": { "directory": "./public", "binding": "ASSETS" },
   // The React app (web/) builds into public/app/ before wrangler dev and deploy.
   "build": { "command": "npm run build:web", "watch_dir": ["web/src"] },
-  // Files are stored through R2's S3 API: every object at the bucket's root, named by its blob key.
   "vars": {
-    "STORAGE_PREFIX": "",
-    "STORAGE_REGION": "auto",
     // "on" lets the hourly sweep delete the blobs the writes recorded in blob_purges, rows and objects,
     // as ActiveStorage::PurgeJob did.
     "PURGE_BLOBS": "on",
@@ -29,9 +25,9 @@
   // Every five minutes: MusicBrainz and Apple Music enrichment. At :17 each hour: the blob purge sweep.
   // At 3am: the backup. src/index.ts gives each its job.
   "triggers": { "crons": ["*/5 * * * *", "17 * * * *", "0 3 * * *"] },
-  // The desktop app's builds, which src/web/downloads.ts serves. Private, and apart from the library's
-  // bucket.
-  "r2_buckets": [{ "binding": "RELEASES" }],
+  // MEDIA holds the library's files, and RELEASES the desktop app's builds (src/web/downloads.ts). Neither
+  // names a bucket, for the same reason as the database below.
+  "r2_buckets": [{ "binding": "MEDIA" }, { "binding": "RELEASES" }],
   // No id: the first deploy makes the database, and later ones keep it (scripts/deploy/).
   "d1_databases": [{ "binding": "DB", "migrations_dir": "migrations" }],
 }

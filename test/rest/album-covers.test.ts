@@ -2,7 +2,7 @@ import { env } from "cloudflare:test";
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { attach, createAlbum, createArtist, createUser, resetLibrary } from "../support/library";
-import { fakeBucket } from "../support/bucket";
+import { testBucket, type TestBucket } from "../support/bucket";
 import { send, sendMultipart } from "../support/rest";
 import { createListener } from "../support/subsonic";
 
@@ -14,13 +14,13 @@ const TEXT = new TextEncoder().encode("not a picture");
 
 let listener: number;
 let album: number;
-let bucket: ReturnType<typeof fakeBucket>;
+let bucket: TestBucket;
 
 beforeEach(async () => {
   await resetLibrary();
   listener = await createListener();
   album = await createAlbum(listener, await createArtist(listener, "Burial"), "Untrue", { updated_at: LONG_AGO });
-  bucket = fakeBucket();
+  bucket = await testBucket();
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -52,9 +52,7 @@ describe("PUT /api/v1/albums/:album_id/cover", () => {
     expect(await all("SELECT record_type, record_id, name, blob_id FROM active_storage_attachments")).toEqual([
       { record_type: "Album", record_id: album, name: "cover_image", blob_id: blob.id },
     ]);
-    expect(bucket.object(blob.key as string)!.bytes).toEqual(PNG);
-    expect(bucket.object(blob.key as string)!.headers.get("content-type")).toBe("image/png");
-    expect(bucket.object(blob.key as string)!.headers.get("content-md5")).toBe(blob.checksum);
+    expect(await bucket.object(blob.key as string)).toEqual({ bytes: PNG, type: "image/png" });
     expect(await touched()).toBe(true);
     expect(body).toMatchObject({ id: album, cover_image_url: expect.stringContaining("/cover.png") });
   });
@@ -99,11 +97,7 @@ describe("PUT /api/v1/albums/:album_id/cover", () => {
         type: "application/x-www-form-urlencoded",
       }),
     ).toMatchObject(refusal);
-    expect([await all("SELECT id FROM active_storage_blobs"), bucket.requests, await touched()]).toEqual([
-      [],
-      [],
-      false,
-    ]);
+    expect([await all("SELECT id FROM active_storage_blobs"), bucket.calls, await touched()]).toEqual([[], [], false]);
   });
 
   it("answers 404 for another user's album, before reading the picture", async () => {
@@ -139,7 +133,7 @@ describe("DELETE /api/v1/albums/:album_id/cover", () => {
 
     await remove();
 
-    expect(bucket.requests).toEqual([]);
+    expect(bucket.calls).toEqual([]);
     expect(await all("SELECT key FROM blob_purges")).toEqual([{ key: "cover" }]);
   });
 
@@ -157,7 +151,7 @@ describe("DELETE /api/v1/albums/:album_id/cover", () => {
 
     expect(await all("SELECT record_id FROM active_storage_attachments")).toEqual([{ record_id: other }]);
     expect(await all("SELECT key FROM active_storage_blobs")).toEqual([{ key: "shared" }]);
-    expect(bucket.requests).toEqual([]);
+    expect(bucket.calls).toEqual([]);
   });
 
   it("destroys the blob's variant records and their attachments, leaving their blobs for a purge", async () => {
@@ -178,7 +172,7 @@ describe("DELETE /api/v1/albums/:album_id/cover", () => {
   it("changes nothing for an album without a cover", async () => {
     const { status } = await remove();
 
-    expect([status, await touched(), bucket.requests]).toEqual([200, false, []]);
+    expect([status, await touched(), bucket.calls]).toEqual([200, false, []]);
   });
 
   it("answers 404 for another user's album", async () => {

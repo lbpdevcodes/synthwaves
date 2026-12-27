@@ -2,6 +2,7 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { attachAudio, createAlbum, createArtist, createTrack, createUser, resetLibrary } from "../support/library";
 import { asked, cookieFrom, createVisitor, open, ORIGIN, SHELL, signedIn, signIn } from "../support/web";
+import { readLink } from "../support/links";
 
 let listener: number;
 
@@ -79,7 +80,7 @@ describe("the app's pages", () => {
 });
 
 describe("GET /web/tracks/:id/audio", () => {
-  it("redirects to the track's audio in storage, signed", async () => {
+  it("redirects to the track's audio, by a link that needs no cookie", async () => {
     const artist = await createArtist(listener, "Burial");
     const track = await createTrack(listener, await createAlbum(listener, artist, "Untrue"), artist, "Archangel");
     await attachAudio(track, "archangel-key");
@@ -87,9 +88,7 @@ describe("GET /web/tracks/:id/audio", () => {
     const response = await open(`/web/tracks/${track}/audio`, await signedIn());
 
     expect(response.status).toBe(302);
-    const location = new URL(response.headers.get("location")!);
-    expect(location.pathname).toBe(`/${env.STORAGE_PREFIX}/archangel-key`);
-    expect(location.searchParams.get("X-Amz-Signature")).toMatch(/^[0-9a-f]{64}$/);
+    expect(readLink(response.headers.get("location")!)).toMatchObject({ key: "archangel-key", lasts: 300 });
   });
 
   it("answers 404 for a track with no audio, or someone else's", async () => {

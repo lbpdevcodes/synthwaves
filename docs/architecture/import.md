@@ -28,7 +28,6 @@ Node, with an API key (`SYNTHWAVES_CLIENT_ID`, `SYNTHWAVES_SECRET_KEY`,
   `synthwaves-uploaded-music.log` names each song sent by its file's MD5, so
   a rerun sends none twice. `--delete` asks the server first.
 - `scripts/lib/` is what they share with `npm run process`: the API client,
-  uploads (in parts over 5 GB), ffmpeg arguments and tags. `npm run process`
-  still sends every file in one PUT.
+  uploads (in parts over 100 MB), ffmpeg arguments and tags.
 - Ctrl-C aborts one signal, which every request and command takes. Clean up
   in `finally` or `catch`, and catch only `ScriptError` to carry on.

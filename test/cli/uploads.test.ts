@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { SynthwavesApi } from "../../scripts/lib/api.ts";
 import { Connection } from "../../scripts/lib/connection.ts";
 import { localFile, type LocalFile } from "../../scripts/lib/local-file.ts";
-import { Uploads } from "../../scripts/lib/uploads.ts";
+import { ONE_PUT_LIMIT, Uploads } from "../../scripts/lib/uploads.ts";
 import { FakeSynthwaves } from "./support/fake-synthwaves.ts";
 import { Output, place, scratch } from "./support/files.ts";
 
@@ -78,6 +78,10 @@ describe("a file sent in one PUT", () => {
     expect(out.text).toBe("\rUploading Heat.mkv: 100%\n");
   });
 
+  it("sends in parts what is over the 100 MB Cloudflare takes in one request", () => {
+    expect(ONE_PUT_LIMIT).toBe(100_000_000);
+  });
+
   it("takes a file exactly as large as one upload takes", async () => {
     await uploads({ limit: 6 }).store(await movie("frames"));
 
@@ -87,11 +91,11 @@ describe("a file sent in one PUT", () => {
   it("names storage's reason when it refuses the file", async () => {
     server.on("PUT /storage", {
       status: 403,
-      text: "<Error><Code>AccessDenied</Code><Message>Request has expired</Message></Error>",
+      json: { error: "This link has expired, or isn't valid." },
     });
 
     await expect(uploads().store(await movie("frames"))).rejects.toThrow(
-      "storage rejected the upload (403): AccessDenied: Request has expired",
+      "storage rejected the upload (403): This link has expired, or isn't valid.",
     );
   });
 
@@ -162,11 +166,11 @@ describe("a file larger than storage takes in one PUT", () => {
   });
 
   it("gives up on a part after three tries, and has the server throw away the parts", async () => {
-    const refused = { status: 500, text: "<Error><Code>InternalError</Code></Error>" };
+    const refused = { status: 500, text: "<html>Internal error</html>" };
     server.on("PUT /part", { headers: { etag: "1" } }, refused);
 
     await expect(store()).rejects.toThrow(
-      "part 2 of City of God.mp4 did not go up after 3 tries: storage rejected the upload (500): InternalError",
+      "part 2 of City of God.mp4 did not go up after 3 tries: storage rejected the upload (500): no details",
     );
     expect(server.to("DELETE /api/import/multipart_upload").map((request) => request.query)).toEqual([ids]);
     expect(server.to("POST /api/import/multipart_upload/completion")).toEqual([]);

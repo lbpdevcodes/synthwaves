@@ -2,18 +2,19 @@ import { env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { verifiedBlobId } from "../../src/storage/blob-redirect";
 import { resetLibrary } from "../support/library";
-import { fakeBucket } from "../support/bucket";
+import { testBucket, type TestBucket } from "../support/bucket";
 import { sendJson } from "../support/rest";
 import { createListener } from "../support/subsonic";
+import { readLink } from "../support/links";
 
 const FILE = { filename: "Heat (1995).mp4", byte_size: "1234", checksum: "1B2M2Y8AsgTpgAmY7PhCfg==" };
 
-let bucket: ReturnType<typeof fakeBucket>;
+let bucket: TestBucket;
 
 beforeEach(async () => {
   await resetLibrary();
   await createListener();
-  bucket = fakeBucket();
+  bucket = await testBucket();
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -36,7 +37,7 @@ describe("POST /api/import/direct_uploads", () => {
       service_name: "linode",
       metadata: null,
     });
-    expect(bucket.requests).toEqual([]);
+    expect(bucket.calls).toEqual([]);
   });
 
   it("keeps the type the client names", async () => {
@@ -52,21 +53,27 @@ describe("POST /api/import/direct_uploads", () => {
     expect(await verifiedBlobId(env, body.signed_id as string)).toBe(blob.id);
   });
 
-  it("answers a five-minute PUT to the blob's key, signed with the headers it must send", async () => {
+  it("answers an hour-long link that takes the file, and nothing else, with the headers to send", async () => {
     const { body } = await directUpload(FILE);
 
     const blob = (await one("SELECT key FROM active_storage_blobs"))!;
     const { url, headers } = body.direct_upload as { url: string; headers: Record<string, string> };
-    const put = new URL(url);
-    expect(put.host).toBe(`${env.STORAGE_BUCKET}.${new URL(env.STORAGE_ENDPOINT).host}`);
-    expect(put.pathname).toBe(`/${env.STORAGE_PREFIX}/${blob.key}`);
-    expect(put.searchParams.get("X-Amz-Expires")).toBe("300");
-    expect(put.searchParams.get("X-Amz-SignedHeaders")).toBe("content-length;content-md5;content-type;host");
-    expect(headers).toEqual({
-      "Content-Type": "video/mp4",
-      "Content-MD5": FILE.checksum,
-      "Content-Disposition": `inline; filename="Heat %281995%29.mp4"; filename*=UTF-8''Heat%20%281995%29.mp4`,
+    expect(readLink(url)).toMatchObject({
+      for: "upload",
+      key: blob.key,
+      contentType: "video/mp4",
+      byteSize: 1234,
+      checksum: FILE.checksum,
+      lasts: 3600,
     });
+    expect(headers).toEqual({ "Content-Type": "video/mp4", "Content-MD5": FILE.checksum });
+  });
+
+  it("asks for a file too large for one request to be sent in parts", async () => {
+    const { status, body } = await directUpload({ ...FILE, byte_size: "100000001" });
+
+    expect([status, body]).toEqual([422, { error: "a file over 100 MB has to be sent in parts" }]);
+    expect(await one("SELECT count(*) AS n FROM active_storage_blobs")).toEqual({ n: 0 });
   });
 
   it("refuses a blank checksum", async () => {

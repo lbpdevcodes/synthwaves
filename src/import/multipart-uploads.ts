@@ -1,12 +1,12 @@
 import type { Context } from "hono";
 import { signedBlobId, verifiedBlobId } from "../storage/blob-redirect";
+import { partUrl } from "../storage/files";
 import {
   abortUpload,
   completeUpload,
   MultipartError,
   PART_NUMBERS,
-  partSizeFor,
-  partUrl,
+  PART_SIZE,
   startUpload,
 } from "../storage/multipart";
 import type { SignedIn } from "../rest/authentication";
@@ -14,10 +14,10 @@ import { castText } from "../rest/active-model";
 import { isHash, paramToS, RailsCrash, railsParams, scalarParam, type ParamHash } from "../rest/rails-params";
 import { json } from "../rest/respond";
 import { toInteger } from "../rest/track-uploads";
-import { directBlob, directUploadHeaders, insertBlob, required, Unprocessable } from "./direct-uploads";
+import { directBlob, insertBlob, required, Unprocessable } from "./direct-uploads";
 
 // API::Import::MultipartUploadsController and its parts and completion (bin/import_video, for a file
-// over 5 GB). Each step answers 422 with the reason when a param is missing, the blob's signature is
+// too large for one request). Each step answers 422 with the reason when a param is missing, the blob's signature is
 // wrong, or storage refuses it (MultipartUploadRequest).
 
 // create: the blob, and its upload started. Without the upload the blob would be an orphan, so the blob
@@ -25,19 +25,13 @@ import { directBlob, directUploadHeaders, insertBlob, required, Unprocessable } 
 export const startMultipartUpload = unprocessable(async (c, params) => {
   for (const key of ["filename", "byte_size", "checksum"]) required(params, key);
   const blob = directBlob(params);
-  const headers = directUploadHeaders(blob);
-  const uploadId = await startUpload(c.env, blob.key, {
-    "content-type": headers["Content-Type"],
-    "content-disposition": headers["Content-Disposition"],
-  });
+  if (blob.byteSize > PART_SIZE * PART_NUMBERS.max) throw new Unprocessable("storage doesn't take a file that large");
+  const uploadId = await startUpload(c.env, blob.key, blob.contentType);
   const id = await insertBlob(c.env.DB, blob);
-  return json(
-    { signed_id: await signedBlobId(c.env, id), upload_id: uploadId, part_size: partSizeFor(blob.byteSize) },
-    201,
-  );
+  return json({ signed_id: await signedBlobId(c.env, id), upload_id: uploadId, part_size: PART_SIZE }, 201);
 });
 
-// parts#create: a URL for one part, signing its size and checksum.
+// parts#create: a link to PUT one part to, for its size and checksum.
 export const signPart = unprocessable(async (c, params) => {
   const upload = await findUpload(c, params);
   const number = toInteger(required(params, "part_number"))!;
@@ -45,7 +39,13 @@ export const signPart = unprocessable(async (c, params) => {
   const checksum = required(params, "checksum");
   if (number < PART_NUMBERS.min || number > PART_NUMBERS.max)
     throw new Unprocessable(`part number ${number} is outside ${PART_NUMBERS.min} to ${PART_NUMBERS.max}`);
-  const url = await partUrl(c.env, upload.key, upload.id, number, paramToS(size), paramToS(checksum));
+  const url = await partUrl(c.env, new URL(c.req.url).origin, {
+    key: upload.key,
+    uploadId: upload.id,
+    number,
+    byteSize: toInteger(size)!,
+    checksum: paramToS(checksum),
+  });
   return json({ url, headers: { "Content-MD5": checksum } }, 201);
 });
 

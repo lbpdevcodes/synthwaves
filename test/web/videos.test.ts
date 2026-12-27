@@ -10,6 +10,7 @@ import {
   savePosition,
 } from "../support/library";
 import { createVisitor, open, read, send, signedIn } from "../support/web";
+import { readLink } from "../support/links";
 
 let listener: number;
 
@@ -161,9 +162,7 @@ describe("GET /web/videos/:id/file", () => {
     const response = await open(`/web/videos/${dune}/file`, await signedIn());
 
     expect(response.status).toBe(302);
-    const location = new URL(response.headers.get("location")!);
-    expect(location.pathname).toBe(`/${env.STORAGE_PREFIX}/dune-key`);
-    expect(location.searchParams.get("X-Amz-Expires")).toBe("21600");
+    expect(readLink(response.headers.get("location")!)).toMatchObject({ key: "dune-key", lasts: 21600 });
   });
 
   it("answers 404 for someone else's file", async () => {
