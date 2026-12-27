@@ -1,5 +1,5 @@
 import { contentDisposition } from "./content-disposition";
-import { bucketObjectUrl } from "./bucket";
+import { objectUrl } from "./bucket";
 import { presign } from "./presign";
 
 export interface StoredBlob {
@@ -57,7 +57,7 @@ export async function blobUrl(
   // forced_disposition_for_serving, else what the URL asked for, else inline.
   const forced = binary || blob.content_type === null || !ALLOWED_INLINE.has(blob.content_type);
   const inline = !forced && disposition !== "attachment";
-  const url = new URL(bucketObjectUrl(env, blob.key));
+  const url = new URL(objectUrl(env, blob.key));
   url.searchParams.set(
     "response-content-disposition",
     contentDisposition(inline ? "inline" : "attachment", blob.filename),

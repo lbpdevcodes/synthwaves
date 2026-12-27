@@ -3,7 +3,7 @@ import { listAlbums, showAlbum } from "./albums";
 import { createAlbum, destroyAlbum, updateAlbum } from "./album-writes";
 import { createArtist, destroyArtist, updateArtist } from "./artist-writes";
 import { listArtists, showArtist } from "./artists";
-import { createNativeToken, createToken } from "./auth";
+import { createToken } from "./auth";
 import { signedIn, type SignedIn } from "./authentication";
 import { createFavorite, destroyFavorite, listFavorites } from "./favorites";
 import { createPlayHistory, listPlayHistories } from "./play-histories";
@@ -24,16 +24,13 @@ import { showStats } from "./stats";
 import { listTags } from "./tags";
 import { showTrackMetadata } from "./track-metadata";
 import { listTracks, showTrack, streamTrack } from "./tracks";
-import { nativeCredentials } from "../web/credentials";
 
 // /api/v1. Each route that needs a signed-in user says so, so a path the API doesn't have is a 404,
 // as Rails' router answers, never a 401.
 export const restV1 = new Hono<SignedIn>();
 
 restV1.post("/auth/token", createToken);
-restV1.post("/auth/native_token", createNativeToken);
 restV1.get("/me", signedIn, showProfile);
-restV1.get("/native/credentials", nativeCredentials);
 restV1.patch("/me", signedIn, updateProfile);
 restV1.put("/me", signedIn, updateProfile);
 restV1.post("/device_sign_ins", startDeviceSignIn);

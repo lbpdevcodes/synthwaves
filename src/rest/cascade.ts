@@ -2,8 +2,7 @@ import { literal } from "../db/literal";
 import { recordOrphans } from "../storage/purges";
 
 // What Rails' dependent: :destroy chains delete with tracks, albums and an artist, as statements over
-// subselects of ids, children first, for one D1 batch (one transaction). A destroy leaves two things, as
-// Rails does on its parity server:
+// subselects of ids, children first, for one D1 batch (one transaction). A destroy leaves two things:
 // - blob rows, which ActiveStorage::PurgeJob would delete later;
 // - tracks_search rows. TrackSearchIndexService.remove binds the id as text, and the index holds
 //   integers, so it never matches. The Worker also removes its pending work and enrichment claims.

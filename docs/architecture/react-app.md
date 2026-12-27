@@ -15,13 +15,12 @@ the rail as bottom tabs. Editing playlists and uploading stay with the other cli
   there and in `web/src/main.tsx`.
   Signed out, it redirects to the login page and remembers the path
   (`return-path.ts`, Rails' `return_to_after_authenticating`), so
-  signing in lands back there. A sign-in with nowhere to return lands on
-  `/profile`, as the iOS Profile tab expects.
+  signing in lands back there. A sign-in with nowhere to return lands on `/profile`.
 - **Never** put an `index.html` at the root of `public/`, and never use
   the assets' SPA fallback: either would answer `/` and other navigations
   before the Worker.
 - **Its data** comes from `/web/*` (`src/web/library.ts`), with the
-  session cookie. `/api/v1` stays Rails' word for word for parity, and
+  session cookie. `/api/v1` stays Rails' word for word, and
   takes only a Bearer token. A 401 reloads the page, which leads to
   sign-in and back. Every write checks its Origin (`csrf()`). The routes:
   - `GET /web/home`, `/web/search?q=`, and `/web/shuffle` (500 random songs).
@@ -64,7 +63,3 @@ the rail as bottom tabs. Editing playlists and uploading stay with the other cli
     lock screen's previous and next, and the bar's fit. It records plays. Locally the dev keys can't
     read storage (`InvalidAccessKeyId`), so `--stand-in key=file.mp3` (or `*=file.mp3`) answers
     storage's host with local files.
-- **The shell carries `turbo-visit-control: reload`.** The login page
-  runs Turbo, and without it Turbo renders the shell itself after
-  sign-in, running the app's script before `#root` exists (React error
-  299).

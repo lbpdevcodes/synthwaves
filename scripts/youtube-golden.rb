@@ -1,7 +1,6 @@
 # Writes what Rails' YouTube parsers answer for a wide set of inputs, for test/youtube/golden.test.ts to
 # hold the Worker's port to. Run from the Rails checkout:
-#   cd ../synthwaves && DATABASE_URL=sqlite3:../synthwaves-api/tmp/parity/rails.sqlite3 \
-#     bundle exec ruby ../synthwaves-api/scripts/youtube-golden.rb > ../synthwaves-api/test/fixtures/youtube-golden.json
+#   cd ../synthwaves && bundle exec ruby ../synthwaves-api/scripts/youtube-golden.rb > ../synthwaves-api/test/fixtures/youtube-golden.json
 ENV["RAILS_ENV"] = "development"
 require File.expand_path("config/environment", Dir.pwd)
 require "json"

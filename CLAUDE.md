@@ -1,8 +1,7 @@
 # synthwaves-api
 
-The TypeScript port of synthwaves.fm, on Cloudflare Workers. The Rails app at
-`../synthwaves` is the reference for every behavior. It has been stopped since
-2026-12-27, and the Worker alone serves synthwaves.fm.
+The TypeScript port of synthwaves.fm, on Cloudflare Workers. It was ported
+from a Rails app, stopped on 2026-12-27, whose API answers it keeps.
 
 ## Project management
 
@@ -27,7 +26,7 @@ npm run build:web        # build the React app into public/app/ (wrangler dev an
 npm run lint             # ESLint, then Prettier --check
 npm run format           # Prettier --write
 npm run dev              # wrangler dev, on a local D1 in .wrangler/
-npx wrangler d1 migrations apply synthwaves --local   # migrate the dev database (parity's Worker too)
+npx wrangler d1 migrations apply synthwaves --local   # migrate the dev database
 npx wrangler types --strict-vars=false   # regenerate worker-configuration.d.ts after editing wrangler.jsonc
 ```
 
@@ -58,8 +57,8 @@ keep it true when the behavior changes. Put new detail there, not here.
 | [architecture/react-app.md](docs/architecture/react-app.md)             | `web/`, the `/web/*` routes, the players, touch rules, browser checks |
 | [architecture/background-work.md](docs/architecture/background-work.md) | `src/work/`, `src/enrichment/`, `scripts/process/`, the crons         |
 | [architecture/database.md](docs/architecture/database.md)               | `migrations/`, `src/db/`                                              |
-| [parity-with-rails.md](docs/parity-with-rails.md)                       | any API behavior: response shapes, params, destroys, uploads          |
-| [parity-harness.md](docs/parity-harness.md)                             | `parity/`, and statements copied from Rails, media URLs or list order |
+| [api-compatibility.md](docs/api-compatibility.md)                       | any API behavior: response shapes, params, destroys, uploads          |
+| [architecture/storage.md](docs/architecture/storage.md)                 | `src/storage/`, media URLs, blob links                                |
 | [testing.md](docs/testing.md)                                           | any test                                                              |
 | [production-data.md](docs/production-data.md)                           | storage, snapshot imports, backups, D1 limits                         |
 | [deployment.md](docs/deployment.md)                                     | a merge to `main`, a migration, a secret                              |

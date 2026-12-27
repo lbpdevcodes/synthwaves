@@ -1,9 +1,10 @@
-# Parity with Rails
+# API compatibility
+
+The APIs were ported from the Rails app, and its clients rely on its exact answers.
 
 - **Same URLs and response shapes.** Every API keeps its Rails URL and response
-  shape, so the iOS app, the Mac app, MCP clients and `bin/import_*` work
-  unchanged. Read the Rails controller and serializer before porting an
-  endpoint.
+  shape, so Subsonic players, MCP clients and `bin/import_*` work
+  unchanged.
 - **Subsonic XML must match byte for byte** what Rails' `Builder::XmlMarkup`
   renders: scalars as attributes, nested values as child elements, and an
   explicit closing tag on every element (never `<x/>`). To see Rails' exact
@@ -17,8 +18,7 @@
     function that takes `{ db, user, params }` and returns the response hash.
     Each group, browsing for example, lives in its own module.
   - **Order:** keep Rails' ORDER BY, which is binary for names. Where Rails
-    leaves the order to the query plan, copy its SQL from `log/development.log`
-    and confirm the order with the parity harness.
+    leaves the order to the query plan, keep the SQL copied from Rails.
   - **Ruby semantics:** port them exactly. `.compact` drops only nil (it keeps
     `""`, `0` and `false`). `name[0]&.upcase` is the first code point, upcased.
   - **Ruby's string methods live in `src/lib/ruby.ts`.** The Rails app runs
@@ -33,6 +33,9 @@
       whitespace, with single underscores between digits ("1_000.2_5" is
       1000.25), and 0.0 when it starts with none.
 - **REST params:**
+  - **A param in a WHERE goes through `integerForWhere`**, Active Model's cast:
+    `"3abc"` is 3, and `"abc"` or a blank is NULL, so `folder_id = NULL` matches
+    nothing. `find(params[:id])` reads `toI`.
   - **Reads** use `allParams` (`src/rest/request-params.ts`): flat string values,
     with the query string's over the body's, as Rails merges them.
   - **Writes** use `railsParams` (`src/rest/rails-params.ts`), a port of Rails
@@ -75,7 +78,7 @@
   - **Blobs wait for the purge sweep** (`src/storage/purges.ts`). Where Rails
     queues `ActiveStorage::PurgeJob`, every statement that detaches a blob
     first records its id and key in `blob_purges`, in the same batch, and the
-    blob row stays, as on the parity server, which never runs jobs. A cover the
+    blob row stays. A cover the
     API removes is purged at once, as in Rails: its row goes then, and only
     its object waits. The hourly cron (`scheduled` in `src/index.ts`) deletes
     recorded blobs' rows and objects, keeping a blob an attachment uses again,
@@ -93,8 +96,8 @@
   album moved or retitled adds a row for each of its tracks and keeps the old
   ones. A track's own update (`TrackUpdate`) adds none: it saves the track
   twice in one transaction, and the second save clears `saved_changes` before
-  `after_update_commit` reads them. The Worker does the same, for parity.
-  SYN-152 fixes the index after the cutover.
+  `after_update_commit` reads them. The Worker does the same.
+  SYN-152 fixes the index.
 - **Uploads** (`src/storage/uploads.ts`, `bucket.ts`) build the blob as
   Active Storage does:
   - a 28-character base36 key and the file's MD5;
@@ -112,8 +115,7 @@
   The Worker files the track as Rails files a file with no tags: titled by
   its name, under "Unknown Artist" and "Unknown Album"
   (`src/rest/track-uploads.ts`). It queues `tags`, and `synthwaves process`
-  refiles the track when it reads them. Parity cases use files WahWah reads
-  nothing from.
+  refiles the track when it reads them.
   - **Import's `audio_file` dedupes by file name.** Rails' multipart import
     looks for the same track by its tags before filing it. The Worker
     can only look by the name it files under. No client sends that shape:

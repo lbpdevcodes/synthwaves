@@ -252,7 +252,7 @@ describe("POST /api/v1/artists/:artist_id/merge", () => {
   });
 
   it("reads a source id sent as a file as no id", async () => {
-    const boundary = "parity";
+    const boundary = "boundary";
     const { status } = await send("POST", `/api/v1/artists/${target}/merge`, {
       text: `--${boundary}\r\nContent-Disposition: form-data; name="source_artist_id"; filename="1"\r\nContent-Type: text/plain\r\n\r\n${source}\r\n--${boundary}--\r\n`,
       type: `multipart/form-data; boundary=${boundary}`,

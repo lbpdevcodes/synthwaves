@@ -16,3 +16,13 @@
   plain 400 before any method runs.
 - `envelope.ts` and `xml.ts`: the `subsonic-response` envelope. JSON only when
   `f=json`, otherwise XML, and errors go out with HTTP 200.
+- **A Float column is a `RubyFloat`** (`src/lib/ruby.ts`): XML writes it as
+  Ruby's `Float#to_s` (`1289.0`, `1.0e+15`), JSON as the plain number.
+- **A method may answer with a whole `Response`**, such as getVideoSubtitle's
+  WebVTT.
+- **A song list can repeat a track.** A few production tracks hold two audio
+  attachments, so joins count them twice, as Rails' counts do. `songEntries`
+  keeps repeats and loads in parts of 2,000 ids, under D1's 100 KB statement cap.
+- **Album lists** (`src/subsonic/album-list.ts`) run the statements Rails
+  logged: a listable list pages in two steps (DISTINCT ids, then the eager load
+  in first-appearance order), so SQLite breaks ties as it does for Rails.
