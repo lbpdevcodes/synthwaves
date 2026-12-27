@@ -2,7 +2,7 @@ import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 
 // The pages outside the React app: plain HTML forms, with no script.
-function Layout({ title, children }: { title: string; children: Child }) {
+export function Layout({ title, children }: { title: string; children: Child }) {
   return (
     <>
       {raw("<!DOCTYPE html>")}
@@ -15,7 +15,16 @@ function Layout({ title, children }: { title: string; children: Child }) {
           :root { color-scheme: dark light; font-family: system-ui, sans-serif; }
           main { max-width: 22rem; margin: 4rem auto; padding: 0 1rem; display: grid; gap: 1rem; }
           form { display: grid; gap: 0.75rem; }
-          input, button { font: inherit; padding: 0.6rem; }
+          input, button { font: inherit; padding: 0.6rem; min-height: 3rem; box-sizing: border-box; }
+          section { display: grid; gap: 1rem; border-top: 1px solid; padding-top: 1rem; }
+          h1, h2, p, dl { margin: 0; }
+          dl { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; }
+          dd { margin: 0; }
+          code { overflow-wrap: anywhere; }
+          summary { cursor: pointer; }
+          .key { grid-template-columns: 1fr auto; align-items: center; }
+          .news { border: 2px solid; padding: 1rem; display: grid; gap: 1rem; }
+          [role="alert"] { font-weight: bold; }
         `}</style>
         </head>
         <body>
@@ -68,28 +77,22 @@ export function NoSetupCodePage() {
   );
 }
 
-const NewPassword = () => (
+// A password typed twice, called what the form calls it.
+export const NewPassword = ({ label = "Password" }: { label?: string }) => (
   <>
-    <input type="password" name="password" placeholder="Password" autocomplete="new-password" minlength={8} required />
-    <input
-      type="password"
-      name="password_again"
-      placeholder="Password again"
-      autocomplete="new-password"
-      minlength={8}
-      required
-    />
+    {[
+      ["password", label],
+      ["password_again", `${label} again`],
+    ].map(([name, placeholder]) => (
+      <input
+        type="password"
+        name={name}
+        aria-label={placeholder}
+        placeholder={placeholder}
+        autocomplete="new-password"
+        minlength={8}
+        required
+      />
+    ))}
   </>
 );
-
-export function ProfilePage({ email }: { email: string }) {
-  return (
-    <Layout title="Profile">
-      <p>Signed in as {email}</p>
-      <form method="post" action="/session">
-        <input type="hidden" name="_method" value="delete" />
-        <button type="submit">Sign out</button>
-      </form>
-    </Layout>
-  );
-}

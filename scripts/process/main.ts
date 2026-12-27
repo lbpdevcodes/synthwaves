@@ -32,7 +32,7 @@ const { values } = parseArgs({
 const clientId = process.env.SYNTHWAVES_CLIENT_ID;
 const secretKey = process.env.SYNTHWAVES_SECRET_KEY;
 if (!clientId || !secretKey) {
-  console.error("Set SYNTHWAVES_CLIENT_ID and SYNTHWAVES_SECRET_KEY (an API key from /api_keys).");
+  console.error("Set SYNTHWAVES_CLIENT_ID and SYNTHWAVES_SECRET_KEY (an API key from your library's /settings page).");
   process.exit(2);
 }
 const api = new WorkApi(new SynthwavesApi(new Connection(), { host: values.host!, clientId, secretKey }));

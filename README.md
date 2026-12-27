@@ -38,7 +38,7 @@ The library starts empty. Files you upload are kept in `.wrangler/`, beside the 
 
 ## Import music and video
 
-Set `SYNTHWAVES_CLIENT_ID` and `SYNTHWAVES_SECRET_KEY` to an API key's values, then run one of these. Each explains its options with `--help`. They upload to synthwaves.fm unless you pass `--host`.
+Set `SYNTHWAVES_CLIENT_ID` and `SYNTHWAVES_SECRET_KEY` to an API key's values, then run one of these. Make the key on your library's Settings page. Each explains its options with `--help`. They upload to synthwaves.fm unless you pass `--host`.
 
 | Command             | What it uploads                |
 | ------------------- | ------------------------------ |
@@ -50,8 +50,6 @@ Set `SYNTHWAVES_CLIENT_ID` and `SYNTHWAVES_SECRET_KEY` to an API key's values, t
 `import_audio` also needs [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 
 `npm run process` does the slower work on files already uploaded, such as reading tags and converting formats.
-
-There is no screen for making API keys or Subsonic passwords yet. A key is a row in the `api_keys` table, with its secret stored as a bcrypt hash, and a Subsonic password is the `subsonic_password` column in `users`.
 
 ## Work on it
 

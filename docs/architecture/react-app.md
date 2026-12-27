@@ -15,7 +15,7 @@ the rail as bottom tabs. Editing playlists and uploading stay with the other cli
   there and in `web/src/main.tsx`.
   Signed out, it redirects to the login page and remembers the path
   (`return-path.ts`, Rails' `return_to_after_authenticating`), so
-  signing in lands back there. A sign-in with nowhere to return lands on `/profile`.
+  signing in lands back there. A sign-in with nowhere to return lands on Home.
 - **Never** put an `index.html` at the root of `public/`, and never use
   the assets' SPA fallback: either would answer `/` and other navigations
   before the Worker.
