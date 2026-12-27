@@ -1,12 +1,14 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { csrf } from "hono/csrf";
+import { hasAccount } from "./accounts";
 import { clientIp, overLimit } from "../rest/rate-limit";
 import { APP_PAGES } from "./app-pages";
 import { downloads } from "./downloads";
 import { LoginPage, ProfilePage } from "./pages";
 import { library } from "./library";
 import { rememberReturnPath, takeReturnPath } from "./return-path";
+import { setup } from "./setup";
 import { authenticate, endSession, sessionUser, startSession } from "./sessions";
 
 type Web = { Bindings: Env };
@@ -24,7 +26,12 @@ for (const page of APP_PAGES) web.get(page, appPage);
 
 web.route("/web", library);
 
-web.get("/session/new", (c) => c.html(<LoginPage />));
+web.route("/setup", setup);
+
+// A library nobody has an account on has nobody to sign in.
+web.get("/session/new", async (c) =>
+  (await hasAccount(c.env.DB)) ? c.html(<LoginPage />) : c.redirect("/setup", 302),
+);
 
 // A form from another site is refused before it can sign anyone in or out.
 web.use("/session", csrf());

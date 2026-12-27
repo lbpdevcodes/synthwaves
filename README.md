@@ -25,24 +25,14 @@ You need Node 26. The import commands and their tests also need [ffmpeg](https:/
 
 2. In `.dev.vars`, set `SECRET_KEY_BASE` to the output of `openssl rand -hex 64`.
 
-3. Create the local database:
+3. Create the local database, then start it:
 
    ```bash
    npx wrangler d1 migrations apply DB --local
+   npm run dev
    ```
 
-4. Add an account, since there is no sign-up page. This one is `me@example.com` with the password `synthwave`:
-
-   ```bash
-   HASH=$(node -e 'console.log(require("bcryptjs").hashSync("synthwave", 12))')
-   npx wrangler d1 execute DB --local --command "INSERT INTO users (email_address, password_digest, created_at, updated_at) VALUES ('me@example.com', '$HASH', datetime('now'), datetime('now'))"
-   ```
-
-5. Start it, then open <http://localhost:8787>:
-
-   ```bash
-   npm run dev -- --local-upstream localhost:8787
-   ```
+4. Open <http://localhost:8787/setup> and make an account. The setup code is `setup`.
 
 The library starts empty. Files you upload are kept in `.wrangler/`, beside the database.
 
@@ -75,12 +65,14 @@ Every pull request runs these on GitHub, and merging to `main` deploys synthwave
 
 ## Host your own
 
-The aim is that anyone can fork this, connect it to their own Cloudflare account, and take updates with GitHub's "Sync fork". It isn't that simple yet:
+Your library, on your own Cloudflare account. Expect to need their paid Workers plan: checking a password takes more processing time than the free one allows.
 
-- **Works now:** `npm run deploy` creates your own database and file storage, and keeps them on later deploys.
-- **Still by hand:** two secrets, the first account, and API keys. [`docs/deployment.md`](docs/deployment.md) lists what to set.
+1. Fork this repository.
+2. In the Cloudflare dashboard, create a Worker from your fork. Use `main` as the production branch, turn off builds for other branches, and set the deploy command to `npm run deploy`.
+3. The first deploy makes your database, file storage and secrets. Its log ends with a setup code.
+4. Open `/setup` on your site's address, and make your account with that code.
 
-Expect to need Cloudflare's paid Workers plan, since checking a password takes more processing time than the free one allows.
+To update, press "Sync fork" on GitHub. Your own domain and settings live in your Cloudflare dashboard, so updates leave them alone. [`docs/deployment.md`](docs/deployment.md) has the details.
 
 ## License
 

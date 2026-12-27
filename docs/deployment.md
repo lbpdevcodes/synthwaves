@@ -6,9 +6,14 @@
   first, which makes its database and buckets, and then migrated. Later deploys keep them. The script
   reads the database's id from the Worker as deployed, since Wrangler can't migrate without one, and
   stops if it can't tell whether the site exists.
+- **Secrets a site can't run without** are made by the script the first time they are missing
+  (`scripts/deploy/secrets.ts`), and never replaced. A site that has never run also gets a
+  `SETUP_CODE`, printed at the end of the log. Its owner gives it at `/setup` to make the library's one
+  account, and setup then closes for good. A lost code can be replaced: set `SETUP_CODE` in the dashboard.
 - **What a site sets in its own dashboard,** which deploys leave alone:
   - its domain, under the Worker's Settings, Domains & Routes;
-  - the secrets listed in `.dev.vars.example`. Setting one redeploys the live version.
+  - any other secret listed in `.dev.vars.example`, such as Apple Music's keys. Setting one
+    redeploys the live version.
 - **A site from before SYN-204** named its bucket in the variable `STORAGE_BUCKET`. Its next
   `npm run deploy` binds that bucket as `MEDIA`, and later ones keep it. The `STORAGE_*` variables and
   secrets are unused after that.
