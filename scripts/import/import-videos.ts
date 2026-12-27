@@ -1,4 +1,4 @@
-// Uploads every finished video in a folder to synthwaves.fm, one at a time, the way bin/import_video
+// Uploads every finished video in a folder to your library, one at a time, the way bin/import_video
 // uploads one: each is converted here first when it needs it, and its subtitles go up after it.
 //
 // - Titles come from the file names (Dazed.and.Confused.1993.1080p.mkv is "Dazed and Confused"). Fix any
@@ -13,13 +13,14 @@ import { resolve } from "node:path";
 import { SynthwavesApi, type Account } from "../lib/api.ts";
 import { Connection } from "../lib/connection.ts";
 import { ScriptError } from "../lib/errors.ts";
+import { libraryAt } from "../lib/library.ts";
 import { Uploads } from "../lib/uploads.ts";
 import { EmbeddedSubtitles } from "./embedded-subtitles.ts";
 import { Encoder } from "./encoder.ts";
 import { FolderImport, type Uploading } from "./folder-import.ts";
 import { UploadLog } from "./folder-notes.ts";
 import { keepAwake } from "./keep-awake.ts";
-import { accountFor, choiceOption, HOST, isFolder, readOptions, runScript } from "./script.ts";
+import { accountFor, choiceOption, isFolder, readOptions, runScript } from "./script.ts";
 import { SubtitleUpload } from "./subtitle-upload.ts";
 import { VideoImporter, type VideoFields } from "./video-importer.ts";
 import { VideoTools } from "./video-tools.ts";
@@ -29,7 +30,7 @@ const USAGE = `Usage: bin/import_videos FOLDER [options]
     --type TYPE    File every video as a movie or as tv. Default: tv for an episode, else movie
     --genre NAME   File every video under this genre (repeatable)
     --animated     File every video as animated
-    --host URL     Default: ENV[SYNTHWAVES_HOST] or https://synthwaves.fm
+    --host URL     Your library's address. Default: ENV[SYNTHWAVES_HOST]
 
 Set SYNTHWAVES_CLIENT_ID and SYNTHWAVES_SECRET_KEY to an API key (make one on your library's /settings page).
 `;
@@ -39,7 +40,7 @@ const OPTIONS = {
   type: { type: "string" },
   genre: { type: "string", multiple: true },
   animated: { type: "boolean" },
-  host: { type: "string", default: HOST },
+  host: { type: "string" },
 } as const;
 
 async function main(argv: string[], signal: AbortSignal): Promise<number> {
@@ -51,19 +52,20 @@ async function main(argv: string[], signal: AbortSignal): Promise<number> {
   }
   const folder = resolve(positionals[0]);
   if (!isFolder(folder)) throw new ScriptError(`no such folder: ${folder}`);
+  const host = libraryAt(values.host);
 
   const tools = new VideoTools({ signal });
   const folderImport = new FolderImport(
     folder,
     process.stdout,
     new EmbeddedSubtitles(tools),
-    new UploadLog(folder, values.host),
+    new UploadLog(folder, host),
   );
   if (values["dry-run"]) {
     await folderImport.plan();
     return 0;
   }
-  const account = accountFor(values.host);
+  const account = accountFor(host);
   keepAwake();
   const fields = { video_type, genres: values.genre, animated: values.animated };
   return (await folderImport.upload(uploading(account, tools, fields, signal))) ? 0 : 1;

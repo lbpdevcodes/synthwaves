@@ -1,4 +1,4 @@
-// Uploads one local video file (a movie, or an episode of a series) to synthwaves.fm. The file streams
+// Uploads one local video file (a movie, or an episode of a series) to your library. The file streams
 // from disk, in parts when it is large, and stays where it is.
 //
 // Whatever would need converting is converted here first, into a temporary MP4 with the Mac worker's own
@@ -15,11 +15,12 @@ import { basename, dirname, resolve } from "node:path";
 import { SynthwavesApi } from "../lib/api.ts";
 import { Connection } from "../lib/connection.ts";
 import { ScriptError } from "../lib/errors.ts";
+import { libraryAt } from "../lib/library.ts";
 import { Uploads } from "../lib/uploads.ts";
 import { Encoder, PassThrough } from "./encoder.ts";
 import { titleFrom } from "./file-names.ts";
 import { TitleFixes, UPLOAD_LOG, UploadLog } from "./folder-notes.ts";
-import { accountFor, choiceOption, HOST, integerOption, isFile, readOptions, runScript } from "./script.ts";
+import { accountFor, choiceOption, integerOption, isFile, readOptions, runScript } from "./script.ts";
 import { subtitlesBeside } from "./subtitle-files.ts";
 import { SubtitleUpload } from "./subtitle-upload.ts";
 import { VideoImporter, type VideoFields } from "./video-importer.ts";
@@ -38,7 +39,7 @@ const USAGE = `Usage: bin/import_video PATH [options]
     --subtitle PATH    Send this subtitle file (repeatable); default: the ones found beside the video
     --no-subtitles     Send no subtitle files
     --again            Upload it even if synthwaves-uploaded.log says it is up already
-    --host URL         Default: ENV[SYNTHWAVES_HOST] or https://synthwaves.fm
+    --host URL         Your library's address. Default: ENV[SYNTHWAVES_HOST]
 
 Set SYNTHWAVES_CLIENT_ID and SYNTHWAVES_SECRET_KEY to an API key (make one on your library's /settings page).
 `;
@@ -56,7 +57,7 @@ const OPTIONS = {
   subtitle: { type: "string", multiple: true },
   "no-subtitles": { type: "boolean" },
   again: { type: "boolean" },
-  host: { type: "string", default: HOST },
+  host: { type: "string" },
 } as const;
 
 type Values = ReturnType<typeof readOptions<typeof OPTIONS>>["values"];
@@ -68,12 +69,13 @@ async function main(argv: string[], signal: AbortSignal): Promise<number> {
     process.stderr.write(USAGE);
     return 1;
   }
-  const account = accountFor(values.host);
+  const host = libraryAt(values.host);
+  const account = accountFor(host);
 
   const movie = resolve(positionals[0]);
   if (!isFile(movie)) throw new ScriptError(`no such file: ${movie}`);
   const out = process.stdout;
-  const log = new UploadLog(dirname(movie), values.host);
+  const log = new UploadLog(dirname(movie), host);
   const already = values.again ? null : log.filedAs(movie);
   if (already !== null) {
     out.write(`Skipping ${basename(movie)}: uploaded already as video ${already}. Pass --again to upload it again.\n`);
@@ -89,7 +91,7 @@ async function main(argv: string[], signal: AbortSignal): Promise<number> {
   const filed = await new VideoImporter(api, new Uploads(api, out), preparer).call(movie, fields);
   // Before the subtitles go, so a refused one can't lead to the video being sent twice.
   const problem = problemRecording(() => log.record(movie, title, filed.id));
-  const page = `${values.host}/videos/${filed.id}`;
+  const page = `${host}/videos/${filed.id}`;
   out.write(`Filed "${filed.title}" as video ${filed.id} (${filed.status}).\n`);
   out.write(
     filed.status === "ready"
