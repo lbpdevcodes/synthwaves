@@ -22,6 +22,17 @@ export function RoundButton({ label, className = "", children, ...button }: Butt
   );
 }
 
+// To a page outside the app, which the server draws.
+export const QuietLink = ({ href, label, children }: { href: string; label: string; children: ReactNode }) => (
+  <a
+    href={href}
+    aria-label={label}
+    className={`grid size-16 shrink-0 place-items-center rounded-full bg-raised text-ink active:bg-raised-strong ${FOCUS} ${PRESS}`}
+  >
+    {children}
+  </a>
+);
+
 function WideButton({ className, children, ...button }: Button) {
   return (
     <button

@@ -53,13 +53,13 @@ describe("GET /session/new", () => {
 });
 
 describe("POST /session", () => {
-  it("signs in with the email, however it is cased and spaced, and lands on the profile", async () => {
+  it("signs in with the email, however it is cased and spaced, and opens the library", async () => {
     const response = await signIn(`  ${LISTENER.email.toUpperCase()} `, PASSWORD, {
       "user-agent": "A browser",
       "cf-connecting-ip": "203.0.113.9",
     });
 
-    expect([response.status, response.headers.get("location")]).toEqual([303, "/profile"]);
+    expect([response.status, response.headers.get("location")]).toEqual([303, "/"]);
     expect(response.headers.get("set-cookie")).toMatch(
       /^session_id=.+; Max-Age=\d+; Path=\/; HttpOnly; Secure; SameSite=Lax$/,
     );
@@ -98,26 +98,9 @@ describe("POST /session", () => {
   });
 });
 
-describe("GET /profile", () => {
-  it("sends a visitor who isn't signed in to the login page", async () => {
-    const response = await visit("/profile");
-
-    expect([response.status, response.headers.get("location")]).toEqual([302, "/session/new"]);
-  });
-
-  it("says who is signed in, with a Sign out button", async () => {
-    const response = await visit("/profile", { headers: { cookie: await signedInCookie() } });
-    const page = await response.text();
-
-    expect(response.status).toBe(200);
-    expect(page).toContain(`Signed in as ${LISTENER.email}`);
-    expect(page).toContain('<input type="hidden" name="_method" value="delete"');
-  });
-
-  it("refuses a cookie it didn't sign", async () => {
-    const response = await visit("/profile", { headers: { cookie: "session_id=1" } });
-
-    expect(response.status).toBe(302);
+describe("a session cookie", () => {
+  it("opens nothing when the Worker didn't sign it", async () => {
+    expect((await visit("/settings", { headers: { cookie: "session_id=1" } })).status).toBe(302);
   });
 });
 
@@ -139,14 +122,14 @@ describe("GET /api/v1/native/credentials", () => {
 });
 
 describe("DELETE /session", () => {
-  it("signs out, so the cookie no longer opens the profile", async () => {
+  it("signs out, so the cookie no longer opens the settings", async () => {
     const cookie = await signedInCookie();
 
     const response = await submit("/session", { _method: "delete" }, { cookie });
 
     expect([response.status, response.headers.get("location")]).toEqual([303, "/session/new"]);
     expect(response.headers.get("set-cookie")).toMatch(/^session_id=; Max-Age=0; Path=\//);
-    expect((await visit("/profile", { headers: { cookie } })).status).toBe(302);
+    expect((await visit("/settings", { headers: { cookie } })).status).toBe(302);
     expect(await env.DB.prepare(`SELECT COUNT(*) AS n FROM sessions`).first("n")).toBe(0);
   });
 });

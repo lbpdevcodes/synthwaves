@@ -1,12 +1,7 @@
 import { exports } from "cloudflare:workers";
-import { env } from "cloudflare:test";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 describe("addresses only the retired apps used", () => {
-  beforeEach(async () => {
-    for (const name of ["appcast.xml", "synthwaves.fm-1.2.dmg"]) await env.RELEASES.put(name, "the old app");
-  });
-
   it.each([
     ["GET", "/appcast.xml"],
     ["GET", "/releases/synthwaves.fm-1.2.dmg"],

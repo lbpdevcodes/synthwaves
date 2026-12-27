@@ -58,23 +58,17 @@ describe("the app's pages", () => {
     expect(back.headers.get("location")).toBe("/playlists/12");
   });
 
-  it("lands a sign-in with nowhere to return on the profile, as the iOS Profile tab expects", async () => {
+  it("lands a sign-in with nowhere to return on Home", async () => {
     const response = await signIn();
 
-    expect(response.headers.get("location")).toBe("/profile");
+    expect(response.headers.get("location")).toBe("/");
   });
 
   it("returns a sign-in only to the app's own pages, never to another site", async () => {
-    for (const elsewhere of [
-      "//evil.example/",
-      "https://evil.example/",
-      "/\\evil.example",
-      "/\t/evil.example",
-      "/profile",
-    ]) {
+    for (const elsewhere of ["//evil.example/", "https://evil.example/", "/\\evil.example", "/\t/evil.example", "/"]) {
       const response = await signIn(`return_to=${encodeURIComponent(elsewhere)}`);
 
-      expect(response.headers.get("location")).toBe("/profile");
+      expect(response.headers.get("location")).toBe("/");
     }
   });
 });
