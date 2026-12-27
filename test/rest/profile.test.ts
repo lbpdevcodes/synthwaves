@@ -1,7 +1,7 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createAlbum, createArtist, createPlaylist, createTrack, resetLibrary } from "../support/library";
-import { bearer, nativeToken, rest, sendForm, sendJson } from "../support/rest";
+import { bearer, listenerToken, rest, sendForm, sendJson } from "../support/rest";
 import { createListener, LISTENER } from "../support/subsonic";
 
 let listener: number;
@@ -20,7 +20,7 @@ describe("GET /api/v1/me", () => {
     await createTrack(listener, album, artist, "Near Dark");
     await createPlaylist(listener, "Night drive");
 
-    const response = await rest("/api/v1/me", bearer(await nativeToken()));
+    const response = await rest("/api/v1/me", bearer(await listenerToken()));
 
     expect(response.headers.get("content-type")).toBe("application/json; charset=utf-8");
     expect(await response.text()).toBe(

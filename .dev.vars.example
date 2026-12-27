@@ -2,8 +2,7 @@
 # A base64 32-byte key: openssl rand -base64 32
 FIELD_ENCRYPTION_KEY=""
 
-# The Worker's R2 API token, for presigned media URLs. Parity runs need any values here,
-# since it compares which object a URL names, not whether it fetches.
+# The Worker's R2 API token, for presigned media URLs.
 STORAGE_ACCESS_KEY_ID=""
 STORAGE_SECRET_ACCESS_KEY=""
 

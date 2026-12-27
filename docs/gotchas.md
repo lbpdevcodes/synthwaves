@@ -6,3 +6,5 @@
   allowed ones are recorded in `package.json` under `allowScripts`, including
   workerd and esbuild, which download their binaries. A new version of either
   needs `npm install-scripts approve <pkg>`.
+- **Node runs the scripts by stripping types,** so `tsconfig.json` sets
+  `erasableSyntaxOnly`: no parameter properties, enums or namespaces.

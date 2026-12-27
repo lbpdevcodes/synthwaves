@@ -23,10 +23,4 @@ describe("an object's URL with no prefix", () => {
   it("names the key straight under the bucket for a blob's redirect", async () => {
     expect(pathOf(await blobUrl(atRoot, BLOB))).toBe("https://test-bucket.us-mia-1.linodeobjects.com/abc123");
   });
-
-  it("names the key straight under the bucket at parity's stand-in", () => {
-    const standIn = { ...atRoot, STORAGE_UPLOAD_ENDPOINT: "http://127.0.0.1:9137" };
-
-    expect(objectUrl(standIn, "abc123")).toBe("http://127.0.0.1:9137/test-bucket/abc123");
-  });
 });

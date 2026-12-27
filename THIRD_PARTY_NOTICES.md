@@ -5,7 +5,6 @@ This project is under the MIT license in `LICENSE`. These parts come from others
 - `src/storage/marcel-tables.json` and `src/storage/marcel.ts`: from Marcel 1.1.0 (MIT). Its
   tables include data from Apache Tika (Apache License 2.0).
 - `src/storage/approximations.ts`: the transliteration table from the i18n gem (MIT).
-- `public/assets/turbo.min.js`: Turbo (MIT), with its license in `public/assets/turbo.LICENSE`.
 
 ## Marcel
 

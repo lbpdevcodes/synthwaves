@@ -1,8 +1,7 @@
 import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 
-// The two pages the apps open: plain HTML, with Turbo loaded, because Hotwire Native drives the
-// iOS Profile tab through Turbo and refuses a page without it.
+// The pages outside the React app: plain HTML forms, with no script.
 function Layout({ title, children }: { title: string; children: Child }) {
   return (
     <>
@@ -12,7 +11,6 @@ function Layout({ title, children }: { title: string; children: Child }) {
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <title>{title} · synthwaves.fm</title>
-          <script type="module" src="/assets/turbo.min.js"></script>
           <style>{`
           :root { color-scheme: dark light; font-family: system-ui, sans-serif; }
           main { max-width: 22rem; margin: 4rem auto; padding: 0 1rem; display: grid; gap: 1rem; }

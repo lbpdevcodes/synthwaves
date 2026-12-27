@@ -1,7 +1,8 @@
-// Calls the Worker's REST API (/api/v1) as the apps do.
+// Calls the Worker's REST API (/api/v1) as its clients do.
 import { exports } from "cloudflare:workers";
 import { env } from "cloudflare:test";
 import bcrypt from "bcryptjs";
+import { mintToken } from "../../src/rest/tokens";
 import { LISTENER } from "./subsonic";
 
 export const rest = (path: string, init: RequestInit = {}) => exports.default.fetch(`https://example.com${path}`, init);
@@ -29,19 +30,18 @@ export async function createApiKey(
   return { clientId, secret };
 }
 
-// A token minted from the listener's Subsonic credentials.
-export async function nativeToken(): Promise<string> {
-  const response = await postJson("/api/v1/auth/native_token", {
-    email: LISTENER.email,
-    subsonic_password: LISTENER.subsonicPassword,
-  });
-  return ((await response.json()) as { token: string }).token;
+// A token for the listener, signed as auth/token signs one.
+export async function listenerToken(): Promise<string> {
+  const userId = await env.DB.prepare(`SELECT id FROM users WHERE email_address = ?`)
+    .bind(LISTENER.email)
+    .first<number>("id");
+  return (await mintToken(env, { user_id: userId! })).token;
 }
 
 // What a signed-in request answers: its status, type, and JSON body (null when empty, the text when
 // it isn't JSON). A body goes as it is, with its type.
 export async function send(method: string, path: string, body?: { text: string; type: string }) {
-  const { headers } = bearer(await nativeToken());
+  const { headers } = bearer(await listenerToken());
   const response = await rest(path, {
     method,
     headers: body ? { ...headers, "content-type": body.type } : headers,
@@ -52,7 +52,7 @@ export async function send(method: string, path: string, body?: { text: string; 
 
 // The same, with a multipart body, so a file goes as its bytes.
 export async function sendMultipart(method: string, path: string, form: FormData) {
-  const { headers } = bearer(await nativeToken());
+  const { headers } = bearer(await listenerToken());
   return answered(await rest(path, { method, headers, body: form }));
 }
 

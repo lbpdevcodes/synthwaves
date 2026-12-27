@@ -39,7 +39,7 @@ async function signedInCookie() {
 }
 
 describe("GET /session/new", () => {
-  it("draws the email and password form, with Turbo loaded for Hotwire Native", async () => {
+  it("draws the email and password form, as plain HTML with no script", async () => {
     const response = await visit("/session/new");
     const page = await response.text();
 
@@ -48,14 +48,14 @@ describe("GET /session/new", () => {
     expect(page).toContain('<form method="post" action="/session"');
     expect(page).toContain('name="email_address"');
     expect(page).toContain('name="password"');
-    expect(page).toMatch(/<script type="module" src="\/assets\/turbo\.min\.js">/);
+    expect(page).not.toContain("<script");
   });
 });
 
 describe("POST /session", () => {
   it("signs in with the email, however it is cased and spaced, and lands on the profile", async () => {
     const response = await signIn(`  ${LISTENER.email.toUpperCase()} `, PASSWORD, {
-      "user-agent": "Hotwire Native iOS",
+      "user-agent": "A browser",
       "cf-connecting-ip": "203.0.113.9",
     });
 
@@ -64,9 +64,7 @@ describe("POST /session", () => {
       /^session_id=.+; Max-Age=\d+; Path=\/; HttpOnly; Secure; SameSite=Lax$/,
     );
     const sessions = await env.DB.prepare(`SELECT user_id, user_agent, ip_address FROM sessions`).all();
-    expect(sessions.results).toEqual([
-      { user_id: listener, user_agent: "Hotwire Native iOS", ip_address: "203.0.113.9" },
-    ]);
+    expect(sessions.results).toEqual([{ user_id: listener, user_agent: "A browser", ip_address: "203.0.113.9" }]);
   });
 
   it("refuses a wrong password on the form, keeping the email", async () => {
@@ -136,39 +134,13 @@ describe("DELETE /session", () => {
   });
 });
 
-describe("GET /api/v1/native/credentials", () => {
-  it("answers the signed-in account's Subsonic credentials", async () => {
-    const response = await visit("/api/v1/native/credentials", { headers: { cookie: await signedInCookie() } });
-
-    expect([response.status, await response.json()]).toEqual([
-      200,
-      { email: LISTENER.email, subsonic_password: LISTENER.subsonicPassword, theme: "synthwave" },
-    ]);
-  });
-
-  it("sends a request without a session to the login page", async () => {
-    const response = await visit("/api/v1/native/credentials");
-
-    expect([response.status, response.headers.get("location")]).toEqual([302, "/session/new"]);
-  });
-});
-
-describe("the pages the apps read besides", () => {
-  it("answers /up with 200, as the apps check before they connect", async () => {
+describe("GET /up", () => {
+  it("answers 200, for a client checking the server", async () => {
     const response = await visit("/up");
 
     expect([response.status, await response.text()]).toEqual([
       200,
       '<!DOCTYPE html><html><body style="background-color: green"></body></html>',
     ]);
-  });
-
-  it("serves the Hotwire Native path configuration, with or without .json", async () => {
-    const configuration = { settings: {}, rules: [{ patterns: [".*"], properties: { context: "default" } }] };
-
-    for (const path of ["/turbo-native/path-configuration.json", "/turbo-native/path-configuration"]) {
-      const response = await visit(path);
-      expect([response.status, await response.json()]).toEqual([200, configuration]);
-    }
   });
 });

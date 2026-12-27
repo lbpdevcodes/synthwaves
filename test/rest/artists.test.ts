@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { attach, createAlbum, createArtist, createTrack, createUser, resetLibrary } from "../support/library";
-import { bearer, getJson, nativeToken, rest } from "../support/rest";
+import { bearer, getJson, listenerToken, rest } from "../support/rest";
 import { createListener } from "../support/subsonic";
 
 let listener: number;
@@ -63,7 +63,7 @@ describe("GET /api/v1/artists", () => {
   });
 
   it("answers 500 for a per_page below one, as Pagy refuses it", async () => {
-    const token = await nativeToken();
+    const token = await listenerToken();
 
     for (const perPage of ["0", "-5", "abc"])
       expect((await rest(`/api/v1/artists?per_page=${perPage}`, bearer(token))).status).toBe(500);

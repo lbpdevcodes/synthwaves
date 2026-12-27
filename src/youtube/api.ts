@@ -33,7 +33,7 @@ type Json = Record<string, unknown>;
 export function youtubeApi(env: Env, key: string) {
   const get = async (endpoint: string, params: Record<string, string | number>): Promise<Json> => {
     const query = new URLSearchParams({ ...params, key } as Record<string, string>);
-    const response = await fetch(`${env.YOUTUBE_API_BASE ?? GOOGLE}/${endpoint}?${query}`);
+    const response = await fetch(`${GOOGLE}/${endpoint}?${query}`);
     const body = await parsed(response);
     if (response.ok) return body;
     const error = body.error;

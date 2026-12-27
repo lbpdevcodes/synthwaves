@@ -2,7 +2,7 @@ import { env } from "cloudflare:test";
 import { sign } from "hono/utils/jwt/jwt";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetLibrary } from "../support/library";
-import { bearer, nativeToken, rest } from "../support/rest";
+import { bearer, listenerToken, rest } from "../support/rest";
 import { createListener } from "../support/subsonic";
 
 let listener: number;
@@ -40,7 +40,7 @@ describe("the /api/v1 bearer check", () => {
   it("refuses a token once its hour is up", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-14T09:00:00Z"));
-    const token = await nativeToken();
+    const token = await listenerToken();
 
     vi.setSystemTime(new Date("2026-12-14T09:59:59Z"));
     const lastSecond = await rest("/api/v1/me", bearer(token));
@@ -51,14 +51,14 @@ describe("the /api/v1 bearer check", () => {
   });
 
   it("refuses a token whose user is gone", async () => {
-    const token = await nativeToken();
+    const token = await listenerToken();
     await env.DB.prepare("DELETE FROM users").run();
 
     expect(await refusal(bearer(token))).toEqual(UNAUTHORIZED);
   });
 
   it("takes a token signed with its secret whatever else the header says, as Rails strips every 'Bearer '", async () => {
-    const token = await nativeToken();
+    const token = await listenerToken();
 
     expect((await rest("/api/v1/me", { headers: { authorization: token } })).status).toBe(200);
     expect((await rest("/api/v1/me", { headers: { authorization: `Bearer Bearer ${token}` } })).status).toBe(200);

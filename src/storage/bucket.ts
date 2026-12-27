@@ -32,15 +32,9 @@ export const bucketClient = (env: Env) =>
 // synthwaves bucket.
 const objectPath = (env: Env, key: string) => (env.STORAGE_PREFIX ? `${env.STORAGE_PREFIX}/${key}` : key);
 
-// A blob's object in the bucket itself: what a presigned GET names.
-export const bucketObjectUrl = (env: Env, key: string) =>
-  `https://${env.STORAGE_BUCKET}.${new URL(env.STORAGE_ENDPOINT).host}/${objectPath(env, key)}`;
-
-// Where a blob's object lives: the parity server's stand-in when one is set, else the bucket itself.
+// Where a blob's object lives in the bucket.
 export const objectUrl = (env: Env, key: string) =>
-  env.STORAGE_UPLOAD_ENDPOINT
-    ? `${env.STORAGE_UPLOAD_ENDPOINT}/${env.STORAGE_BUCKET}/${objectPath(env, key)}`
-    : bucketObjectUrl(env, key);
+  `https://${env.STORAGE_BUCKET}.${new URL(env.STORAGE_ENDPOINT).host}/${objectPath(env, key)}`;
 
 // An hour-long GET for someone else to fetch: the Mac worker downloading a file it works on.
 export async function presignedGet(env: Env, key: string): Promise<string> {

@@ -10,7 +10,6 @@
     "types": "wrangler types --strict-vars=false",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "parity": "node parity/run.ts",
     "process": "node scripts/process/main.ts",
     "build:web": "vite build --config web/vite.config.ts"
   },

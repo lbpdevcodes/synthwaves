@@ -3,26 +3,20 @@ import type { Context } from "hono";
 import { csrf } from "hono/csrf";
 import { clientIp, overLimit } from "../rest/rate-limit";
 import { APP_PAGES } from "./app-pages";
+import { downloads } from "./downloads";
 import { LoginPage, ProfilePage } from "./pages";
 import { library } from "./library";
-import { releases } from "./releases";
 import { rememberReturnPath, takeReturnPath } from "./return-path";
 import { authenticate, endSession, sessionUser, startSession } from "./sessions";
 
 type Web = { Bindings: Env };
 
-// Hotwire Native's path configuration: every page in the default context.
-const PATH_CONFIGURATION = { settings: {}, rules: [{ patterns: [".*"], properties: { context: "default" } }] };
-
 export const web = new Hono<Web>();
 
-// Rails::HealthController: the apps check it before they connect to a server.
+// Rails::HealthController: a client can check it before it connects.
 web.get("/up", (c) => c.html('<!DOCTYPE html><html><body style="background-color: green"></body></html>'));
 
-web.get("/turbo-native/path-configuration", (c) => c.json(PATH_CONFIGURATION));
-web.get("/turbo-native/path-configuration.json", (c) => c.json(PATH_CONFIGURATION));
-
-web.route("/", releases);
+web.route("/", downloads);
 
 // The React app (web/, built into public/app/), on each of its pages, to a signed-in visitor. A
 // visitor who isn't signed in goes to the login page, which brings them back.

@@ -31,7 +31,7 @@ describe("force_ssl", () => {
     expect(response.headers.get("strict-transport-security")).toBe(HSTS);
   });
 
-  it("leaves plain HTTP alone on a loopback host, as wrangler dev and parity use", async () => {
+  it("leaves plain HTTP alone on a loopback host, as wrangler dev uses", async () => {
     for (const origin of ["http://localhost", "http://127.0.0.1:8787", "http://[::1]:8787"]) {
       const response = await exports.default.fetch(`${origin}/session/new`);
 

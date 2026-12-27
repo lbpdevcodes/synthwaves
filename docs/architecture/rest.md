@@ -9,10 +9,8 @@
   every `Bearer ` from the header, so a bare token passes. Anything else gets
   401 `{"error":"Unauthorized"}`.
 - `tokens.ts`: HS256, an hour long, signed with the `SECRET_KEY_BASE` secret, not
-  Rails' `secret_key_base`. The apps never read inside a token, and they mint
-  again after a 401, so the tokens Rails minted die once at the cutover.
-- `auth.ts`: `auth/token` reads `params` (query, form or JSON), and
-  `native_token` reads the body only.
+  Rails' `secret_key_base`.
+- `auth.ts`: `auth/token` reads `params` (query, form or JSON).
 - `rate-limit.ts`: Rails' `rate_limit`, as a fixed window that opens with the
   first request. Rails counts in its cache. The Worker counts in the D1 table
   `rate_limits`, its own table that Rails doesn't have.
