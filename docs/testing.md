@@ -26,3 +26,5 @@
   fail; a 5xx would be retried by aws4fetch.
 - **Time:** `vi.useFakeTimers({ toFake: ["Date"] })` moves the Worker's clock too
   (token expiry, rate-limit windows), since it runs in the test's isolate.
+- **On GitHub:** `.github/workflows/ci.yml` runs the types, lint, web build and every
+  test on each pull request and on `main`, with ffmpeg installed so none is skipped.
