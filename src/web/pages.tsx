@@ -40,6 +40,48 @@ export function LoginPage({ email = "", alert }: { email?: string; alert?: strin
   );
 }
 
+export function SetupPage({ email = "", alert }: { email?: string; alert?: string }) {
+  return (
+    <Layout title="Set up">
+      <h1>Set up your library</h1>
+      <p>Make the account you'll sign in with. The setup code is in the log of the site's first deploy.</p>
+      {alert && <p role="alert">{alert}</p>}
+      <form method="post" action="/setup">
+        <input type="text" name="code" placeholder="Setup code" autocomplete="off" required autofocus />
+        <input type="email" name="email_address" value={email} placeholder="Email address" required />
+        <NewPassword />
+        <button type="submit">Create account</button>
+      </form>
+    </Layout>
+  );
+}
+
+export function NoSetupCodePage() {
+  return (
+    <Layout title="Set up">
+      <h1>Set up your library</h1>
+      <p>
+        This site has no setup code yet. In its Cloudflare dashboard, under Settings, Variables and Secrets, add a
+        secret called <code>SETUP_CODE</code>, with any words you like. Then open this page again.
+      </p>
+    </Layout>
+  );
+}
+
+const NewPassword = () => (
+  <>
+    <input type="password" name="password" placeholder="Password" autocomplete="new-password" minlength={8} required />
+    <input
+      type="password"
+      name="password_again"
+      placeholder="Password again"
+      autocomplete="new-password"
+      minlength={8}
+      required
+    />
+  </>
+);
+
 export function ProfilePage({ email }: { email: string }) {
   return (
     <Layout title="Profile">

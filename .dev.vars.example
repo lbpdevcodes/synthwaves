@@ -13,3 +13,6 @@ APPLE_MUSIC_PRIVATE_KEY=""
 
 # Operator-only bearer token for POST /api/import/enrichment/run: openssl rand -hex 64
 ENRICHMENT_TRIGGER_SECRET=""
+
+# What /setup asks for before it makes a new library's one account. npm run deploy makes a new site's own.
+SETUP_CODE="setup"

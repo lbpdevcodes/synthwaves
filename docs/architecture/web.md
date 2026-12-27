@@ -5,6 +5,9 @@ downloads, and what the [React app](react-app.md) reads.
 
 - `/session/new` is a plain login page (Hono JSX, `pages.tsx`), an HTML form with
   no script. The `assets` binding serves `public/` before the Worker.
+- `/setup` (`setup.tsx`) makes a new library's one account, for whoever has the
+  `SETUP_CODE` secret, and signs it in. The sign-in page leads there while no
+  account exists. Once one does, setup only leads to the sign-in page.
 - Signing in (`POST /session`, 10 tries per address in 3 minutes, the form's
   Origin checked) adds a `sessions` row and sets a `session_id` cookie signed
   with `SECRET_KEY_BASE`. It lasts 400 days, a browser's limit, where Rails'
