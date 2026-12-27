@@ -12,6 +12,8 @@ downloads, and what the [React app](react-app.md) reads.
   Origin checked) adds a `sessions` row and sets a `session_id` cookie signed
   with `SECRET_KEY_BASE`. It lasts 400 days, a browser's limit, where Rails'
   `permanent` says 20 years.
+- `/api/v1/native/credentials` trades that cookie for the Subsonic credentials. The
+  desktop app makes its editing token from them, with `auth/native_token`.
 - `/settings` (`settings.tsx`, `settings-page.tsx`) is the account's own page, as
   plain forms: what a Subsonic app needs to connect, API keys, the password, and
   Sign out. A new key's secret is in the answer to the form that made it, and

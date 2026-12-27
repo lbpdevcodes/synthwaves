@@ -2,10 +2,11 @@ import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import type { Context } from "hono";
-import { apiKeys } from "../db/schema";
+import { apiKeys, normalizeEmailAddress, users } from "../db/schema";
 import { railsTimestamp, storedMillis } from "../lib/rails-time";
-import { clientIp } from "./rate-limit";
-import { allParams } from "./request-params";
+import { secureCompare } from "../lib/secure-compare";
+import { clientIp, overLimit } from "./rate-limit";
+import { allParams, bodyParams } from "./request-params";
 import { json } from "./respond";
 import { mintToken } from "./tokens";
 
@@ -29,4 +30,27 @@ export async function createToken(c: AuthContext): Promise<Response> {
     .set({ lastUsedAt: railsTimestamp(new Date()), lastUsedIp: clientIp(c) })
     .where(eq(apiKeys.id, key.id));
   return json(await mintToken(c.env, { user_id: key.userId, api_key_id: key.id }));
+}
+
+// AuthController#native_token: the email and Subsonic password the desktop app sends, read from the
+// body only, since query strings end up in logs. Ten tries per email (or address) in three minutes.
+export async function createNativeToken(c: AuthContext): Promise<Response> {
+  const body = await bodyParams(c);
+  const email = body.get("email") ?? "";
+  if (await overLimit(c.env.DB, `native_token:${email.trim() ? email : clientIp(c)}`, 10, 180))
+    return json({ error: "Too many attempts. Try again later." }, 429);
+
+  const userId = await subsonicPasswordUser(c.env.DB, email, body.get("subsonic_password") ?? "");
+  return userId === null ? invalidCredentials() : json(await mintToken(c.env, { user_id: userId }));
+}
+
+// User.authenticate_by_subsonic_password.
+async function subsonicPasswordUser(db: D1Database, email: string, password: string): Promise<number | null> {
+  const user = await drizzle(db)
+    .select({ id: users.id, subsonicPassword: users.subsonicPassword })
+    .from(users)
+    .where(eq(users.emailAddress, normalizeEmailAddress(email)))
+    .get();
+  const stored = user?.subsonicPassword;
+  return user && stored?.trim() && password.trim() && secureCompare(stored, password) ? user.id : null;
 }

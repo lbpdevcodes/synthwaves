@@ -10,7 +10,8 @@
   401 `{"error":"Unauthorized"}`.
 - `tokens.ts`: HS256, an hour long, signed with the `SECRET_KEY_BASE` secret, not
   Rails' `secret_key_base`.
-- `auth.ts`: `auth/token` reads `params` (query, form or JSON).
+- `auth.ts`: `auth/token` reads `params` (query, form or JSON), and
+  `native_token`, for the desktop app, reads the body only.
 - `rate-limit.ts`: Rails' `rate_limit`, as a fixed window that opens with the
   first request. Rails counts in its cache. The Worker counts in the D1 table
   `rate_limits`, its own table that Rails doesn't have.
