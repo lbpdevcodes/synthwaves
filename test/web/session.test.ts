@@ -121,6 +121,23 @@ describe("GET /profile", () => {
   });
 });
 
+describe("GET /api/v1/native/credentials", () => {
+  it("tells the desktop app what to make its editing token from", async () => {
+    const response = await visit("/api/v1/native/credentials", { headers: { cookie: await signedInCookie() } });
+
+    expect([response.status, await response.json()]).toEqual([
+      200,
+      { email: LISTENER.email, subsonic_password: LISTENER.subsonicPassword, theme: "synthwave" },
+    ]);
+  });
+
+  it("sends a request without a session to the login page", async () => {
+    const response = await visit("/api/v1/native/credentials");
+
+    expect([response.status, response.headers.get("location")]).toEqual([302, "/session/new"]);
+  });
+});
+
 describe("DELETE /session", () => {
   it("signs out, so the cookie no longer opens the profile", async () => {
     const cookie = await signedInCookie();
