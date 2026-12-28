@@ -33,13 +33,15 @@ describe("the landing page, on a site that turns it on", () => {
       expect(page).toContain(`href="${link}"`);
   });
 
-  it("names the server's and the desktop app's code on GitHub", async () => {
+  it("names the server's and the desktop app's code on GitHub, in the bar at the top", async () => {
     const page = await (await visit()).text();
+    const bar = page.slice(page.indexOf("<nav"), page.indexOf("</nav>"));
 
-    expect(page).toMatch(/href="https:\/\/github\.com\/lbpdevcodes\/synthwaves" aria-label="Server on GitHub"/);
-    expect(page).toMatch(
+    expect(bar).toMatch(/href="https:\/\/github\.com\/lbpdevcodes\/synthwaves" aria-label="Server on GitHub"/);
+    expect(bar).toMatch(
       /href="https:\/\/github\.com\/lbpdevcodes\/synthwaves-desktop" aria-label="Desktop app on GitHub"/,
     );
+    expect(bar).toContain('href="/session/new"');
   });
 
   it("doesn't offer the iPhone app, until this project makes it", async () => {
