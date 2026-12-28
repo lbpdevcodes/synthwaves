@@ -66,11 +66,11 @@ const Hero = () => (
   <header class="hero">
     <img src="/landing/skyline.webp" alt="" width="1408" height="768" fetchpriority="high" />
     <nav aria-label="Site">
-      <a href={SOURCE} {...NEW_TAB} aria-label="Server on GitHub">
+      <a {...NEW_TAB} href={SOURCE} aria-label="Server on GitHub">
         <GitHubMark />
         Server
       </a>
-      <a href={DESKTOP_SOURCE} {...NEW_TAB} aria-label="Desktop app on GitHub">
+      <a {...NEW_TAB} href={DESKTOP_SOURCE} aria-label="Desktop app on GitHub">
         <GitHubMark />
         Desktop app
       </a>
@@ -82,7 +82,7 @@ const Hero = () => (
       <a class="button main" href="/download">
         Download the app
       </a>
-      <a class="button" href={HOSTING} {...NEW_TAB}>
+      <a {...NEW_TAB} class="button" href={HOSTING}>
         Host your own
       </a>
     </div>
@@ -97,7 +97,7 @@ const Pitch = () => (
     </p>
     <p class="quiet">
       The apps need a library to connect to, and synthwaves.fm doesn't take sign-ups.{" "}
-      <a href={HOSTING} {...NEW_TAB}>
+      <a {...NEW_TAB} href={HOSTING}>
         Host your own
       </a>{" "}
       first, then download an app.
@@ -185,7 +185,7 @@ const Hosting = () => (
         <li>Make your account, then sign in from any app.</li>
       </ol>
       <p class="quiet">The software is free. Expect to need Cloudflare's paid Workers plan to run it.</p>
-      <a class="button main" href={HOSTING} {...NEW_TAB}>
+      <a {...NEW_TAB} class="button main" href={HOSTING}>
         Read the steps
       </a>
     </div>
