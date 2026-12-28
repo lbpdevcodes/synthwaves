@@ -44,6 +44,13 @@ describe("the landing page, on a site that turns it on", () => {
     expect(bar).toContain('href="/session/new"');
   });
 
+  it("opens every GitHub link in a new tab", async () => {
+    const links = (await (await visit()).text()).match(/<a [^>]*href="https:\/\/github\.com[^>]*>/g)!;
+
+    expect(links).toHaveLength(5);
+    for (const link of links) expect(link).toContain('target="_blank" rel="noopener"');
+  });
+
   it("doesn't offer the iPhone app, until this project makes it", async () => {
     expect(await (await visit()).text()).not.toMatch(/iPhone|apps\.apple\.com/);
   });

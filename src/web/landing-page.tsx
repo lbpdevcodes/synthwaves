@@ -4,6 +4,7 @@ import type { Child } from "hono/jsx";
 const SOURCE = "https://github.com/lbpdevcodes/synthwaves";
 const HOSTING = `${SOURCE}#host-your-own`;
 const DESKTOP_SOURCE = "https://github.com/lbpdevcodes/synthwaves-desktop";
+const NEW_TAB = { target: "_blank", rel: "noopener" };
 const TITLE = "synthwaves.fm: stream the music and videos you own";
 const SUMMARY =
   "An open-source library for your own music and videos, with apps for Mac, Windows, Linux and the browser.";
@@ -65,11 +66,11 @@ const Hero = () => (
   <header class="hero">
     <img src="/landing/skyline.webp" alt="" width="1408" height="768" fetchpriority="high" />
     <nav aria-label="Site">
-      <a href={SOURCE} aria-label="Server on GitHub">
+      <a href={SOURCE} {...NEW_TAB} aria-label="Server on GitHub">
         <GitHubMark />
         Server
       </a>
-      <a href={DESKTOP_SOURCE} aria-label="Desktop app on GitHub">
+      <a href={DESKTOP_SOURCE} {...NEW_TAB} aria-label="Desktop app on GitHub">
         <GitHubMark />
         Desktop app
       </a>
@@ -81,7 +82,7 @@ const Hero = () => (
       <a class="button main" href="/download">
         Download the app
       </a>
-      <a class="button" href={HOSTING}>
+      <a class="button" href={HOSTING} {...NEW_TAB}>
         Host your own
       </a>
     </div>
@@ -96,7 +97,10 @@ const Pitch = () => (
     </p>
     <p class="quiet">
       The apps need a library to connect to, and synthwaves.fm doesn't take sign-ups.{" "}
-      <a href={HOSTING}>Host your own</a> first, then download an app.
+      <a href={HOSTING} {...NEW_TAB}>
+        Host your own
+      </a>{" "}
+      first, then download an app.
     </p>
     <img
       src="/landing/desktop.webp"
@@ -181,7 +185,7 @@ const Hosting = () => (
         <li>Make your account, then sign in from any app.</li>
       </ol>
       <p class="quiet">The software is free. Expect to need Cloudflare's paid Workers plan to run it.</p>
-      <a class="button main" href={HOSTING}>
+      <a class="button main" href={HOSTING} {...NEW_TAB}>
         Read the steps
       </a>
     </div>
