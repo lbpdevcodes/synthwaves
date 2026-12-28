@@ -219,6 +219,12 @@ ul li:first-child {
   padding-top: 0;
 }
 
+/* The rule under the last row would double the one between sections. */
+ul:last-child li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
 ul li p {
   grid-row: 2;
   color: var(--muted);
@@ -252,9 +258,6 @@ ol + .quiet {
 }
 
 footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 2rem;
   max-width: 67rem;
   margin: 0 auto;
   padding: 2rem 0 3rem;

@@ -22,11 +22,10 @@ export const LandingPage = ({ origin }: { origin: string }) => (
           <Features />
           <Apps />
           <Hosting />
+          <Code />
         </main>
         <footer>
-          <a href={SOURCE}>Server source</a>
-          <a href={DESKTOP_SOURCE}>Desktop app source</a>
-          <span>MIT licensed</span>
+          <p>synthwaves.fm is open source, under the MIT license.</p>
         </footer>
       </body>
     </html>
@@ -173,5 +172,26 @@ const Hosting = () => (
         Read the steps
       </a>
     </div>
+  </Part>
+);
+
+const REPOSITORIES = [
+  { name: "Server", holds: "The library itself, its web app and the import commands.", link: SOURCE },
+  { name: "Desktop app", holds: "The app for Mac, Windows and Linux.", link: DESKTOP_SOURCE },
+];
+
+const Code = () => (
+  <Part title="See the code">
+    <ul>
+      {REPOSITORIES.map(({ name, holds, link }) => (
+        <li>
+          <h3>{name}</h3>
+          <p>{holds}</p>
+          <a class="button" href={link} aria-label={`${name} on GitHub`}>
+            GitHub
+          </a>
+        </li>
+      ))}
+    </ul>
   </Part>
 );
