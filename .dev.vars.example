@@ -14,5 +14,9 @@ APPLE_MUSIC_PRIVATE_KEY=""
 # Operator-only bearer token for POST /api/import/enrichment/run: openssl rand -hex 64
 ENRICHMENT_TRIGGER_SECRET=""
 
+# "on" shows visitors who aren't signed in what synthwaves is, at "/" (src/web/landing-page.tsx). Unset, they
+# are sent to sign in, as a library of your own should do.
+LANDING_PAGE=""
+
 # What /setup asks for before it makes a new library's one account. npm run deploy makes a new site's own.
 SETUP_CODE="setup"

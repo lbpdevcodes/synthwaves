@@ -5,6 +5,7 @@ import { hasAccount } from "./accounts";
 import { clientIp, overLimit } from "../rest/rate-limit";
 import { APP_PAGES } from "./app-pages";
 import { downloads } from "./downloads";
+import { LandingPage } from "./landing-page";
 import { LoginPage } from "./pages";
 import { library } from "./library";
 import { rememberReturnPath, takeReturnPath } from "./return-path";
@@ -20,6 +21,14 @@ export const web = new Hono<Web>();
 web.get("/up", (c) => c.html('<!DOCTYPE html><html><body style="background-color: green"></body></html>'));
 
 web.route("/", downloads);
+
+// Where a site turns it on, a visitor who isn't signed in meets the landing page. Signed in, the same
+// address is the app, so no browser may keep the page.
+web.get("/", async (c, next) => {
+  if (c.env.LANDING_PAGE !== "on" || (await sessionUser(c))) return next();
+  c.header("Cache-Control", "private, no-store");
+  return c.html(<LandingPage origin={new URL(c.req.url).origin} />);
+});
 
 // The React app (web/, built into public/app/), on each of its pages, to a signed-in visitor. A
 // visitor who isn't signed in goes to the login page, which brings them back.

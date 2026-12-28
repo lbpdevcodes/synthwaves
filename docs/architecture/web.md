@@ -3,6 +3,10 @@
 **Web** (`src/web/`, mounted at `/`): setup, sign-in, settings, the
 downloads, and what the [React app](react-app.md) reads.
 
+- `/` is the React app, or sign-in for a visitor who isn't signed in. A site that sets `LANDING_PAGE` to
+  `on` shows that visitor the landing page instead (`landing-page.tsx`, its styles and pictures in
+  `public/landing/`). It is for synthwaves.fm, so it is off unless set. `desktop.webp` is a picture of the
+  desktop app with its pretend library: never use a real one's.
 - `/session/new` is a plain login page (Hono JSX, `pages.tsx`), an HTML form with
   no script. The `assets` binding serves `public/` before the Worker.
 - `/setup` (`setup.tsx`) makes a new library's one account, for whoever has the
