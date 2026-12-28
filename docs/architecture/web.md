@@ -7,6 +7,8 @@ downloads, and what the [React app](react-app.md) reads.
   `on` shows that visitor the landing page instead (`landing-page.tsx`, its styles and pictures in
   `public/landing/`). It is for synthwaves.fm, so it is off unless set. `desktop.webp` is a picture of the
   desktop app with its pretend library: never use a real one's.
+- `/privacy` (`privacy-page.tsx`) is synthwaves.fm's own policy, on a site with a landing page. The iPhone
+  app's App Store listing links to it. When what the server keeps or sends changes, change it too.
 - `/session/new` is a plain login page (Hono JSX, `pages.tsx`), an HTML form with
   no script. The `assets` binding serves `public/` before the Worker.
 - `/setup` (`setup.tsx`) makes a new library's one account, for whoever has the
