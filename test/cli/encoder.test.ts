@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { Encoder, PassThrough } from "../../scripts/import/encoder.ts";
 import { VideoTools } from "../../scripts/import/video-tools.ts";
 import { ScriptError } from "../../scripts/lib/errors.ts";
-import { clips, detailsOf, hasTools, strategyOf, streamHash } from "./support/clips.ts";
+import { clips, detailsOf, hasTools, pixelFormatOf, strategyOf, streamHash } from "./support/clips.ts";
 import { Output, place, scratch, tool } from "./support/files.ts";
 
 describe.skipIf(!hasTools())("Encoder", () => {
@@ -44,11 +44,21 @@ describe.skipIf(!hasTools())("Encoder", () => {
     expect.assertions(2);
   });
 
+  it.each(["hevcTenBit", "h264TenBit"] as const)(
+    "makes a 10-bit picture 8-bit, for an Apple TV (%s)",
+    async (shape) => {
+      const clip = clips[shape](folder);
+
+      expect(pixelFormatOf(clip)).toBe("yuv420p10le");
+      expect(await encoder().prepare(clip, async (path) => pixelFormatOf(path))).toBe("yuv420p");
+    },
+  );
+
   it("names the copy after the source", async () => {
     expect(await encoder().prepare(clips.mpeg4Surround(folder), async (path) => basename(path))).toBe("clip.mp4");
   });
 
-  it.each(["mpeg4Surround", "ac3", "surround", "matroska"] as const)(
+  it.each(["mpeg4Surround", "ac3", "surround", "matroska", "h264TenBit"] as const)(
     "leaves the server nothing to convert (%s)",
     async (shape) => {
       const clip = clips[shape](folder);

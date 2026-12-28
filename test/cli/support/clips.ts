@@ -26,12 +26,16 @@ export function make(path: string, codecs: string[], seconds = 1): string {
 }
 
 const H264 = ["-c:v", "libx264"];
+const TEN_BIT = ["-pix_fmt", "yuv420p10le"];
 
 export const clips = {
   h264: (folder: string) => make(join(folder, "clip.mp4"), [...H264, "-ac", "2"]),
   mpeg4Surround: (folder: string) => make(join(folder, "clip.mkv"), ["-c:v", "mpeg4", "-ac", "6"]),
   ac3: (folder: string) => make(join(folder, "ac3.mkv"), [...H264, "-c:a", "ac3", "-ac", "2"]),
   surround: (folder: string) => make(join(folder, "surround.mp4"), [...H264, "-ac", "6"]),
+  h264TenBit: (folder: string) => make(join(folder, "ten-bit.mp4"), [...H264, ...TEN_BIT, "-ac", "2"]),
+  hevcTenBit: (folder: string) =>
+    make(join(folder, "hevc.mkv"), ["-c:v", "libx265", "-x265-params", "log-level=error", ...TEN_BIT, "-ac", "2"]),
   matroska: (folder: string) => make(join(folder, "stereo.mkv"), [...H264, "-ac", "2"]),
 };
 
@@ -64,6 +68,22 @@ export function withSubtitles(path: string, tracks: Track[]): string {
 export const detailsOf = (path: string) => videoDetails(execFileSync("ffprobe", probeArgs(path)).toString());
 
 export const strategyOf = (path: string) => conversionStrategy(detailsOf(path));
+
+// How the picture's pixels are stored: yuv420p is 8-bit, yuv420p10le is 10-bit.
+export const pixelFormatOf = (path: string) =>
+  execFileSync("ffprobe", [
+    "-v",
+    "error",
+    "-select_streams",
+    "v:0",
+    "-show_entries",
+    "stream=pix_fmt",
+    "-of",
+    "csv=p=0",
+    path,
+  ])
+    .toString()
+    .trim();
 
 // A hash of one stream's packets: it changes when the stream is encoded again, not when it is copied.
 export const streamHash = (path: string, type: "v" | "a") =>
