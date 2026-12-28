@@ -21,12 +21,16 @@ export const PrivacyPage = ({ origin }: { origin: string }) => (
       </p>
       <p>
         The apps for iPhone, iPad, Apple Watch, Mac, Windows and Linux keep your library on the server you sign in to.
-        If you or someone else hosts that server, your library is there, and never comes to synthwaves.fm. Ask whoever
-        runs it how they look after it.
+        synthwaves is self-hosted: to have an account, you host your own. Your library is then on your server, never
+        comes to synthwaves.fm, and is yours to delete. If someone else hosts it for you, ask them how they look after
+        it.
       </p>
 
       <h2>What synthwaves.fm keeps</h2>
-      <p>This is for people with an account here. Reading this site needs no account.</p>
+      <p>
+        synthwaves.fm doesn't take sign-ups, and reading this site needs no account. It is a library of its own, and
+        this is what it keeps for whoever signs in to it.
+      </p>
       <ul>
         <li>Your email address, and your password in a form that can't be read back.</li>
         <li>
@@ -60,14 +64,14 @@ export const PrivacyPage = ({ origin }: { origin: string }) => (
 
       <h2>How long it is kept</h2>
       <p>
-        For as long as you have an account. Signing out removes the record of that sign-in. What you delete can stay in
-        backups for up to 30 days. To close your account and have everything in it deleted, get in touch.
+        Until it is deleted. Signing out removes the record of that sign-in. What is deleted can stay in backups for up
+        to 30 days.
       </p>
 
       <h2>Children</h2>
       <p>synthwaves.fm isn't meant for children under 13, and doesn't knowingly keep anything about them.</p>
 
-      <h2>Get in touch</h2>
+      <h2>Questions</h2>
       <p>
         <a {...NEW_TAB} href={`${SOURCE}/issues`}>
           Open an issue on GitHub
