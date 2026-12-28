@@ -12,6 +12,7 @@
   account, and setup then closes for good. A lost code can be replaced: set `SETUP_CODE` in the dashboard.
 - **What a site sets in its own dashboard,** which deploys leave alone:
   - its domain, under the Worker's Settings, Domains & Routes;
+  - `LANDING_PAGE`, as `on`, to greet visitors with what synthwaves is, as synthwaves.fm does;
   - any other secret listed in `.dev.vars.example`, such as Apple Music's keys. Setting one
     redeploys the live version.
 - **A site from before SYN-204** named its bucket in the variable `STORAGE_BUCKET`. Its next
