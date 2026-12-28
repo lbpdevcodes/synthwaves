@@ -1,4 +1,4 @@
-// VideoConversionJob's commands, argument for argument, and VideoMetadataExtractor's reading of ffprobe.
+// VideoConversionJob's commands, with an 8-bit picture besides, and VideoMetadataExtractor's reading of ffprobe.
 import { roundHalfAway } from "./ffmpeg.ts";
 
 export type Strategy = "remux" | "transcode_audio" | "full";
@@ -8,6 +8,7 @@ export interface VideoDetails {
   width?: number;
   height?: number;
   video_codec?: string;
+  pixel_format?: string;
   audio_codec?: string;
   audio_channels?: number;
   audio_channel_layout?: string;
@@ -29,6 +30,7 @@ export const probeArgs = (path: string): string[] => [
 interface Stream {
   codec_type?: string;
   codec_name?: string;
+  pix_fmt?: string;
   width?: number;
   height?: number;
   channels?: number;
@@ -46,6 +48,7 @@ export function videoDetails(output: string): VideoDetails {
     width: video?.width,
     height: video?.height,
     video_codec: video?.codec_name,
+    pixel_format: video?.pix_fmt,
     audio_codec: audio?.codec_name,
     audio_channels: audio?.channels,
     audio_channel_layout: audio?.channel_layout,
@@ -66,6 +69,9 @@ const ARGS: Record<Strategy, string[]> = {
     "medium",
     "-crf",
     "23",
+    // Else libx264 keeps a 10-bit source's depth, and an Apple TV plays the sound with no picture.
+    "-pix_fmt",
+    "yuv420p",
     "-ac",
     "2",
     "-c:a",

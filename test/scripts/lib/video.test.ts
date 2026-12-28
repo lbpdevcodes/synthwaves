@@ -4,7 +4,7 @@ import { conversionArgs, thumbnailArgs, videoDetails } from "../../../scripts/li
 const PROBE = JSON.stringify({
   streams: [
     { codec_type: "subtitle", codec_name: "subrip" },
-    { codec_type: "video", codec_name: "h264", width: 1920, height: 800 },
+    { codec_type: "video", codec_name: "h264", width: 1920, height: 800, pix_fmt: "yuv420p" },
     { codec_type: "audio", codec_name: "dts", channels: 6, channel_layout: "5.1(side)" },
     { codec_type: "audio", codec_name: "aac", channels: 2 },
   ],
@@ -18,6 +18,7 @@ describe("videoDetails, VideoMetadataExtractor's fields from ffprobe's JSON", ()
       width: 1920,
       height: 800,
       video_codec: "h264",
+      pixel_format: "yuv420p",
       audio_codec: "dts",
       audio_channels: 6,
       audio_channel_layout: "5.1(side)",
@@ -69,6 +70,8 @@ describe("VideoConversionJob's ffmpeg arguments", () => {
       "medium",
       "-crf",
       "23",
+      "-pix_fmt",
+      "yuv420p",
       "-ac",
       "2",
       "-c:a",
