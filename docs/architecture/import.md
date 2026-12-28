@@ -10,6 +10,8 @@ upload reads its first 4 KB to name its type (`src/storage/identify.ts`,
 answers 503. A video goes in `processing` unless the CLI sent its details and
 thumbnail and `VideoConversionStrategy` would keep it as it is
 (`src/videos/`). Otherwise `synthwaves process` converts it on the Mac.
+Every conversion writes 8-bit H.264, and a 10-bit H.264 file (`pixel_format`
+in its details) is converted too: an Apple TV plays its sound with no picture.
 
 ## The import commands
 

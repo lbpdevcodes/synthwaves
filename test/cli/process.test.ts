@@ -41,6 +41,17 @@ describe.skipIf(!hasTools())("npm run process", () => {
     });
   });
 
+  it("converts a 10-bit H.264 video to 8-bit, for an Apple TV", async () => {
+    const server = await serving("convert_video", "Heat.mp4", readFileSync(clips.h264TenBit(scratch())));
+
+    await run(main, ["--host", server.url]);
+
+    expect(server.json("POST /api/import/work/3")[0]).toMatchObject({
+      signed_blob_id: "blob",
+      details: { video_codec: "h264", pixel_format: "yuv420p" },
+    });
+  });
+
   it("reports a file it can't convert as a failure, and exits 1", async () => {
     const server = await serving("convert_video", "notes.mkv", Buffer.from("not a video"));
 

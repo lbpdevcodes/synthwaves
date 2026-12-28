@@ -145,7 +145,17 @@ function tagStatements(db: D1Database, name: string, user: number, now: string) 
   ];
 }
 
-const DETAILS = ["duration", "width", "height", "video_codec", "audio_codec", "audio_channels", "bitrate", "container"];
+const DETAILS = [
+  "duration",
+  "width",
+  "height",
+  "video_codec",
+  "pixel_format",
+  "audio_codec",
+  "audio_channels",
+  "bitrate",
+  "container",
+];
 
 // PreparedVideo: the details to store, and ready, when the job would keep the file as it is.
 function readyDetails(value: ParamValue | undefined) {

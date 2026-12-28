@@ -178,6 +178,17 @@ describe("POST /api/import/videos", () => {
     expect(await all("SELECT name FROM active_storage_attachments")).toEqual([{ name: "file" }]);
   });
 
+  it("leaves a 10-bit H.264 video processing, which an Apple TV shows no picture of", async () => {
+    const thumbnail = await uploaded("thumb.jpg", new Uint8Array([0xff, 0xd8, 0xff, 0xe0]));
+
+    const { body } = await importVideo("Heat.mp4", {
+      details: { ...PLAYABLE, pixel_format: "yuv420p10le" },
+      thumbnail_signed_blob_id: thumbnail,
+    });
+
+    expect(body.status).toBe("processing");
+  });
+
   it("refuses a signed id this Worker didn't sign", async () => {
     const { status, body } = await sendJson("POST", "/api/import/videos", { signed_blob_id: "bogus" });
 

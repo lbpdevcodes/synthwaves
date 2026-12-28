@@ -17,7 +17,8 @@
   - It takes one item per listing, so a long conversion never leaves the
     next URL expired. It downloads the file, runs the Rails job's own
     ffmpeg and ffprobe arguments, uploads what it made, and reports
-    (`POST /api/import/work/:id`).
+    (`POST /api/import/work/:id`). Unlike Rails, a converted video is
+    always 8-bit (`import.md`).
   - Tags come from music-metadata, mapped to `MetadataExtractor`'s fields
     (`tags.ts`); a FLAC's bitrate is WahWah's figure.
   - A failure goes back as `/failure`, which counts the try. After three,
