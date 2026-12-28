@@ -18,17 +18,23 @@ describe("the landing page, on a site that turns it on", () => {
     expect(await response.text()).toContain("<h1");
   });
 
-  it("leads to the download, the iPhone app, the source and sign-in", async () => {
+  it("leads to each download, the source and sign-in", async () => {
     const page = await (await visit()).text();
 
     for (const link of [
       "/download",
-      "https://apps.apple.com/app/synthwaves-fm/id6760940326",
+      "/download/mac",
+      "/download/windows",
+      "/download/linux",
       "https://github.com/lbpdevcodes/synthwaves",
       "https://github.com/lbpdevcodes/synthwaves#host-your-own",
       "/session/new",
     ])
       expect(page).toContain(`href="${link}"`);
+  });
+
+  it("doesn't offer the iPhone app, until this project makes it", async () => {
+    expect(await (await visit()).text()).not.toMatch(/iPhone|apps\.apple\.com/);
   });
 
   it("is never kept, since the same address is the app once signed in", async () => {

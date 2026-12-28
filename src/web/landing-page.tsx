@@ -4,10 +4,9 @@ import type { Child } from "hono/jsx";
 const SOURCE = "https://github.com/lbpdevcodes/synthwaves";
 const HOSTING = `${SOURCE}#host-your-own`;
 const DESKTOP_SOURCE = "https://github.com/lbpdevcodes/synthwaves-desktop";
-const APP_STORE = "https://apps.apple.com/app/synthwaves-fm/id6760940326";
 const TITLE = "synthwaves.fm: stream the music and videos you own";
 const SUMMARY =
-  "An open-source library for your own music and videos, with apps for Mac, Windows, Linux, iPhone and the browser.";
+  "An open-source library for your own music and videos, with apps for Mac, Windows, Linux and the browser.";
 
 // What synthwaves is and where to get it, for a visitor who isn't signed in. Its styles and pictures are in
 // public/landing/. It is on every visitor's first screen, the car's too, so Sign in stays easy to touch.
@@ -133,32 +132,30 @@ const Features = () => (
 );
 
 const APPS = [
-  { name: "Mac", needs: "macOS 13.3 or later", link: "/download/mac", action: "Download" },
+  { name: "Mac", needs: "macOS 13.3 or later", link: "/download/mac" },
   {
     name: "Windows",
     needs: "Not tested yet. Windows will warn that the installer is unsigned.",
     link: "/download/windows",
-    action: "Download",
   },
-  { name: "Linux", needs: "AppImage, .deb or .rpm. Not tested yet.", link: "/download/linux", action: "Download" },
-  { name: "iPhone, iPad and Apple Watch", needs: "iOS 17 or later", link: APP_STORE, action: "App Store" },
+  { name: "Linux", needs: "AppImage, .deb or .rpm. Not tested yet.", link: "/download/linux" },
 ];
 
 const Apps = () => (
   <Part title="Get the apps">
     <div>
       <ul>
-        {APPS.map(({ name, needs, link, action }) => (
+        {APPS.map(({ name, needs, link }) => (
           <li>
             <h3>{name}</h3>
             <p>{needs}</p>
-            <a class="button" href={link} aria-label={`${action}: ${name}`}>
-              {action}
+            <a class="button" href={link} aria-label={`Download for ${name}`}>
+              Download
             </a>
           </li>
         ))}
       </ul>
-      <p class="quiet">Anywhere else, open your library's address in a browser.</p>
+      <p class="quiet">On a phone or anywhere else, open your library's address in a browser.</p>
     </div>
   </Part>
 );
