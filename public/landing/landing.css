@@ -336,6 +336,11 @@ footer {
     font-size: 1rem;
   }
 
+  /* Four links fit without their pictures. */
+  nav svg {
+    display: none;
+  }
+
   .actions {
     align-self: stretch;
     flex-direction: column;

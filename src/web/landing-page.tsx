@@ -3,6 +3,7 @@ import type { Child } from "hono/jsx";
 
 const SOURCE = "https://github.com/lbpdevcodes/synthwaves";
 const HOSTING = `${SOURCE}#host-your-own`;
+const DOCS = `${SOURCE}/blob/main/docs/guides/README.md`;
 const DESKTOP_SOURCE = "https://github.com/lbpdevcodes/synthwaves-desktop";
 const NEW_TAB = { target: "_blank", rel: "noopener" };
 const TITLE = "synthwaves.fm: stream the music and videos you own";
@@ -85,6 +86,9 @@ const Hero = () => (
       <a {...NEW_TAB} href={DESKTOP_SOURCE} aria-label="Desktop app on GitHub">
         <GitHubMark />
         Desktop app
+      </a>
+      <a {...NEW_TAB} href={DOCS}>
+        Docs
       </a>
       <a href="/session/new">Sign in</a>
     </nav>

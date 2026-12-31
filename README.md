@@ -36,20 +36,9 @@ You need Node 26. The import commands and their tests also need [ffmpeg](https:/
 
 The library starts empty. Files you upload are kept in `.wrangler/`, beside the database.
 
-## Import music and video
+## Guides
 
-Set `SYNTHWAVES_CLIENT_ID` and `SYNTHWAVES_SECRET_KEY` to an API key's values, then run one of these. Make the key on your library's Settings page. Each explains its options with `--help`. Say which library is yours with `--host`, or set `SYNTHWAVES_HOST`.
-
-| Command             | What it uploads                |
-| ------------------- | ------------------------------ |
-| `bin/import_music`  | A folder of music              |
-| `bin/import_video`  | One video                      |
-| `bin/import_videos` | A folder of videos             |
-| `bin/import_audio`  | The audio of tracks on YouTube |
-
-`import_audio` also needs [yt-dlp](https://github.com/yt-dlp/yt-dlp).
-
-`npm run process` does the slower work on files already uploaded, such as reading tags and converting formats.
+For running your own library: using your own domain, connecting apps and AI assistants, adding music and videos, and backing up. They start at [`docs/guides/`](docs/guides/README.md).
 
 ## Work on it
 
@@ -111,7 +100,7 @@ To update, run `git pull`, `npm ci` and `npm run deploy` in the same folder. Kee
 
 ### Your settings
 
-Your own domain and settings live in your Cloudflare dashboard, so updates leave them alone. [`docs/deployment.md`](docs/deployment.md) has the details.
+Your own domain and settings live in your Cloudflare dashboard, so updates leave them alone. [After setup](docs/guides/after-setup.md) covers what to do next, and [`docs/deployment.md`](docs/deployment.md) has the details.
 
 ## License
 

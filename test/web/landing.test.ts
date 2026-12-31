@@ -44,10 +44,19 @@ describe("the landing page, on a site that turns it on", () => {
     expect(bar).toContain('href="/session/new"');
   });
 
+  it("leads to the guides from the bar at the top, as Docs", async () => {
+    const page = await (await visit()).text();
+    const bar = page.slice(page.indexOf("<nav"), page.indexOf("</nav>"));
+
+    expect(bar).toMatch(
+      /href="https:\/\/github\.com\/lbpdevcodes\/synthwaves\/blob\/main\/docs\/guides\/README\.md">Docs<\/a>/,
+    );
+  });
+
   it("opens every GitHub link in a new tab", async () => {
     const links = (await (await visit()).text()).match(/<a [^>]*href="https:\/\/github\.com[^>]*>/g)!;
 
-    expect(links).toHaveLength(5);
+    expect(links).toHaveLength(6);
     for (const link of links) expect(link).toContain('target="_blank" rel="noopener"');
   });
 

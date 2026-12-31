@@ -63,5 +63,6 @@ keep it true when the behavior changes. Put new detail there, not here.
 | [architecture/storage.md](docs/architecture/storage.md)                 | `src/storage/`, media URLs, blob links                                |
 | [testing.md](docs/testing.md)                                           | any test                                                              |
 | [production-data.md](docs/production-data.md)                           | storage, snapshot imports, backups, D1 limits                         |
+| [guides/](docs/guides/README.md)                                        | what a library's owner sees or runs: apps, imports, MCP, backups      |
 | [deployment.md](docs/deployment.md)                                     | a merge to `main`, a migration, a secret                              |
 | [gotchas.md](docs/gotchas.md)                                           | dependencies, or MD5 in a Worker                                      |
