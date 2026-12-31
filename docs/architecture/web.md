@@ -11,6 +11,8 @@ downloads, and what the [React app](react-app.md) reads.
     only script, copies it. The prompt sends the agent to the README's terminal steps, so change those
     there. It uses `cf`, Cloudflare's CLI, to look over the account, and Wrangler to deploy, since `cf`
     doesn't read `wrangler.jsonc`.
+- `/privacy` (`privacy-page.tsx`) is synthwaves.fm's own policy, on a site with a landing page. The iPhone
+  app's App Store listing links to it. When what the server keeps or sends changes, change it too.
 - `/session/new` is a plain login page (Hono JSX, `pages.tsx`), an HTML form with
   no script. The `assets` binding serves `public/` before the Worker.
 - `/setup` (`setup.tsx`) makes a new library's one account, for whoever has the

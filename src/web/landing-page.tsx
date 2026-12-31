@@ -1,10 +1,8 @@
-import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
+import { NEW_TAB, SitePage, SOURCE } from "./site-page";
 
-const SOURCE = "https://github.com/lbpdevcodes/synthwaves";
 const HOSTING = `${SOURCE}#host-your-own`;
 const DESKTOP_SOURCE = "https://github.com/lbpdevcodes/synthwaves-desktop";
-const NEW_TAB = { target: "_blank", rel: "noopener" };
 const TITLE = "synthwaves.fm: stream the music and videos you own";
 const SUMMARY =
   "An open-source library for your own music and videos, with apps for Mac, Windows, Linux and the browser.";
@@ -21,50 +19,18 @@ const AGENT_PROMPT = `Help me host my own synthwaves library on my Cloudflare ac
 
 Don't commit secrets or account details, and don't change my DNS without asking me.`;
 
-// What synthwaves is and where to get it, for a visitor who isn't signed in. Its styles and pictures are in
-// public/landing/. It is on every visitor's first screen, the car's too, so Sign in stays easy to touch.
+// What synthwaves is and where to get it, for a visitor who isn't signed in. It is on every visitor's first
+// screen, the car's too, so Sign in stays easy to touch.
 export const LandingPage = ({ origin }: { origin: string }) => (
-  <>
-    {raw("<!DOCTYPE html>")}
-    <html lang="en">
-      <Head origin={origin} />
-      <body>
-        <Hero />
-        <main>
-          <Pitch />
-          <Features />
-          <Apps />
-          <Hosting />
-        </main>
-        <footer>
-          <p>synthwaves.fm is open source, under the MIT license.</p>
-        </footer>
-      </body>
-    </html>
-  </>
-);
-
-const Head = ({ origin }: { origin: string }) => (
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0a0a1a" />
-    <title>{TITLE}</title>
-    <meta name="description" content={SUMMARY} />
-    <meta property="og:title" content={TITLE} />
-    <meta property="og:description" content={SUMMARY} />
-    <meta property="og:image" content={`${origin}/landing/card.jpg`} />
-    <meta property="og:url" content={`${origin}/`} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/landing/icon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Figtree:wght@400;600&display=swap"
-    />
-    <link rel="stylesheet" href="/landing/landing.css" />
-  </head>
+  <SitePage origin={origin} path="/" title={TITLE} summary={SUMMARY}>
+    <Hero />
+    <main>
+      <Pitch />
+      <Features />
+      <Apps />
+      <Hosting />
+    </main>
+  </SitePage>
 );
 
 const GitHubMark = () => (

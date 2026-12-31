@@ -8,6 +8,7 @@ import { downloads } from "./downloads";
 import { LandingPage } from "./landing-page";
 import { LoginPage } from "./pages";
 import { library } from "./library";
+import { PrivacyPage } from "./privacy-page";
 import { rememberReturnPath, takeReturnPath } from "./return-path";
 import { settings } from "./settings";
 import { setup } from "./setup";
@@ -29,6 +30,11 @@ web.get("/", async (c, next) => {
   c.header("Cache-Control", "private, no-store");
   return c.html(<LandingPage origin={new URL(c.req.url).origin} />);
 });
+
+// synthwaves.fm's own policy, which the iPhone app's App Store listing links to. A self-hosted library has none.
+web.get("/privacy", (c) =>
+  c.env.LANDING_PAGE === "on" ? c.html(<PrivacyPage origin={new URL(c.req.url).origin} />) : c.notFound(),
+);
 
 // The React app (web/, built into public/app/), on each of its pages, to a signed-in visitor. A
 // visitor who isn't signed in goes to the login page, which brings them back.
