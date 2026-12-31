@@ -38,7 +38,8 @@ a {
   text-underline-offset: 0.2em;
 }
 
-a:focus-visible {
+a:focus-visible,
+button:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
@@ -58,6 +59,18 @@ a:focus-visible {
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
+}
+
+button.button {
+  border: 0;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+/* .button's display would show it. */
+.button[hidden] {
+  display: none;
 }
 
 .button:hover {
@@ -256,6 +269,27 @@ ol li + li {
 
 ol + .quiet {
   margin: 1.5rem 0;
+}
+
+.agent {
+  margin-top: 3rem;
+}
+
+.agent pre {
+  margin: 1.25rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  background: var(--dusk);
+  font: inherit;
+  font-size: 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#copy-status {
+  min-height: 1.6em;
+  margin-top: 0.75rem;
 }
 
 footer {

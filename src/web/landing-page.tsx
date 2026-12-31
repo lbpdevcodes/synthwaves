@@ -9,6 +9,18 @@ const TITLE = "synthwaves.fm: stream the music and videos you own";
 const SUMMARY =
   "An open-source library for your own music and videos, with apps for Mac, Windows, Linux and the browser.";
 
+// What a visitor gives their coding agent. The steps themselves are in the README, so that they are kept in one place.
+const AGENT_PROMPT = `Help me host my own synthwaves library on my Cloudflare account. The code is at ${SOURCE}
+
+1. Get Cloudflare's CLI, cf, ready. If "cf --version" doesn't work, install it with "npm install --global cf". It needs Node, and this project needs Node 26. If I'm not signed in, run "cf auth login" and let me approve it in my browser. If I don't have a Cloudflare account, help me make one first.
+2. Use cf to see which accounts I have, and ask me which to use if there are several. Stop and tell me if it already has a Worker named synthwaves-api.
+3. Check that the account has the Workers Paid plan and R2 turned on. Tell me what costs money, and let me buy or turn on anything myself.
+4. Clone the code and follow "From a terminal", under "Host your own" in its README.md. The deploy uses Wrangler, which signs in separately from cf: run "npx wrangler login" in the project and let me approve that too, for the same account.
+5. When it's deployed, give me the address of its /setup page and the setup code from the end of the output. I'll make the account and password myself.
+6. Check that /up on the site's address answers, and tell me how to update the site later.
+
+Don't commit secrets or account details, and don't change my DNS without asking me.`;
+
 // What synthwaves is and where to get it, for a visitor who isn't signed in. Its styles and pictures are in
 // public/landing/. It is on every visitor's first screen, the car's too, so Sign in stays easy to touch.
 export const LandingPage = ({ origin }: { origin: string }) => (
@@ -188,6 +200,20 @@ const Hosting = () => (
       <a {...NEW_TAB} class="button main" href={HOSTING}>
         Read the steps
       </a>
+      <AgentPrompt />
     </div>
   </Part>
+);
+
+const AgentPrompt = () => (
+  <div class="agent">
+    <h3>Or have your coding agent do it</h3>
+    <p class="quiet">Give it this prompt. It asks you to sign in, and leaves anything that costs money to you.</p>
+    <pre id="agent-prompt">{AGENT_PROMPT}</pre>
+    <button id="copy-prompt" type="button" class="button main" hidden>
+      Copy the prompt
+    </button>
+    <p id="copy-status" class="quiet" role="status"></p>
+    <script type="module" src="/landing/copy-prompt.js" />
+  </div>
 );
