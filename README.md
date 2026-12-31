@@ -65,12 +65,53 @@ Every pull request runs these on GitHub, and merging to `main` deploys synthwave
 
 Your library, on your own Cloudflare account. Expect to need their paid Workers plan: checking a password takes more processing time than the free one allows.
 
+### From GitHub
+
 1. Fork this repository.
 2. In the Cloudflare dashboard, create a Worker from your fork. Use `main` as the production branch, turn off builds for other branches, and set the deploy command to `npm run deploy`.
 3. The first deploy makes your database, file storage and secrets. Its log ends with a setup code.
 4. Open `/setup` on your site's address, and make your account with that code.
 
-To update, press "Sync fork" on GitHub. Your own domain and settings live in your Cloudflare dashboard, so updates leave them alone. [`docs/deployment.md`](docs/deployment.md) has the details.
+To update, press "Sync fork" on GitHub.
+
+### From a terminal
+
+Your coding agent can do this for you: the front page of [synthwaves.fm](https://synthwaves.fm) has a prompt to give it. You need Node 26, and R2 turned on in your Cloudflare dashboard.
+
+1. Get the code:
+
+   ```bash
+   git clone https://github.com/lbpdevcodes/synthwaves.git
+   cd synthwaves
+   npm ci
+   ```
+
+2. Sign in to Cloudflare, then see which accounts you have:
+
+   ```bash
+   npx wrangler login
+   npx wrangler whoami
+   ```
+
+   If there are several, set `CLOUDFLARE_ACCOUNT_ID` to the one to use, for this deploy and every later one.
+
+3. Check that the account has no Worker named `synthwaves-api` that isn't this library. The deploy would replace it.
+
+4. Deploy:
+
+   ```bash
+   npm run deploy
+   ```
+
+   The first one makes your database, file storage and secrets. It prints your site's address, and ends with a setup code.
+
+5. Open `/setup` on that address, and make your account with the code.
+
+To update, run `git pull`, `npm ci` and `npm run deploy` in the same folder. Keep to the way you started: the other one can make a second, empty library.
+
+### Your settings
+
+Your own domain and settings live in your Cloudflare dashboard, so updates leave them alone. [`docs/deployment.md`](docs/deployment.md) has the details.
 
 ## License
 

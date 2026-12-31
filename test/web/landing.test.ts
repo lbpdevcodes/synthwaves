@@ -51,6 +51,28 @@ describe("the landing page, on a site that turns it on", () => {
     for (const link of links) expect(link).toContain('target="_blank" rel="noopener"');
   });
 
+  it("shows a prompt that has a coding agent set up a library", async () => {
+    const page = await (await visit()).text();
+    const prompt = page.match(/<pre[^>]* id="agent-prompt"[^>]*>(.*?)<\/pre>/s)?.[1];
+
+    for (const step of [
+      "https://github.com/lbpdevcodes/synthwaves",
+      "npm install --global cf",
+      "cf auth login",
+      "npx wrangler login",
+      "README.md",
+      "/setup",
+    ])
+      expect(prompt).toContain(step);
+  });
+
+  it("has a button to copy the prompt, kept hidden until its script can answer it", async () => {
+    const page = await (await visit()).text();
+
+    expect(page).toMatch(/<button[^>]* id="copy-prompt"[^>]* hidden=""[^>]*>Copy the prompt<\/button>/);
+    expect(page).toMatch(/<script[^>]* src="\/landing\/copy-prompt\.js"/);
+  });
+
   it("doesn't offer the iPhone app, until this project makes it", async () => {
     expect(await (await visit()).text()).not.toMatch(/iPhone|apps\.apple\.com/);
   });
