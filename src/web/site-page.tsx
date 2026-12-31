@@ -11,7 +11,7 @@ interface About {
   summary: string;
 }
 
-// A page of synthwaves.fm's own, for anyone to read: plain HTML, with no script. Its styles and pictures are in
+// A page of synthwaves.fm's own, for anyone to read: plain HTML. Its styles and pictures are in
 // public/landing/.
 export const SitePage = ({ children, ...about }: About & { children: Child }) => (
   <>
