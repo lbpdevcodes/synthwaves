@@ -57,6 +57,7 @@ keep it true when the behavior changes. Put new detail there, not here.
 | [architecture/mcp.md](docs/architecture/mcp.md)                         | `src/mcp/`                                                            |
 | [architecture/web.md](docs/architecture/web.md)                         | `src/web/`: sign-in, sessions, HTTPS, downloads                       |
 | [architecture/react-app.md](docs/architecture/react-app.md)             | `web/`, the `/web/*` routes, the players, touch rules, browser checks |
+| [architecture/connect.md](docs/architecture/connect.md)                 | `src/connect/`, `/web/playback`: what a listener plays on any device  |
 | [architecture/background-work.md](docs/architecture/background-work.md) | `src/work/`, `src/enrichment/`, `scripts/process/`, the crons         |
 | [architecture/database.md](docs/architecture/database.md)               | `migrations/`, `src/db/`                                              |
 | [api-compatibility.md](docs/api-compatibility.md)                       | any API behavior: response shapes, params, destroys, uploads          |

@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { showPlayback, updatePlayback } from "../connect/routes";
 import { listAlbums, showAlbum } from "./albums";
 import { createAlbum, destroyAlbum, updateAlbum } from "./album-writes";
 import { createArtist, destroyArtist, updateArtist } from "./artist-writes";
@@ -82,6 +83,9 @@ restV1.post("/favorites", signedIn, createFavorite);
 restV1.delete("/favorites/:id", signedIn, destroyFavorite);
 restV1.get("/play_histories", signedIn, listPlayHistories);
 restV1.post("/play_histories", signedIn, createPlayHistory);
+// What the listener plays on any device. Rails never had these two.
+restV1.get("/playback", signedIn, showPlayback);
+restV1.put("/playback", signedIn, updatePlayback);
 restV1.get("/tags", signedIn, listTags);
 restV1.post("/taggings", signedIn, createTagging);
 restV1.delete("/taggings/:id", signedIn, destroyTagging);
