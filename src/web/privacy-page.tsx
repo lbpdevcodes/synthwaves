@@ -12,7 +12,7 @@ export const PrivacyPage = ({ origin }: { origin: string }) => (
         synthwaves.fm
       </a>
       <h1>Privacy</h1>
-      <p class="quiet">Last updated December 28, 2026</p>
+      <p class="quiet">Last updated January 2, 2027</p>
 
       <h2>The short version</h2>
       <p>
@@ -38,7 +38,10 @@ export const PrivacyPage = ({ origin }: { origin: string }) => (
           is. Don't use it anywhere else.
         </li>
         <li>Your music, videos, covers and playlists.</li>
-        <li>What you mark as a favorite, what you play and when, and where you stopped in a video.</li>
+        <li>
+          What you mark as a favorite, what you play and when, where you stopped in a video, and the queue and song you
+          were last on, so that another of your devices can go on with them.
+        </li>
         <li>The internet address and browser of each sign-in, and the address an API key was last used from.</li>
       </ul>
       <p>It is used to run your library, and to keep other people out of it. Nothing else.</p>

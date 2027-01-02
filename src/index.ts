@@ -11,6 +11,9 @@ import { subsonic } from "./subsonic/app";
 import { web } from "./web/app";
 import { forceSsl } from "./web/force-ssl";
 
+// The Durable Object wrangler.jsonc binds as PLAYBACK.
+export { PlaybackSession } from "./connect/playback-session";
+
 const app = new Hono<{ Bindings: Env }>();
 
 app.use(forceSsl);

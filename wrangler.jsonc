@@ -29,4 +29,7 @@
   "r2_buckets": [{ "binding": "MEDIA" }],
   // No id: the first deploy makes the database, and later ones keep it (scripts/deploy/).
   "d1_databases": [{ "binding": "DB", "migrations_dir": "migrations" }],
+  // What each listener plays, for all their devices (src/connect).
+  "durable_objects": { "bindings": [{ "name": "PLAYBACK", "class_name": "PlaybackSession" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PlaybackSession"] }],
 }

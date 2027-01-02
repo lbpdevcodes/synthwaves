@@ -1,5 +1,6 @@
 import { Hono, type Context } from "hono";
 import { csrf } from "hono/csrf";
+import { showPlayback, updatePlayback } from "../connect/routes";
 import { railsTimestamp } from "../lib/rails-time";
 import { attachedBlob } from "../storage/attachments";
 import { fileUrl } from "../storage/files";
@@ -103,3 +104,7 @@ library.post("/plays", async (c) => {
     .run();
   return c.body(null, 200);
 });
+
+// What the visitor plays, for whichever device goes on with it.
+library.get("/playback", showPlayback);
+library.put("/playback", updatePlayback);

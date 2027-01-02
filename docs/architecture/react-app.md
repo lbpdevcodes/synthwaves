@@ -32,6 +32,7 @@ the rail as bottom tabs. Editing playlists and uploading stay with the other cli
   - `GET /web/tracks/:id/audio`: a redirect to the signed file. An
     `<audio>` sends the cookie, never a header, and a same-origin source
     needs no CORS on the bucket.
+  - `GET` and `PUT /web/playback`: what plays on any device ([connect.md](connect.md)).
   - `POST /web/plays`: records a play, as `PlayHistoriesController#create`
     does.
   - `GET /web/videos`: what to continue, the folders and the movies. A folder with `tv` videos is a

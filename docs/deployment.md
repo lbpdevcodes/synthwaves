@@ -24,3 +24,5 @@
   own domain.
 - **Every deploy is production.** There is no staging copy. `npx wrangler rollback` brings back the last
   version's code, not its migrations, so keep a migration safe for the code already live.
+- **No rollback goes past a change to `migrations` in `wrangler.jsonc`,** which makes or drops a Durable Object
+  class. Cloudflare refuses every version from before it, so deploy such a change by itself.
