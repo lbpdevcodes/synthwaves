@@ -1,6 +1,6 @@
 import { Hono, type Context } from "hono";
 import { csrf } from "hono/csrf";
-import { showPlayback, updatePlayback } from "../connect/routes";
+import { connectPlayer, showPlayback, updatePlayback } from "../connect/routes";
 import { railsTimestamp } from "../lib/rails-time";
 import { attachedBlob } from "../storage/attachments";
 import { fileUrl } from "../storage/files";
@@ -108,3 +108,9 @@ library.post("/plays", async (c) => {
 // What the visitor plays, for whichever device goes on with it.
 library.get("/playback", showPlayback);
 library.put("/playback", updatePlayback);
+// A WebSocket is a GET, which csrf() lets any site make with the visitor's cookie.
+library.get("/playback/live", async (c, next) => {
+  if (c.req.header("origin") !== originOf(c)) return c.json({ error: "Forbidden" }, 403);
+  await next();
+});
+library.get("/playback/live", connectPlayer);

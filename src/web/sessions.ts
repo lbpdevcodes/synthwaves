@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import type { Context } from "hono";
 import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
+import { disconnectDevices } from "../connect/playback";
 import { normalizeEmailAddress } from "../db/schema";
 import { railsTimestamp } from "../lib/rails-time";
 import { clientIp } from "../rest/rate-limit";
@@ -59,10 +60,16 @@ export async function sessionUser<E extends { Bindings: Env }>(c: Context<E>): P
     .first<SessionUser>();
 }
 
-// terminate_session: the row goes, and so does the cookie.
+// terminate_session: the row goes, and so does the cookie. A connection to the playback session was let in
+// by a sign-in, so none outlasts one.
 export async function endSession(c: Context<{ Bindings: Env }>): Promise<void> {
   const id = await sessionId(c);
-  if (id !== null) await c.env.DB.prepare(`DELETE FROM "sessions" WHERE "id" = ?`).bind(id).run();
+  const userId =
+    id !== null &&
+    (await c.env.DB.prepare(`DELETE FROM "sessions" WHERE "id" = ? RETURNING "user_id"`)
+      .bind(id)
+      .first<number>("user_id"));
+  if (userId) await disconnectDevices(c.env, userId);
   deleteCookie(c, COOKIE, { path: "/" });
 }
 
@@ -71,6 +78,7 @@ export async function endOtherSessions<E extends { Bindings: Env }>(c: Context<E
   await c.env.DB.prepare(`DELETE FROM "sessions" WHERE "user_id" = ? AND "id" <> ?`)
     .bind(userId, await sessionId(c))
     .run();
+  await disconnectDevices(c.env, userId);
 }
 
 async function sessionId<E extends { Bindings: Env }>(c: Context<E>): Promise<number | null> {

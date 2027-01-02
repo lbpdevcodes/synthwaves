@@ -40,7 +40,7 @@ export const PrivacyPage = ({ origin }: { origin: string }) => (
         <li>Your music, videos, covers and playlists.</li>
         <li>
           What you mark as a favorite, what you play and when, where you stopped in a video, and the queue and song you
-          were last on, so that another of your devices can go on with them.
+          were last on, and on which device, so that another of your devices can go on with them.
         </li>
         <li>The internet address and browser of each sign-in, and the address an API key was last used from.</li>
       </ul>

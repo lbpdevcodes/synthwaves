@@ -32,17 +32,20 @@ interface Playback {
 
 const saved = async () => (await read<{ playback: Playback | null }>("/web/playback")).playback;
 
-const save = (playback: object) =>
-  send("PUT", "/web/playback", {
-    track_ids: [],
-    unshuffled_ids: null,
-    index: 0,
-    position: 0,
-    playing: false,
-    repeat: "off",
-    counted: false,
-    ...playback,
-  });
+const save = (playback: object) => send("PUT", "/web/playback", { turn: 0, playback: report(playback) });
+
+const report = (playback: object) => ({
+  queue_id: "q",
+  volume: null,
+  track_ids: [],
+  unshuffled_ids: null,
+  index: 0,
+  position: 0,
+  playing: false,
+  repeat: "off",
+  counted: false,
+  ...playback,
+});
 
 describe("the playback session", () => {
   it("gives another device the songs, the place in them and the position", async () => {
@@ -161,6 +164,8 @@ describe("the playback session", () => {
     ["a repeat there isn't", { repeat: "twice" }],
     ["playing that is no yes or no", { playing: "true" }],
     ["counted that is no yes or no", { counted: 1 }],
+    ["a queue with no id", { queue_id: "" }],
+    ["a volume louder than full", { volume: 1.1 }],
     ["an unshuffled order that isn't one", { unshuffled_ids: [1.5] }],
   ])("refuses %s, and keeps what it had", async (_, wrong) => {
     const song = await createSong("Archangel");
@@ -171,6 +176,23 @@ describe("the playback session", () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: `${Object.keys(wrong)[0]} is missing or wrong` });
     expect(await saved()).toMatchObject({ songs: [{ title: "Archangel" }], position: 12 });
+  });
+
+  it.each([
+    ["no playback", { turn: 0, playback: null }],
+    ["no turn", {}],
+    ["nothing", null],
+  ])("refuses %s", async (_, body) => {
+    expect((await send("PUT", "/web/playback", body)).status).toBe(400);
+  });
+
+  it("refuses a device whose turn is over", async () => {
+    const track = await createSong("Archangel");
+
+    const response = await send("PUT", "/web/playback", { turn: 3, playback: report({ track_ids: [track] }) });
+
+    expect(response.status).toBe(409);
+    expect(await saved()).toBeNull();
   });
 
   it("refuses a body that isn't JSON", async () => {
@@ -191,8 +213,7 @@ describe("the playback session", () => {
       playback: { songs: [{ title: "Archangel" }], position: 30 },
     });
 
-    const report = { track_ids: [inTheApp], unshuffled_ids: null, index: 0, position: 5 };
-    await sendJson("PUT", "/api/v1/playback", { ...report, playing: false, repeat: "off", counted: false });
+    await sendJson("PUT", "/api/v1/playback", { turn: 0, playback: report({ track_ids: [inTheApp], position: 5 }) });
 
     expect(await saved()).toMatchObject({ songs: [{ title: "Near Dark" }], position: 5 });
   });
