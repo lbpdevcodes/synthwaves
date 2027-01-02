@@ -25,6 +25,9 @@
   each call the Worker makes, and `failNext()` makes the next one fail. `readLink()`
   (`test/support/links.ts`) reads what a signed link says. `fakeNetwork()` answers requests to
   other hosts.
+- **Connections:** `test/support/live.ts` connects a device to the playback session. Cloudflare warns that
+  WebSockets to Durable Objects fail under per-file isolation, and these don't, since users' ids, and so
+  the objects' names, are never used twice in a file.
 - **Time:** `vi.useFakeTimers({ toFake: ["Date"] })` moves the Worker's clock too
   (token expiry, rate-limit windows), since it runs in the test's isolate.
 - **On GitHub:** `.github/workflows/ci.yml` runs the types, lint, web build and every
